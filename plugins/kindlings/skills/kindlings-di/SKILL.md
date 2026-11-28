@@ -256,8 +256,10 @@ scalacOptions += "-Xmacro-settings:di.logWiring=tree"
   sees it; pass a context-function *literal* instead.
 - **`DI.plan` member declared with `asDefs`/`storeAsDef`** is rebuilt on every use - do not use it for things that must
   be singletons (connection pools).
-- **Scala 2: `recursive value c needs type`** - annotate members holding a `wire` (`val c: C = wire[C]`); Kindlings
-  reads the enclosing scope, which forces their types.
+- **Scala 2: `recursive lazy value a needs type` / `Cannot find a value of type: [A]`** - untyped members whose `wire`
+  calls need each other (`lazy val a = wire[A]; lazy val b = wire[B]` with `B(a: A)`): annotate them
+  (`lazy val a: A = wire[A]`). After 0.4.0 a single untyped `val c = wire[C]` or `def make(b: B) = wire[D]` works; on
+  0.4.0 annotate every member holding a `wire` (`recursive value c needs type`).
 - Give members that hold a `wire` call an explicit type (`lazy val userFinder: UserFinder = DI.wire[UserFinder]`), as
   all documented examples do, so their type does not depend on the macro expansion.
 

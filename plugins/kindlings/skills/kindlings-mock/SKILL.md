@@ -174,7 +174,7 @@ opaque and context-function types. Mocking a **class** runs its real constructor
   `ctx.inSequence`/`ctx.inAnyOrder`.
 - Not ported: `mockFunction`/`stubFunction` (use `Mock.mock[A => B]`), the call log, the new `stubs` API, the ZIO /
   cats-effect integrations, Java proxy mocks.
-- Members typed with an inner type of the mocked trait are not supported (Hearth limitation).
+- Members typed with an inner trait of the mocked trait: supported after 0.4.0 (Scala 2 and 3), not on 0.4.0.
 - Only abstract members are mocked; concrete members keep their implementation (ScalaMock mocks them too).
 - Results are untyped (`returning(value: Any)`): a wrong-typed value compiles and fails at the call with a
   `ClassCastException`.

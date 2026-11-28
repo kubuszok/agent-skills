@@ -67,8 +67,8 @@ Design differences (not configurable):
 
 - recursive types always allowed (no `allowRecursiveTypes`);
 - without a discriminator a case object is also read from `{"Leaf":{}}` (after 0.4.0 also `{"Leaf":null}`);
-- known gaps (Hearth bugs): case classes with default values nested in a trait, Java enums nested in a Java class on
-  Scala 3, Scala 2 field names starting/ending with a space;
+- 0.4.0 only (fixed after): case classes with default values nested in a trait, Java enums nested in a Java class on
+  Scala 3, Scala 2 field names starting/ending with a space did not derive;
 - a Scala 3 `T | Null` field holding `null` is written as `null` without `transientNull` (upstream throws an NPE);
 - with `checkFieldDuplication = false` a repeated key's decoder receives the field default, not the earlier value;
 - type-mismatch errors for fields with a default say `expected '{'` (upstream `expected '{' or null`);

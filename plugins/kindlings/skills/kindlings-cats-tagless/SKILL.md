@@ -88,11 +88,14 @@ no `derives` form.
 - After 0.4.0: sealed trait and Scala 3 enum algebras, recursive ones included, for `FunctorK`, `ContravariantK` and
   `InvariantK` (cats-tagless-data's `derives`, also on Scala 2.13); case-class fields and trait members nesting `F` in
   multi-argument types (`Kleisli[F, A, B]`, `EitherT`, `OptionT`, `Tuple2K`, `EitherK`, `FunctionK`, `Cokleisli`)
-  through the `*K` instance of `[F[_]] =>> T[F]`; algebras with extra type parameters via a Scala 3 type lambda;
+  through the `*K` instance of `[F[_]] =>> T[F]`; algebras with extra type parameters via a named alias passed explicitly on both versions
+  (`type L[F[_]] = Alg[F, String]; KindlingsFunctorK.derived[L]`) or a Scala 3 type lambda; a by-name parameter of a
+  method's own type parameter (`defer[A](x: => A)`) on both versions;
   faster generated `mapK` for members nesting `F`.
-- Not supported (Hearth gaps): refined algebras with type members (`Alg[F] { type T = ... }`), dependent method types,
-  Scala 2 aliases of algebras with extra type parameters, and on Scala 3 a by-name parameter of a method type parameter
-  in `SemigroupalK` / `ApplyK`.
+- Not supported (Hearth gaps): refined algebras with type members (`Alg[F] { type T = ... }`), dependent method types.
+- Never on Scala 2: type lambdas for algebras with extra type parameters - kind-projector's `Alg[*[_], String]`, or the
+  one scalac infers when the type argument is left out (`val f: FunctorK[L] = KindlingsFunctorK.derived`). Pass a
+  named alias explicitly (`KindlingsFunctorK.derived[L]`).
 
 ## Differences from cats-tagless
 

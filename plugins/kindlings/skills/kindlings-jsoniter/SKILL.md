@@ -171,9 +171,9 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
   (`mutable.Map[K, mutable.ListMap[..]]`, `mutable.IndexedSeq[mutable.ArrayStack[Int]]`) is built as the element's
   implementation (`ListMap`, `Stack`): Scala's implicit search finds the element companion's factory first (every
   Kindlings module that builds collections). Declare the concrete type (`mutable.HashMap[..]`) to choose.
-- Known gaps (Hearth bugs): case classes **with default values** nested in a trait
-  (`trait T { case class U(a: Int = 1) }`) fail after expansion; Java enums nested in a Java class (`Thread.State`) on
-  Scala 3; on Scala 2 a field name starting or ending with a space.
+- Fixed after 0.4.0 (failed on 0.4.0): case classes **with default values** nested in a trait
+  (`trait T { case class U(a: Int = 1) }`); Java enums nested in a Java class (`Thread.State`) on Scala 3; on Scala 2
+  a field name starting or ending with a space.
 - Extras: `withEnumAsStrings`, `withEmptyCollectionsAsEmpty`, `Unit` coded as `{}`, `writeToString`/`readFromString`
   and `syntax` without keeping an instance.
 

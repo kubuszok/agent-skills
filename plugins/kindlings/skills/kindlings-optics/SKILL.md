@@ -141,7 +141,9 @@ optics-specific extension point.
 - Supported after 0.4.0: hand-written classes with their own `copy`, case classes with an implicit second parameter
   list, intersection (`A with B` / `A & B`) and self types, `.eachWhere` predicates capturing local values (crashed
   scalac 2 in 0.4.0).
-- Not supported: Scala 3 extension-method `copy`/accessors (opaque types), literal-typed focuses, user-defined
+- After 0.4.0: a `copy` and field accessors defined as Scala 3 extension methods in the companion (also of an opaque
+  type) are used, as in quicklens for Scala 3.
+- Not supported: literal-typed focuses, user-defined
   `QuicklensFunctor` (write a Hearth `IsCollection`/`IsMap` provider instead).
 
 ## Debugging
