@@ -187,9 +187,9 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 - **`assertion failed: missing outer accessor in class X`** (Scala 3 compiler crash, Hearth bug, fixed after 0.4.0) - a
   sealed trait declared inside a class (test suite, `.sc` script) whose case objects live in its companion. On 0.4.0:
   declare the hierarchy at the top level or in an `object`.
-- **`Internal error: unable to find the outer accessor symbol of class X`** (Scala 2.13, Hearth bug, not fixed) - the
-  same shape (sealed trait declared inside a class, case object in the trait's companion) with a **decoder or codec**;
-  encoders are not affected. Declare the hierarchy at the top level or in an `object`, or put the case object next to
+- **`Internal error: unable to find the outer accessor symbol of class X`** (Scala 2.13, Hearth bug, fixed after
+  0.4.0) - the same shape (sealed trait declared inside a class, case object in the trait's companion) with a
+  **decoder or codec**; encoders are not affected. On 0.4.0: declare the hierarchy at the top level or in an `object`, or put the case object next to
   the trait instead of in its companion.
 - **Error text with `\u001b[35m`-style codes** (raw `compileErrors` string, IDE problem view) - 0.4.0 on Scala 2.13
   coloured type names in derivation errors; fixed after 0.4.0 (debug logs keep colours). On 0.4.0 strip
@@ -225,9 +225,9 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 - **A collection field built as an unexpected implementation** - `mutable.Map[K, mutable.ListMap[..]]` becomes a
   `ListMap` (Scala's implicit search prefers the element companion's factory), in every module that builds
   collections. Declare the concrete type (`mutable.HashMap[..]`). Documented difference, not a bug.
-- **Known gaps (Hearth bugs, not fixed)**: case classes **with default values** nested in a trait
+- **0.4.0 gaps (Hearth bugs, fixed after 0.4.0)**: case classes **with default values** nested in a trait
   (`trait T { case class U(a: Int = 1) }; object T extends T`) fail after expansion (`missing outer accessor` /
-  `unable to find the outer accessor symbol`) - move them to an `object`; Java enums nested in a Java class
+  `unable to find the outer accessor symbol`) - on 0.4.0 move them to an `object`; Java enums nested in a Java class
   (`Thread.State`) on Scala 3; on Scala 2 a field name starting or ending with a space (jsoniter).
 - **OpenAPI document changed after upgrading past 0.4.0** - tapir schemas inherit annotations from sealed parents,
   `@encodedName` on a type renames the component. See `kindlings-tapir-schema`.
@@ -272,6 +272,8 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 | avro: "Not in union" encoding below a field `@avroNamespace`; `private val` fields written into wrong positions | - | after 0.4.0 |
 | cats: `ClassCastException` from Bi*/`Foldable`/`Traverse` with nested or recursive fields; Scala 2 `EmptyK.derived` "is never used" under `-Werror` | - | after 0.4.0 |
 | cats-tagless: `depends on the type constructor parameter but is not a direct application of it` for `Kleisli[F, A, B]`-like case-class algebra fields | - | after 0.4.0 |
+| circe/jsoniter (Scala 2): `unable to find the outer accessor symbol` for decoders of a class-nested sealed trait with its case object in the companion; case classes with defaults nested in a trait, `Thread.State` (Scala 3), field names with leading/trailing spaces (Scala 2) | - | after 0.4.0 |
+| optics: Scala 3 extension `copy`/accessors not used; mock: members typed with an inner trait of the mocked trait; cats-tagless: `defer[A](x: => A)` on Scala 3, named aliases of algebras with extra type parameters on Scala 2; tuples treated as enums | - | after 0.4.0 |
 | scalacheck (Scala 2): `Enumeration` `Arbitrary` did not compile; sealed traits with > 3 subtypes generated only the first 3 | - | after 0.4.0 |
 | mock: strict mock of a trait with an abstract `val` threw "Unexpected call" on construction | - | after 0.4.0 |
 | optics: `.eachWhere` predicate capturing local values crashed scalac 2 | - | after 0.4.0 |
