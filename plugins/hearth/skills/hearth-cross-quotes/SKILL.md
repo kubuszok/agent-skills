@@ -109,7 +109,9 @@ Do not write `implicit val evA: Type[A] = Type.of[A]` for such an abstract `A` -
 - **Type aliases / kind-projector in `Type.CtorN.of`** are not supported on Scala 2 -> use the full constructor and `setA`/`setB`/... (applied from the back).
   Exception: a macro's own higher-kinded type parameter (`def derived[Alg[_[_]]]`) may stand for an alias or a
   kind-projector lambda fixing some arguments (`type L[F[_]] = Alg[F, String]`, `Lambda[F[_] => Alg[F, String]]`):
-  `Type.CtorK1.of[Alg]` and `Alg` as a type argument inside `Expr.quote` keep the fixed arguments.
+  `Type.CtorK1.of[Alg]` and `Alg` as a type argument inside `Expr.quote` keep the fixed arguments. Applied inside the
+  quote (`Alg[W]`), an alias works but a lambda does not. On Scala 2 the user has to pass the alias explicitly
+  (`derived[L]`): left to inference (`val x: TC[L] = derived`), scalac infers a type lambda.
 - **`Type.CtorN.UpperBounded.of`/`Bounded.of` `.unapply`** matches only types whose arguments are within the bounds.
   Exceptions: on Scala 2 a bound which is an abstract type parameter with no `Type` of it in scope is not checked,
   and on Scala 3 a constructor from `fromUntyped` does not check the bounds - check `<:<` yourself there.

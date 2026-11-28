@@ -99,6 +99,8 @@ AnonymousInstance.parse[A].toEither match {        // parseWithMixins[A](mixins:
 
 `mustOverride`, `mayOverride`, `cannotOverride`, `diamondConflicts`, `classParent: Option[(??, List[Method])]`, `traitParents`. When `octx.returnsThisType`, return `octx.self` without casting. An abstract `var` can be implemented only on Scala 2.
 
+Members mentioning an inner type of the parent (`trait Alg { trait Embedded; def e(): Embedded }`) work on both versions. On Scala 2 `octx.returnType` is then the projection `Alg#Embedded`, which a body can name (`x.asInstanceOf[R]`); Hearth casts the result to the member's own `this.Embedded`. On Scala 3 `octx.parameters` have the parameters' singleton types (`s.type`), which conform to the declared types. An alias of the parent (`type L[F[_]] = Alg[F, String]`, also applied to a witness constructor) is constructed through the class it stands for.
+
 ## DI: `enclosingScope`
 
 `enclosingScope: NonEmptyVector[Enclosure]` (member of `MacroCommons`, innermost first): `Enclosure.Method` (`localValues` - **Scala 2 only**, closest method), `Enclosure.Value`, `Enclosure.Class` (`members: List[Method]`, `thisRef: Option[Expr_??]` - only for the closest class), `Enclosure.Object` (`thisRef: Expr_??`), `Enclosure.Package` (differs between versions). `Environment.enclosingMethodParameters: List[List[Enclosure.Parameter]]` (`name`, `tpe`, `ref`, `isImplicit`, `isByName`) works the same on both. Call a member: find it in `members`, apply it to `thisRef` with the `Method` chain.
