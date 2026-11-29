@@ -130,6 +130,9 @@ holds this macro call - not in `members`, cannot be referenced) and `unexpandedT
 typed with macros disabled: `A` for `wire[A]` when `def wire[T]: T = macro ...`). Decide from `unexpandedType` whether
 the member is needed, and only then use it from `members`. Listing `members` no longer infers value types. Always empty
 on Scala 3 (inline macros expand after member types are inferred).
+Since 0.4.6 `Environment.enclosingMethodParameters` also works in a `def` without a result type on Scala 2 (read from
+the tree; `Nil` for an untyped `val`/`lazy val`), and `uninferredMembers` also finds classes inside snippets
+type-checked with `c.typecheck` (e.g. `compileErrors`).
 
 ## Gotchas
 
