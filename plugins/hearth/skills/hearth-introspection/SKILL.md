@@ -105,6 +105,12 @@ interleaving (`def f[A](a: A)[B](b: B)`) adds more `NeedsTypes`/`NeedsValues` st
 **Visibility.** `Accessible` is what the *generated code* needs: `Everywhere` (public only), `AtCallSite` (reachable
 from the expansion site, incl. `private[pkg]` - the safe default for emitted calls), `Anywhere` (no filter - for
 listing). Class-view methods (`caseFieldValuesAt`, `construct`, `constructWithSetters`) take it as `visibility`.
+`AtCallSite` follows Scala's access rules: `private`/`protected` are reachable anywhere inside the owner (methods,
+vals, nested classes/objects) and its companion, `private[X]`/`protected[X]` inside `X` (a package with subpackages,
+or a class/object with its companion). Stricter than the compiler on purpose: `protected` is *not* reachable from a
+subclass (the receiver must have the subclass' type), and `private[this]` counts as `private`. Before Hearth 0.4.6
+`private`/`protected` were unavailable even inside their owner, and Scala 2 ignored `private[EnclosingClass]` - so a
+macro could refuse a private enum referenced from a method of its owner.
 
 ## `Class[A]`: pick the most specific view
 
