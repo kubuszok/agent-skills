@@ -30,6 +30,8 @@ emits `f.apply[T](x)` / `f.apply[T].apply(x)` as the compiler version needs), id
 Refined types print the same on Scala 2 and 3 since 0.4.6: members as declared, dealiased (`Alg {\n  type T =
 java.lang.String\n}`, `type T <: Hi`, `def m[B](b: B): R`, `val v: V`), and a refinement's `fqcn` is the refined
 type's name (before: the whole printed refinement; Scala 3 printed aliases as `type T >: S <: S`).
+A companion object's type (`Type[Foo.type].methods`) lists the generated case-class `apply` on Scala 3 too since 0.4.6
+(as on Scala 2).
 
 ## Predicates (`Boolean`, both forms)
 
