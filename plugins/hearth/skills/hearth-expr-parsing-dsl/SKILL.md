@@ -110,6 +110,14 @@ definition is being typed during the expansion, so its `Enclosure.Value.tpe` is 
 enclosing class's `members`. In a self-typed trait (`this: Provider =>`) `members` include the self-type's members
 with `isDeclared = false` and the trait's own with `isDeclared = true`, on both versions.
 
+Members wired from each other on Scala 2 (`lazy val a = wire[A]; lazy val b = wire[B]` with `B(a: A)`), since Hearth
+0.4.6: reading a sibling's `knownReturning` (or calling it) makes scalac infer its type, which expands its macro - a
+cycle. Check `Enclosure.Class/Object.uninferredMembers` first: each `UninferredMember` has `name`, `isBeingTyped` (it
+holds this macro call - not in `members`, cannot be referenced) and `unexpandedType: Option[??]` (the right-hand side
+typed with macros disabled: `A` for `wire[A]` when `def wire[T]: T = macro ...`). Decide from `unexpandedType` whether
+the member is needed, and only then use it from `members`. Listing `members` no longer infers value types. Always empty
+on Scala 3 (inline macros expand after member types are inferred).
+
 ## Gotchas
 
 - **`class type required but M found` / `M is not a class type`** from `classOf[M]` for an abstract macro type param -> summon `ClassTag[M]` during expansion and use `Expr.quote(Expr.splice(ct).runtimeClass)`.
