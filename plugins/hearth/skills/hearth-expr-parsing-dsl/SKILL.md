@@ -108,9 +108,10 @@ AnonymousInstance.parse[A].toEither match {        // parseWithMixins[A](mixins:
 Members mentioning an inner type of the parent (`trait Alg { trait Embedded; def e(): Embedded }`) work on both versions. On Scala 2 `octx.returnType` is then the projection `Alg#Embedded`, which a body can name (`x.asInstanceOf[R]`); Hearth casts the result to the member's own `this.Embedded`. On Scala 3 `octx.parameters` have the parameters' singleton types (`s.type`), which conform to the declared types. An alias of the parent (`type L[F[_]] = Alg[F, String]`, also applied to a witness constructor) is constructed through the class it stands for.
 
 Forwarding methods with dependent types (`def m[A](f: DepFn[A])(out: f.Out): f.Out`) to a source instance with
-`Method.fold` works since Hearth 0.4.6. On Scala 2 `OverrideContext.returnType` of a dependent result is the projection
-(`DepFn[A]#Out`) - the override's own parameters do not exist yet - and the body's result is cast to the override's
-result type; Scala 3 gives the real `f.Out`.
+`Method.fold` works since Hearth 0.4.6, the same on both versions: an override parameter that later types refer to
+is typed `f.type`, so `fold` expects `out: f.Out` and `OverrideContext.returnType` is `f.Out` / `List[A => f.Out]`
+(on Scala 2 the body's result is still cast to the override's result type). A genuine projection prints with its
+prefix (`DepFn[Int]#Out` on Scala 2, `DepFn[Int].Out` on Scala 3).
 
 Refined targets and type members (since Hearth 0.4.6): `AnonymousInstance` of `Alg[F] { type T = String }` (or an `Aux`
 alias) emits the type members the refinement fixes automatically. Members left abstract are listed by
