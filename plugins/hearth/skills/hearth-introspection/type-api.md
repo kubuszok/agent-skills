@@ -23,6 +23,11 @@ Type lambdas print as `[F[_], A] =>> Body` on both versions since Hearth 0.4.6 (
 `({type λ[..] = ..})#λ` on Scala 2, `Arity3[_$1 >: Nothing <: Any] => ...` on Scala 3). Build one with
 `UntypedType.lambdaOver(body, params)` (params: markers or type parameters; type constructors give `F[_]` params).
 
+Scala 3 polymorphic function types (since Hearth 0.4.6): `Type[A].isPolyFunction` (false on Scala 2); they print as in
+source (`[A] => A => scala.collection.immutable.List[A]`, also inside type arguments), `fqcn` is `scala.PolyFunction`,
+and their `apply` is listed in `methods` (`[A](x$1: A): R`) - decompose and call them through the `Method` API (`fold`
+emits `f.apply[T](x)` / `f.apply[T].apply(x)` as the compiler version needs), identically on 3.3 through 3.10.
+
 ## Predicates (`Boolean`, both forms)
 
 | Group | Methods |
