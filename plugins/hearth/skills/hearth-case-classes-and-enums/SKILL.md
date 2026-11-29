@@ -65,6 +65,9 @@ smart constructor (`Email.from`) that validates or normalizes. `construct` gives
 call the smart constructor. Never pass `visibility = Anywhere` to "fix" it, and never fall back to Scala 3's
 `Mirror.ProductOf[A].fromProduct`: it builds such values from anywhere, bypassing the smart constructor (a known Scala 3
 bug, slated to be fixed - contributors.scala-lang.org threads 7586 and 7529).
+Only `construct`/`parConstruct` check visibility: building through `cc.primaryConstructor` + `Method.fold`/builder chain
+does not - check `cc.primaryConstructor.isAvailable(AtCallSite)` first, or the compiler rejects the generated code with
+a raw "constructor ... cannot be accessed" error.
 
 When some arguments may be omitted (use default values) or you want an `Either` error instead of an exception, drive the constructor `Method` yourself; arguments are a `Map[String, Expr_??]`, omitted parameters with defaults use the default:
 
