@@ -27,6 +27,9 @@ Scala 3 polymorphic function types (since Hearth 0.4.6): `Type[A].isPolyFunction
 source (`[A] => A => scala.collection.immutable.List[A]`, also inside type arguments), `fqcn` is `scala.PolyFunction`,
 and their `apply` is listed in `methods` (`[A](x$1: A): R`) - decompose and call them through the `Method` API (`fold`
 emits `f.apply[T](x)` / `f.apply[T].apply(x)` as the compiler version needs), identically on 3.3 through 3.10.
+Refined types print the same on Scala 2 and 3 since 0.4.6: members as declared, dealiased (`Alg {\n  type T =
+java.lang.String\n}`, `type T <: Hi`, `def m[B](b: B): R`, `val v: V`), and a refinement's `fqcn` is the refined
+type's name (before: the whole printed refinement; Scala 3 printed aliases as `type T >: S <: S`).
 
 ## Predicates (`Boolean`, both forms)
 
