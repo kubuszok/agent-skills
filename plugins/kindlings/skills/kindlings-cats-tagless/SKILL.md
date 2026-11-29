@@ -90,9 +90,10 @@ no `derives` form.
   multi-argument types (`Kleisli[F, A, B]`, `EitherT`, `OptionT`, `Tuple2K`, `EitherK`, `FunctionK`, `Cokleisli`)
   through the `*K` instance of `[F[_]] =>> T[F]`; algebras with extra type parameters via a named alias passed explicitly on both versions
   (`type L[F[_]] = Alg[F, String]; KindlingsFunctorK.derived[L]`) or a Scala 3 type lambda; a by-name parameter of a
-  method's own type parameter (`defer[A](x: => A)`) on both versions;
+  method's own type parameter (`defer[A](x: => A)`) on both versions; dependent method types
+  (`def dependent[A](f: DepFn[A])(out: f.Out): F[A => f.Out]`) for every trait-algebra type class;
   faster generated `mapK` for members nesting `F`.
-- Not supported (Hearth gaps): refined algebras with type members (`Alg[F] { type T = ... }`), dependent method types.
+- Not supported (Hearth gaps): refined algebras with type members (`Alg[F] { type T = ... }`).
 - Never on Scala 2: type lambdas for algebras with extra type parameters - kind-projector's `Alg[*[_], String]`, or the
   one scalac infers when the type argument is left out (`val f: FunctorK[L] = KindlingsFunctorK.derived`). Pass a
   named alias explicitly (`KindlingsFunctorK.derived[L]`).

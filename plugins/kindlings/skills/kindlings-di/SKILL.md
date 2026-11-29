@@ -223,8 +223,9 @@ scalacOptions += "-Xmacro-settings:di.logWiring=tree"
   reflective half of `Wired` (`wireClassInstance` / `wireClassInstanceByName`); `Wired` keeps the lookup/registry API.
 - Only the **closest** enclosing method's parameters are candidates (macwire also looks at outer methods and enclosing
   lambdas). Method-local `val`s are seen on **Scala 2 only**.
-- Not candidates (macwire: candidates): members brought in by an `import`, non-`val` constructor parameters of the
-  enclosing class, pattern-bound values, local `val`s of a nested block, any Scala 3 local `val`.
+- Not candidates (macwire: candidates): members brought in by an `import`, pattern-bound values, local `val`s of a
+  nested block, any Scala 3 local `val`. Non-`val` constructor parameters of the enclosing class are candidates after
+  0.4.0 (as in macwire; not on 0.4.0).
 - `wireList` puts declared members before inherited ones. Error wording differs in places (`unused dependencies:
   C()`, macwire: `C.apply()`). 0.4.0 ranked inherited members like declared ones (ambiguity); fixed after 0.4.0.
 - Only the immediately enclosing class exposes `this`; members of an **outer enclosing class** are not reachable
