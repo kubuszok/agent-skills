@@ -59,6 +59,13 @@ cc.parConstruct[MIO] { param =>
 // parameter type throws "Upcasting can only be done to type proved to be super type!" (not a failed MIO).
 ```
 
+**Private constructors are a feature, not an obstacle.** `final case class Email private (value: String)` usually has a
+smart constructor (`Email.from`) that validates or normalizes. `construct` gives `None` for it (default `Everywhere`;
+`AtCallSite` also `None` unless the expansion site may call `new Email(...)`, e.g. the companion) - report an error or
+call the smart constructor. Never pass `visibility = Anywhere` to "fix" it, and never fall back to Scala 3's
+`Mirror.ProductOf[A].fromProduct`: it builds such values from anywhere, bypassing the smart constructor (a known Scala 3
+bug, slated to be fixed - contributors.scala-lang.org threads 7586 and 7529).
+
 When some arguments may be omitted (use default values) or you want an `Either` error instead of an exception, drive the constructor `Method` yourself; arguments are a `Map[String, Expr_??]`, omitted parameters with defaults use the default:
 
 ```scala

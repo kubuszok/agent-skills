@@ -125,6 +125,9 @@ The full items, with how to verify each one, are in [checklist.md](checklist.md)
 - Macro extensions work: the standard extensions are loaded once per expansion, providers are used instead of
   hard-coded types, and an integration on the classpath (e.g. a Cats `NonEmptyList` provider) is tested.
 - The configuration is tested: every option, its default, and invalid values.
+- Types with a private constructor (smart constructors) are not built directly: no `visibility = Anywhere` in
+  `construct`, no `Mirror.ProductOf.fromProduct` (Scala 3 lets it bypass private constructors); `None` from
+  `construct` becomes an error or a call of the smart constructor.
 - Implicits:
   - a failed implicit search whose candidate macro threw (`SummoningResult#isCandidateMacroFailure`, Hearth 0.4.6+,
     Scala 3) fails the derivation instead of falling back to structural derivation;
