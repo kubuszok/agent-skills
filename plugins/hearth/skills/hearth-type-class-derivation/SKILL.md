@@ -159,6 +159,20 @@ object UseImplicit extends ShowRule("use implicit when available") {
 
 Why: `Map <: Iterable` (map before collection); `String` and `Option` also match `IsCollection` (built-in and option before collection); Scala 3 named tuples are opaque types (any arity) that `IsValueType`'s opaque-type provider may unwrap; `CaseClass.parse` rejects singletons. Details: `hearth-standard-extensions`, `hearth-case-classes-and-enums`.
 
+## A user instance that needs a derived dependency (since Hearth 0.4.6)
+
+`implicit def enc[A](implicit a: Encoder[A]): Encoder[Page[A]]` is not found by `summonImplicit[Encoder[Page[Item]]]`
+while `Encoder[Item]` is still to be derived - and the rule chain then derives `Page[Item]` structurally (different
+output, no error). Use `Expr.summonImplicitWith[Encoder[Page[Item]]](givens = Seq(Type[Encoder[Item]].as_??))`:
+`Right(found)` tells `found.usedGivens`/`usedGivenTypes` (derive only those), then `found.build(derivedExprs)` gives a
+block that defines them and summons again where the code ends up. Scala 3 restriction: each given must be shaped
+`F[B]` and is only used by instances whose type mentions `B`.
+
+Failed searches carry `SummoningResult#reason: Option[String]` (lazy; the compiler's explanation) and
+`isCandidateMacroFailure`: a candidate whose macro *threw* - fail the derivation with that reason instead of falling back
+to structural derivation. Scala 3 only: on Scala 2 the silent search reports such a candidate as `Found` (scalac reports
+the exception where the tree is used).
+
 ## Gotchas
 
 - **Compiler hangs / OOM / "diverging implicit" while deriving** -> plain `summonImplicit` found your own `derived` (or the parent library's auto-derivation) -> `summonExprIgnoring(ignored*)`.
