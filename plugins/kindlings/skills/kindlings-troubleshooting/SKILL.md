@@ -255,6 +255,7 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 | avro: `Method too large` for `AvroDecoder` of 88+ defaulted fields | #308 | after 0.4.0 |
 | derivation error messages contained ANSI colour codes (Scala 2.13) | - | after 0.4.0 |
 | policy: opt-in mode also gated collections/`Option`/value types (`derived[List[User]]` denied); untyped `val x = X.derived[A]` failed with "illegal cyclic reference" / "Recursive value needs type" | - | after 0.4.0 |
+| di (Scala 2): `recursive value/lazy value needs type`, `recursive method needs result type` for untyped members holding `wire` (untyped members wired from each other) | - | after 0.4.0 |
 | diff: `modifyField(name).using(d)` ignored; `diffDerivation.logDerivation` not read; ANSI codes in plain `seqDiff` names | - | after 0.4.0 |
 | fast-show-pretty: `fastShowPrettyDerivation.logDerivation` not read | - | after 0.4.0 |
 | xml: absent `Option`/collection elements failed; empty `String` failed with `MissingContent`; `Option` attributes written as `Some(v)` (also with a runtime config); `withAttributesByDefault` output did not decode (`MissingElement`); `String`s trimmed; runtime-config encoder of a wide case class ran the compiler out of memory | - | after 0.4.0 |
