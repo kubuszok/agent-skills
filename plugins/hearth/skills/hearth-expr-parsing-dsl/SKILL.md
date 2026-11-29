@@ -77,6 +77,12 @@ extension [C, A](c: C)(using IsElementOf.Aux[C, A])
 - Collection steps: dispatch on `IsMap`/`IsCollection`/`IsOption`/`IsEither` and rebuild with `factory`/`build` (see `hearth-standard-extensions`), so any container with a provider works.
 - Calling arbitrary methods/constructors: `method.fold(onInstance, onTypes, onValues)` (`Either[String, Expr_??]`) or match `Method.OnInstance` / `ApplyTypes` / `ApplyValues` / `Result[R]` and `build()`. Keep applying while the step is `ApplyValues` (implicit clauses are separate steps). Arguments are `Map[String, Expr_??]`; omitted defaulted params use their defaults.
 
+Polymorphic lambdas (Scala 3, since Hearth 0.4.6): `[A] => (a: A) => body` parses as a `Lambda` with
+`typeParams: List[Lambda.TypeParam]` (`name`, `tpe`, bounds) and `isPolymorphic`, on 3.3 (anonymous class) and 3.10+
+(nested closure) alike; `TypeParam.tpe` matches the body's references and is valid only inside the lambda. A call
+`f[Int](1)` / `f("a")` on a polymorphic function value is a `MethodCall(apply)` with receiver `ParamRef(f)`,
+`AppliedTypes`, `AppliedValues`. Known gap: tuple literals (`(a, b)` = `Tuple2.apply`) are `NonDestructurable` on Scala 3.
+
 ## Mocks and proxies: `AnonymousInstance`
 
 ```scala
