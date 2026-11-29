@@ -126,6 +126,10 @@ The full items, with how to verify each one, are in [checklist.md](checklist.md)
   hard-coded types, and an integration on the classpath (e.g. a Cats `NonEmptyList` provider) is tested.
 - The configuration is tested: every option, its default, and invalid values.
 - Implicits:
+  - a failed implicit search whose candidate macro threw (`SummoningResult#isCandidateMacroFailure`, Hearth 0.4.6+,
+    Scala 3) fails the derivation instead of falling back to structural derivation;
+  - user instances needing a derived dependency (`implicit def enc[A](implicit a: Encoder[A])`) are used via
+    `Expr.summonImplicitWith`, not silently replaced by structural derivation;
   - user instances override the generated logic;
   - the macro never summons its own auto-derivation (`summonExprIgnoring`, which needs Scala 2.13.17+ / 3.7.0+ -
     check that the library's documented minimum Scala versions meet it);
