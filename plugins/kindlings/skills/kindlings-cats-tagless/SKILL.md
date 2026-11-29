@@ -91,9 +91,12 @@ no `derives` form.
   through the `*K` instance of `[F[_]] =>> T[F]`; algebras with extra type parameters via a named alias passed explicitly on both versions
   (`type L[F[_]] = Alg[F, String]; KindlingsFunctorK.derived[L]`) or a Scala 3 type lambda; a by-name parameter of a
   method's own type parameter (`defer[A](x: => A)`) on both versions; dependent method types
-  (`def dependent[A](f: DepFn[A])(out: f.Out): F[A => f.Out]`) for every trait-algebra type class;
+  (`def dependent[A](f: DepFn[A])(out: f.Out): F[A => f.Out]`) for every trait-algebra type class; algebras with type
+  members (`trait Alg[F[_]] { type T; def a(i: Int): F[T] }`), refined (`type L[F[_]] = Alg[F] { type T = String }` /
+  cats-tagless' `Alg.Aux[F, String]` as the explicit type argument: the instance keeps the refinement) and plain
+  (`KindlingsFunctorK.derived[Alg]`: members taken over from the source, `type T = alg.T`), for FunctorK /
+  ContravariantK / InvariantK / SemigroupalK / ApplyK / Instrument;
   faster generated `mapK` for members nesting `F`.
-- Not supported (Hearth gaps): refined algebras with type members (`Alg[F] { type T = ... }`).
 - Never on Scala 2: type lambdas for algebras with extra type parameters - kind-projector's `Alg[*[_], String]`, or the
   one scalac infers when the type argument is left out (`val f: FunctorK[L] = KindlingsFunctorK.derived`). Pass a
   named alias explicitly (`KindlingsFunctorK.derived[L]`).
