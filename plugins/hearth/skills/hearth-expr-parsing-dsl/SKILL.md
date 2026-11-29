@@ -81,7 +81,12 @@ Polymorphic lambdas (Scala 3, since Hearth 0.4.6): `[A] => (a: A) => body` parse
 `typeParams: List[Lambda.TypeParam]` (`name`, `tpe`, bounds) and `isPolymorphic`, on 3.3 (anonymous class) and 3.10+
 (nested closure) alike; `TypeParam.tpe` matches the body's references and is valid only inside the lambda. A call
 `f[Int](1)` / `f("a")` on a polymorphic function value is a `MethodCall(apply)` with receiver `ParamRef(f)`,
-`AppliedTypes`, `AppliedValues`. Known gap: tuple literals (`(a, b)` = `Tuple2.apply`) are `NonDestructurable` on Scala 3.
+`AppliedTypes`, `AppliedValues`.
+Tuples and case-class companion calls (since Hearth 0.4.6, both versions): `(a, b)`, `Tuple2(a, b)`, `Foo(a, b)` are a
+`MethodCall(apply)` on the companion `Singleton` with `AppliedTypes`/`AppliedValues` (on Scala 3 before 0.4.6 they were
+`NonDestructurable`). Scala 3 gotchas: tuples of more than 22 elements are `TupleXXL.apply` with one `Varargs`; `a *: t`,
+`t(0)`, `t.head` and named-tuple literals are inlined `Block`s (the compiler drops the original call); on 3.10 `a -> b`
+comes out the same as `(a, b)`.
 
 ## Mocks and proxies: `AnonymousInstance`
 
