@@ -116,9 +116,13 @@ Enum.parse[A].toEither match {
 - For decoders, build the child from its name: iterate the children, use `SingletonValue.unapply` for singletons and the case-class path for the rest, and emit a `match` on the discriminator string: one `MatchCase.eqValue(Expr(name))` per child plus a final `MatchCase.typeMatch[String]()` arm that reports the unknown discriminator (`MatchCase.matchOn` adds no default arm, so without it an unknown value is a runtime `MatchError`).
 - Unions whose members a class test cannot distinguish (`List[Int] | List[String]`) are accepted only with a user-provided `scala.reflect.TypeTest` per member; `Type[A].unionRefusalReason` tells the user which ones (use it in the error). On Scala 2 `isUnionType` is always `false`.
 
-Tuples are never an `Enum` (on Scala 3.8+ `*:` is sealed, but its subclasses are not cases to dispatch on), and
-`CaseClass.parse` of a `*:` chain or a tuple of more than 22 elements is a `Left` - only `TupleN` classes are case
-classes.
+Tuples are never an `Enum` (on Scala 3.8+ `*:` is sealed, but its subclasses are not cases to dispatch on). Since
+Hearth 0.4.6 every Scala 3 tuple is a `CaseClass`: `*:` chains (`Int *: String *: EmptyTuple`, `Int *: (String,
+Boolean)` - flattened) and tuples of more than 22 elements get a synthetic constructor and case fields `_1`..`_N`
+(built with `TupleN` / `Tuple.fromArray`, read with `productElement`), so a Kindlings-style `GenericTuples` workaround
+is not needed. `EmptyTuple` is a `SingletonValue`. `Type[A].isCaseClass` stays `false` for them (it is the raw `case`
+flag) - parse with `CaseClass.parse`, don't gate on `isCaseClass`. `copyMethod()` is `None` for generic tuples. Before
+0.4.6 `CaseClass.parse` of those was a `Left`.
 
 ## Named tuples (Scala 3.7+)
 
