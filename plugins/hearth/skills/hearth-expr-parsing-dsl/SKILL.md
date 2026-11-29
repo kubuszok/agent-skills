@@ -106,6 +106,14 @@ Forwarding methods with dependent types (`def m[A](f: DepFn[A])(out: f.Out): f.O
 (`DepFn[A]#Out`) - the override's own parameters do not exist yet - and the body's result is cast to the override's
 result type; Scala 3 gives the real `f.Out`.
 
+Refined targets and type members (since Hearth 0.4.6): `AnonymousInstance` of `Alg[F] { type T = String }` (or an `Aux`
+alias) emits the type members the refinement fixes automatically. Members left abstract are listed by
+`abstractTypeMembers` and must be defined in the 4-argument `construct(constructor, args, overrides,
+typeMemberDefinitions)` with `AnonymousInstance.TypeMemberDefinition.Alias(tpe)` (`type T = tpe`, no type params) or
+`SameAsIn(source)` (`type T = source.T` / `type F[X] = source.F[X]`; `source` must be a stable reference - the
+cats-tagless "delegate abstract types" pattern). A missing definition is a `Left`. Not supported: refinements adding
+methods, refinements on mixins passed to `parseWithMixins`.
+
 ## DI: `enclosingScope`
 
 `enclosingScope: NonEmptyVector[Enclosure]` (member of `MacroCommons`, innermost first): `Enclosure.Method` (`localValues` - **Scala 2 only**, closest method), `Enclosure.Value`, `Enclosure.Class` (`members: List[Method]`, `thisRef: Option[Expr_??]` - only for the closest class), `Enclosure.Object` (`thisRef: Expr_??`), `Enclosure.Package` (differs between versions). `Environment.enclosingMethodParameters: List[List[Enclosure.Parameter]]` (`name`, `tpe`, `ref`, `isImplicit`, `isByName`) works the same on both. Call a member: find it in `members`, apply it to `thisRef` with the `Method` chain.
