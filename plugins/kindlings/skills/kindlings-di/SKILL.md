@@ -258,9 +258,10 @@ scalacOptions += "-Xmacro-settings:di.logWiring=tree"
 - **`DI.plan` member declared with `asDefs`/`storeAsDef`** is rebuilt on every use - do not use it for things that must
   be singletons (connection pools).
 - **Scala 2 untyped members holding `wire`** - after 0.4.0 untyped `val`s, `lazy val`s and `def`s work, also wired
-  from each other (as in macwire). One gotcha: an untyped `def` is typed whenever the members of its class are listed,
-  so one that needs a sibling declared *before* it fails with `Cannot find a value of type: [A]`
-  (`lazy val a = wire[A]; def make(b: B) = wire[C]`): declare the `def` first or write its result type. On 0.4.0
+  from each other (as in macwire). One gotcha: a *generic* untyped `def` (`def make[T](t: T) = wire[C]`), or one whose
+  parameter types depend on other parameters, is typed whenever the members of its class are listed, so if it needs a
+  sibling declared *before* it, it fails with `Cannot find a value of type: [A]`: declare it first or write its result
+  type. On 0.4.0
   annotate every member holding a `wire` (`recursive value c needs type` / `recursive lazy value a needs type`).
 - Give members that hold a `wire` call an explicit type (`lazy val userFinder: UserFinder = DI.wire[UserFinder]`), as
   all documented examples do, so their type does not depend on the macro expansion.
