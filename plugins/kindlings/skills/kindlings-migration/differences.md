@@ -206,8 +206,8 @@ be a scalar value`) behave as scala-yaml after 0.4.0 (0.4.0: first value / key i
   local `val`s before the call site only on Scala 2.
 - Only the immediately enclosing class exposes `this`; members of outer enclosing classes are not reachable
   (enclosing objects are).
-- Not candidates (macwire: candidates): imports, non-`val` constructor params, pattern-bound values, nested-block local
-  vals, Scala 3 local vals. `wireList` puts declared members first. Error wording differs (`unused dependencies: C()`).
+- Not candidates (macwire: candidates): imports, pattern-bound values, nested-block local vals, Scala 3 local vals
+  (non-`val` constructor params are candidates after 0.4.0, not on 0.4.0). `wireList` puts declared members first. Error wording differs (`unused dependencies: C()`).
 - After 0.4.0: `@Inject` constructors, `autowire(classOf[Impl])`, declared members ranked before inherited ones (as
   macwire; 0.4.0 treated them as one rank, causing ambiguities).
 
