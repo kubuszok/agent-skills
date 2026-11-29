@@ -133,6 +133,10 @@ on Scala 3 (inline macros expand after member types are inferred).
 Since 0.4.6 `Environment.enclosingMethodParameters` also works in a `def` without a result type on Scala 2 (read from
 the tree; `Nil` for an untyped `val`/`lazy val`), and `uninferredMembers` also finds classes inside snippets
 type-checked with `c.typecheck` (e.g. `compileErrors`).
+Listing `members` infers nothing on Scala 2 since 0.4.6 - neither untyped values nor defs without a result type (their
+parameters come from the tree; such a def's parameters report no default values until its type is inferred, e.g. by
+reading `knownReturning`). `unexpandedType` also covers defs with parameters. Still completed when listed: generic
+untyped defs and defs whose parameter types depend on other parameters.
 
 ## Gotchas
 
