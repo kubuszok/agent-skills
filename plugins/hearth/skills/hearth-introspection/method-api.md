@@ -33,6 +33,11 @@ Listings are memoized per type within an expansion.
 Step merging rules: consecutive value lists form one `NeedsValues`; an `implicit`/`using` list is always its own step;
 a list whose types mention an earlier parameter (`(b: Box)(t: b.T)`) starts a new step; Scala 3 interleaved type
 clauses add steps. Keep applying while the next step is `ApplyValues`.
+Since Hearth 0.4.6, applying the earlier clause re-resolves the later parameter types and the result type against
+the arguments passed: after `b`, `t` expects `b.T` of *that* `b` (a stable argument stays a path; an unstable one is
+approximated - Scala 2 `Box#T`, Scala 3 the compiler's approximation). Before 0.4.6 they kept the declaration's own `b`,
+so forwarding such a call failed ("found out.type, required f.Out"). Not covered: constructors with dependent clauses,
+a type-parameter clause after a dependent value clause.
 
 A Scala 3 extension method (`extension (v: Vec) def copy(x: Double = v.x)`, listed among `Type[Vec].methods` when
 it is in the companion) takes its receiver as its first parameter list: `def copy(v: Vec)(x: Double = <default>)`.
