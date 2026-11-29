@@ -81,7 +81,7 @@ needs is described upfront by `expectations`:
 | `def add(a: Int)(b: Int)(implicit c: Ordering[Int]): Int` | `NeedsInstance, NeedsValues(a, b), NeedsValues(c)` |
 | `def poly[T](t: T): List[T]` | `NeedsInstance, NeedsTypes([T]), NeedsValues(t)` - `knownReturning == None` |
 | `val v: Int` / `lazy val l` / `var w` | `NeedsInstance` only |
-| `def unbox(b: Box)(t: b.T)` | `..., NeedsValues(b), NeedsValues(t)` (path-dependent list starts a new step) |
+| `def unbox(b: Box)(t: b.T)` | `..., NeedsValues(b), NeedsValues(t)` (path-dependent list starts a new step; since 0.4.6 `t`'s type and the result are resolved against the `b` passed) |
 
 Consecutive value lists merge into one step except `implicit`/`using` lists and path-dependent ones; Scala 3 clause
 interleaving (`def f[A](a: A)[B](b: B)`) adds more `NeedsTypes`/`NeedsValues` steps - never hard-code a layout.

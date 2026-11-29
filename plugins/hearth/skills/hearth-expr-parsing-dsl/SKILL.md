@@ -101,6 +101,11 @@ AnonymousInstance.parse[A].toEither match {        // parseWithMixins[A](mixins:
 
 Members mentioning an inner type of the parent (`trait Alg { trait Embedded; def e(): Embedded }`) work on both versions. On Scala 2 `octx.returnType` is then the projection `Alg#Embedded`, which a body can name (`x.asInstanceOf[R]`); Hearth casts the result to the member's own `this.Embedded`. On Scala 3 `octx.parameters` have the parameters' singleton types (`s.type`), which conform to the declared types. An alias of the parent (`type L[F[_]] = Alg[F, String]`, also applied to a witness constructor) is constructed through the class it stands for.
 
+Forwarding methods with dependent types (`def m[A](f: DepFn[A])(out: f.Out): f.Out`) to a source instance with
+`Method.fold` works since Hearth 0.4.6. On Scala 2 `OverrideContext.returnType` of a dependent result is the projection
+(`DepFn[A]#Out`) - the override's own parameters do not exist yet - and the body's result is cast to the override's
+result type; Scala 3 gives the real `f.Out`.
+
 ## DI: `enclosingScope`
 
 `enclosingScope: NonEmptyVector[Enclosure]` (member of `MacroCommons`, innermost first): `Enclosure.Method` (`localValues` - **Scala 2 only**, closest method), `Enclosure.Value`, `Enclosure.Class` (`members: List[Method]`, `thisRef: Option[Expr_??]` - only for the closest class), `Enclosure.Object` (`thisRef: Expr_??`), `Enclosure.Package` (differs between versions). `Environment.enclosingMethodParameters: List[List[Enclosure.Parameter]]` (`name`, `tpe`, `ref`, `isImplicit`, `isByName`) works the same on both. Call a member: find it in `members`, apply it to `thisRef` with the `Method` chain.
