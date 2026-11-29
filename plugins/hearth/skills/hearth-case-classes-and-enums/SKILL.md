@@ -133,6 +133,10 @@ Boolean)` - flattened) and tuples of more than 22 elements get a synthetic const
 is not needed. `EmptyTuple` is a `SingletonValue`. `Type[A].isCaseClass` stays `false` for them (it is the raw `case`
 flag) - parse with `CaseClass.parse`, don't gate on `isCaseClass`. `copyMethod()` is `None` for generic tuples. Before
 0.4.6 `CaseClass.parse` of those was a `Left`.
+Recursive aliases are parsed as the tuple they stand for, too (Scala 3, since 0.4.6): `type R = (Int, Option[R])` is a
+`CaseClass` with `_2: Option[R]` (the recursive mention stays a field type), likewise a recursive `*:` chain alias and
+a recursive named-tuple alias (`NamedTuple`); `Type[R] =:= (Int, Option[R])`. Not yet: recursive aliases with type
+parameters (`type R[A] = (A, Option[R[A]])`).
 
 ## Named tuples (Scala 3.7+)
 
