@@ -173,6 +173,14 @@ Failed searches carry `SummoningResult#reason: Option[String]` (lazy; the compil
 to structural derivation. Scala 3 only: on Scala 2 the silent search reports such a candidate as `Found` (scalac reports
 the exception where the tree is used).
 
+Exclusion is top-level only in the compiler: the search for a found candidate's own implicit parameters (`Encoder[A]`
+inside a user's `Page.enc[A]`) does not ignore anything, so an *imported* auto-derivation (`import X.derived`) can be
+picked there - recursion, compiler OOM/crashes, or `summonImplicitWith` using `derived` instead of your given. Since
+Hearth 0.4.6 Scala 2 hides imported/local excluded implicits by shadowing their names during the search
+(`summonImplicitIgnoring` and `summonImplicitWith`); excluded implicits reached through implicit scope (companions)
+cannot be hidden. On Scala 3 a macro cannot change `Implicits.search`'s scope - keep auto-derivation out of user
+imports there, or make the derived instance safe to pick up once more.
+
 ## Gotchas
 
 - **Compiler hangs / OOM / "diverging implicit" while deriving** -> plain `summonImplicit` found your own `derived` (or the parent library's auto-derivation) -> `summonExprIgnoring(ignored*)`.
