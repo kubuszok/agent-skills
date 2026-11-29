@@ -19,6 +19,10 @@ are available directly; for anything else go through the carried `Type`: `tpe.Un
 | `prettyPrint` | same with ANSI colours | logs and errors only |
 | `runtimePlainPrint(fn)` / `runtimePrettyPrint(fn)` / `runtimeShortPrint(fn)` | `Expr[String]` | `fn: ?? => Option[Expr[String]]` substitutes parts (e.g. type parameters known only at runtime) |
 
+Type lambdas print as `[F[_], A] =>> Body` on both versions since Hearth 0.4.6 (bounds only when non-trivial; before:
+`({type λ[..] = ..})#λ` on Scala 2, `Arity3[_$1 >: Nothing <: Any] => ...` on Scala 3). Build one with
+`UntypedType.lambdaOver(body, params)` (params: markers or type parameters; type constructors give `F[_]` params).
+
 ## Predicates (`Boolean`, both forms)
 
 | Group | Methods |
