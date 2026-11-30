@@ -12,14 +12,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth cross-compilation pitfalls
 
 A symptom-first index of things that bite when one Hearth macro serves Scala 2.13 and Scala 3. Details, causes and fixes are in [pitfalls.md](pitfalls.md).
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/#limitations (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/#limitations (replace `0.4.6`).
 
 ## Always do
 
@@ -62,5 +62,5 @@ A symptom-first index of things that bite when one Hearth macro serves Scala 2.1
 
 ## Reference
 
-- [Cross Quotes limitations and known issues](https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/#limitations), [FAQ](https://scala-hearth.readthedocs.io/en/0.4.5/faq/).
+- [Cross Quotes limitations and known issues](https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/#limitations), [FAQ](https://scala-hearth.readthedocs.io/en/0.4.6/faq/).
 - Related: `hearth-cross-quotes`, `hearth-def-caching`, `hearth-standard-extensions`, `hearth-debugging`.

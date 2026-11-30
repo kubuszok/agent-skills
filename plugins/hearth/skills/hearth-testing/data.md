@@ -1,4 +1,4 @@
-# `hearth.data.Data` reference (Hearth 0.4.5)
+# `hearth.data.Data` reference (Hearth 0.4.6)
 
 `import hearth.data.Data` (also `hearth.data.{DiffEntry, Diff}`). Part of the main `hearth` artifact, works on
 JVM/Scala.js/Scala Native. Examples below were run on Scala 3.3.7 and 2.13.16; output is real.

@@ -1,6 +1,6 @@
-# Hearth 0.4.5 API cheat sheet
+# Hearth 0.4.6 API cheat sheet
 
-Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) unless an import is shown. Verified against the Hearth 0.4.5 sources; when in doubt check [the sources](https://github.com/kubuszok/hearth/tree/0.4.5/hearth/src/main/scala/hearth) or [Basic Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/).
+Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) unless an import is shown. Verified against the Hearth 0.4.6 sources; when in doubt check [the sources](https://github.com/kubuszok/hearth/tree/0.4.6/hearth/src/main/scala/hearth) or [Basic Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/).
 
 ## Types
 

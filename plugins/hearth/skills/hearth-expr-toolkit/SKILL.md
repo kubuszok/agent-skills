@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth expression toolkit
@@ -22,7 +22,7 @@ Utilities for building expressions inside a macro and for moving data between th
 the macro computed into code (`Expr(value)`, `semiQuote`), read a value the user wrote back into the macro
 (`expr.value`, `semiEval`), and assemble `match`es, local vals and varargs without knowing the types upfront.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#expression-operations (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#expression-operations (replace `0.4.6`).
 
 All APIs are members of `MacroCommons` (code lives in `trait X { this: MacroCommons => ... }`). Long tables (built-in
 codecs, everything `semiEval` handles, error messages) are in [semi-eval-and-codecs.md](semi-eval-and-codecs.md).
@@ -195,7 +195,7 @@ real type parameter (see `hearth-cross-quotes`).
 ## Gotchas
 
 - **`Cannot semi-evaluate apply: demo.LocalConf is compiled together with the code expanding the macro, so it cannot be loaded at compile time`** -> the type/object lives in the module (or test scope) that calls the macro. `semiEval`, `ExprCodec.derived(...).fromExpr` (silently `None`) and `Type.classOfType` all need classes the compiler can load: types from your macro module or another dependency. Tell users to put compile-time configuration types in a separate module.
-- **Scala 2, Hearth 0.4.5: `Method 'apply' invocation failed: argument type mismatch`** for `List("a")`, `Vector(1)`, `Map("a" -> 1)` - a factory call with exactly **one** vararg element (two or more, and `Seq(x)`, work; Scala 3 is fine). `ExprCodec.derived(...).fromExpr` returns `None` for such fields. Until fixed upstream: document `Seq(x)`/2+ elements for users, or catch it and report a clear error.
+- **Scala 2, Hearth 0.4.5 and older: `Method 'apply' invocation failed: argument type mismatch`** for `List("a")`, `Vector(1)`, `Map("a" -> 1)` - a factory call with exactly **one** vararg element (two or more, and `Seq(x)`, work; Scala 3 is fine). `ExprCodec.derived(...).fromExpr` returns `None` for such fields. Fixed in 0.4.6; for users on older versions document `Seq(x)`/2+ elements, or catch it and report a clear error.
 - **`Cannot semi-evaluate mutable: it is a var, and its value at compile time is not its value at runtime`** / **`Cannot semi-evaluate a lambda whose body uses an if`** (`a match`, `a while loop`, `a local definition`, ...) -> by design; ask for a `val` or a simpler lambda, or supply an `EvalOverride`.
 - **`ExprCodec.derived[Foo].toExpr failed: Cannot semi-quote value of type Foo`** (compile error at the user's call site) -> `Foo` (or a field type) is a plain class. Quote it yourself in a `QuoteOverride` and call `Expr.semiQuote(value, overrides)` instead of `derived`. The messages contain ANSI colours - do not assert on them verbatim.
 - **Your own `implicit ExprCodec[X]` is ignored by `ExprCodec.derived`** -> it searches the user's call site; pass `EvalOverride`/`QuoteOverride`s explicitly.
@@ -209,5 +209,5 @@ real type parameter (see `hearth-cross-quotes`).
 
 ## Reference
 
-- Docs: [Expression operations](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#expression-operations), [semiEval](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#exprsemieval), [semiQuote](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#semiquote), [ExprCodec](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#exprcodec), [TypeCodec](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#typecodec), [Existential types](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#existential-types), [VarArgs](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#varargs), [FreshName](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#freshname), [MatchCase](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#matchcase), [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#valdefs).
-- Sources: [Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), [Existentials.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Existentials.scala); override examples in [ExprCodecFixturesImpl.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-tests/src/main/scala/hearth/typed/ExprCodecFixturesImpl.scala).
+- Docs: [Expression operations](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#expression-operations), [semiEval](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#exprsemieval), [semiQuote](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#semiquote), [ExprCodec](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#exprcodec), [TypeCodec](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#typecodec), [Existential types](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#existential-types), [VarArgs](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#varargs), [FreshName](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#freshname), [MatchCase](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#matchcase), [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefs).
+- Sources: [Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), [Existentials.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Existentials.scala); override examples in [ExprCodecFixturesImpl.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-tests/src/main/scala/hearth/typed/ExprCodecFixturesImpl.scala).

@@ -11,14 +11,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth def-caching with `ValDefsCache`
 
 Generate each case-class/enum body once as a local `def` (and each summoned implicit once as a `lazy val`), reference it by name wherever needed, and emit all definitions in one block around the final expression. This keeps generated code small (the JVM's 64KB method limit), makes recursive types work, and is **the** fix for Scala 3 sibling-splice isolation in multi-method instances.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#valdefscache (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefscache (replace `0.4.6`).
 
 ## API
 
@@ -117,6 +117,6 @@ Generated shape: `{ def hash_Foo(value: Foo): Int = ...; def eqv_Foo(x: Foo, y: 
 
 ## Reference
 
-- Docs: [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#valdefs), [ValDefBuilder](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#valdefbuilder), [ValDefsCache](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#valdefscache), [MLocal shared parallel state](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#shared-parallel-state-mlocalunsafesharedparallel).
+- Docs: [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefs), [ValDefBuilder](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefbuilder), [ValDefsCache](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefscache), [MLocal shared parallel state](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#shared-parallel-state-mlocalunsafesharedparallel).
 - Kindlings 0.4.0: two-method instance [cats `HashMacrosImpl`](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/compiletime/HashMacrosImpl.scala); five-method codec derived with `parTuple` [jsoniter `CodecMacrosImpl`](https://github.com/kubuszok/kindlings/blob/0.4.0/jsoniter-derivation/src/main/scala/hearth/kindlings/jsoniterderivation/internal/compiletime/CodecMacrosImpl.scala); per-type helper `getHelper`/`setHelper` in [FastShowPrettyMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/FastShowPrettyMacrosImpl.scala).
 - Related: `hearth-lambda-builder` (why not to use it here), `hearth-generated-code-performance`.

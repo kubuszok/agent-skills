@@ -10,14 +10,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth type class derivation
 
 How to structure a production-quality derivation macro with Hearth: one sanely-automatic expansion that walks the whole type, prefers user implicits, aggregates every error and can explain itself.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/ and https://scala-hearth.readthedocs.io/en/0.4.5/derivation-checklist/ (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/ and https://scala-hearth.readthedocs.io/en/0.4.6/derivation-checklist/ (replace `0.4.6`).
 
 ## Sanely-automatic derivation
 
@@ -198,6 +198,6 @@ imports there, or make the derived instance safe to pick up once more.
 
 ## Reference
 
-- Full walk-through: [Hearth landing page `Show` example](https://scala-hearth.readthedocs.io/en/0.4.5/), [Micro FP / MIO](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/), [Standard Extensions - rule-based derivation](https://scala-hearth.readthedocs.io/en/0.4.5/standard-extensions/), [Derivation Checklist](https://scala-hearth.readthedocs.io/en/0.4.5/derivation-checklist/).
-- Reference implementations (Kindlings 0.4.0 on Hearth 0.4.5): encoder style [FastShowPrettyMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/FastShowPrettyMacrosImpl.scala) with [its rules](https://github.com/kubuszok/kindlings/tree/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/rules); decoder style [circe DecoderMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/circe-derivation/src/main/scala/hearth/kindlings/circederivation/internal/compiletime/DecoderMacrosImpl.scala); combined codec [jsoniter CodecMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/jsoniter-derivation/src/main/scala/hearth/kindlings/jsoniterderivation/internal/compiletime/CodecMacrosImpl.scala).
+- Full walk-through: [Hearth landing page `Show` example](https://scala-hearth.readthedocs.io/en/0.4.6/), [Micro FP / MIO](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/), [Standard Extensions - rule-based derivation](https://scala-hearth.readthedocs.io/en/0.4.6/standard-extensions/), [Derivation Checklist](https://scala-hearth.readthedocs.io/en/0.4.6/derivation-checklist/).
+- Reference implementations (Kindlings 0.4.0 on Hearth 0.4.6): encoder style [FastShowPrettyMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/FastShowPrettyMacrosImpl.scala) with [its rules](https://github.com/kubuszok/kindlings/tree/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/rules); decoder style [circe DecoderMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/circe-derivation/src/main/scala/hearth/kindlings/circederivation/internal/compiletime/DecoderMacrosImpl.scala); combined codec [jsoniter CodecMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/jsoniter-derivation/src/main/scala/hearth/kindlings/jsoniterderivation/internal/compiletime/CodecMacrosImpl.scala).
 - Related skills: `hearth-case-classes-and-enums`, `hearth-def-caching`, `hearth-standard-extensions`, `hearth-micro-fp` (type classes, `NonEmpty*`, MIO combinators), `hearth-debugging`, `hearth-testing`, `hearth-generated-code-performance`, and the `hearth-macro-review` skill before release.

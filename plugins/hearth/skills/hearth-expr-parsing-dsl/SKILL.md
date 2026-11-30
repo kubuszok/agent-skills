@@ -11,14 +11,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth for DSLs, optics, mocks and DI
 
 Macros that read user code (selector lambdas, blocks) or the call site's surroundings and generate code - no rule chain or derivation cache needed.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#destructuredexpr (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#destructuredexpr (replace `0.4.6`).
 
 ## Module shape
 
@@ -161,5 +161,5 @@ untyped defs and defs whose parameter types depend on other parameters.
 
 ## Reference
 
-- Docs: [DestructuredExpr](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#destructuredexpr), [Method](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#method), [MatchCase](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#matchcase), [AnonymousInstance](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#anonymousinstancea), [Enclosing scope](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#enclosing-scope).
+- Docs: [DestructuredExpr](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#destructuredexpr), [Method](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#method), [MatchCase](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#matchcase), [AnonymousInstance](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#anonymousinstancea), [Enclosing scope](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#enclosing-scope).
 - Kindlings 0.4.0: optics [ModifyMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/optics/src/main/scala/hearth/kindlings/optics/internal/compiletime/ModifyMacrosImpl.scala) (+ [per-platform markers](https://github.com/kubuszok/kindlings/tree/0.4.0/optics/src/main)), mocks [MockMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/mock/src/main/scala/hearth/kindlings/mock/internal/compiletime/MockMacrosImpl.scala), DI [WiringMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/di/src/main/scala/hearth/kindlings/di/internal/compiletime/WiringMacrosImpl.scala), [parser](https://github.com/kubuszok/kindlings/tree/0.4.0/parser) (block DSL).

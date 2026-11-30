@@ -12,14 +12,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth Standard Extensions
 
 Shared shape interfaces - `IsCollection`, `IsMap`, `IsOption`, `IsEither`, `IsValueType` - whose providers are discovered from the classpath. A macro that asks these instead of hard-coding `Iterable`/`Option` automatically supports every type some integration teaches Hearth about (Java collections, `Array`/`IArray`, opaque types, Cats `NonEmptyList`, Iron/Refined/neotype...), with no imports at the call site.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/standard-extensions/ (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/standard-extensions/ (replace `0.4.6`).
 
 ## Using them
 
@@ -68,7 +68,7 @@ isVT.wrap match {
 }
 ```
 
-## Built-in coverage (0.4.5)
+## Built-in coverage (0.4.6)
 
 `IsCollection`: Scala collections, `Array`, `String` (as `Char`s), `Option` (0-1 elements), `Iterator`, `::` (non-empty `List`); JVM: Java collections, maps, `Iterable`, `Iterator`, `Enumeration`, `Dictionary`, `Stream`, `Optional`, `BitSet`; Scala 3: `IArray`. `IsOption`: `Option`, Java `Optional`. `IsEither`: `Either`, `Try`. `IsValueType`: one-field `AnyVal`s, Scala 3 opaque types with a companion smart constructor (priority -1000), JVM boxed primitives (`java.lang.Integer`, ...). Java map providers emit `java.util.Map.entry` (JDK 9+): compile users with `-release 11`.
 
@@ -97,6 +97,6 @@ See [writing-providers.md](writing-providers.md): a `StandardMacroExtension` reg
 
 ## Reference
 
-- Docs: [Standard Extensions](https://scala-hearth.readthedocs.io/en/0.4.5/standard-extensions/), [Macro Extensions](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#macro-extensions).
-- Sources: [StdExtensions.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/std/StdExtensions.scala), [built-in providers](https://github.com/kubuszok/hearth/tree/0.4.5/hearth/src/main/scala/hearth/std/extensions).
+- Docs: [Standard Extensions](https://scala-hearth.readthedocs.io/en/0.4.6/standard-extensions/), [Macro Extensions](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#macro-extensions).
+- Sources: [StdExtensions.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/std/StdExtensions.scala), [built-in providers](https://github.com/kubuszok/hearth/tree/0.4.6/hearth/src/main/scala/hearth/std/extensions).
 - Kindlings 0.4.0 rules using them: [FastShowPretty map/collection/option/value-type rules](https://github.com/kubuszok/kindlings/tree/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/rules).

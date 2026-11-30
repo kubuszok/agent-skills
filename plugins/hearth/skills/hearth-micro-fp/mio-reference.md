@@ -1,7 +1,7 @@
-# `MIO` reference (Hearth 0.4.5)
+# `MIO` reference (Hearth 0.4.6)
 
 All names are in `hearth.fp.effect` (`import hearth.fp.effect.*`) unless stated otherwise. Verified against the
-[0.4.5 sources](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-micro-fp/src/main/scala/hearth/fp/effect/MIO.scala).
+[0.4.6 sources](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-micro-fp/src/main/scala/hearth/fp/effect/MIO.scala).
 `MIO` is lazy (nothing runs until a run), not memoized (reusing a value re-runs it), stack-safe for combinators, and
 synchronous: "parallel" means "independent, errors aggregated", never threads.
 

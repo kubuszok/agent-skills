@@ -10,14 +10,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth: getting started
 
 How to add Hearth to a build and structure a macro library on top of it (single-version or cross-compiled Scala 2.13 + Scala 3). For deeper topics see the sibling skills listed at the end.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: `https://scala-hearth.readthedocs.io/en/<version>/` (latest: https://scala-hearth.readthedocs.io/en/latest/ - NOT `hearth.readthedocs.io`, an unrelated Python project). Look up versions on Maven Central (`com.kubuszok`), never guess them.
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: `https://scala-hearth.readthedocs.io/en/<version>/` (latest: https://scala-hearth.readthedocs.io/en/latest/ - NOT `hearth.readthedocs.io`, an unrelated Python project). Look up versions on Maven Central (`com.kubuszok`), never guess them.
 
 ## What Hearth is (and is not)
 
@@ -36,12 +36,12 @@ Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hea
 **sbt** (single platform: `%%`; cross-platform with sbt-crossproject/sbt-projectmatrix: `%%%`):
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "hearth" % "0.4.5"
-libraryDependencies += "com.kubuszok" %% "hearth-munit" % "0.4.5" % Test
+libraryDependencies += "com.kubuszok" %% "hearth" % "0.4.6"
+libraryDependencies += "com.kubuszok" %% "hearth-munit" % "0.4.6" % Test
 
 // Cross Quotes: Scala 3 only, as a compiler plugin (JVM artifact, so `%%`, never `%%%`)
 libraryDependencies ++= (CrossVersion.partialVersion(scalaVersion.value) match {
-  case Some((3, _)) => Seq(compilerPlugin("com.kubuszok" %% "hearth-cross-quotes" % "0.4.5"))
+  case Some((3, _)) => Seq(compilerPlugin("com.kubuszok" %% "hearth-cross-quotes" % "0.4.6"))
   case _            => Seq.empty
 })
 
@@ -52,23 +52,23 @@ scalacOptions ++= (CrossVersion.partialVersion(scalaVersion.value) match {
 })
 ```
 
-(The plugin artifact is `hearth-cross-quotes_3`; if you write the suffix by hand use `"com.kubuszok" % "hearth-cross-quotes_3" % "0.4.5"`.)
+(The plugin artifact is `hearth-cross-quotes_3`; if you write the suffix by hand use `"com.kubuszok" % "hearth-cross-quotes_3" % "0.4.6"`.)
 
 **Mill** (1.x names; Mill 0.12 uses `ivyDeps`/`scalacPluginIvyDeps`/`ivy"..."`):
 
 ```scala
-def mvnDeps = Seq(mvn"com.kubuszok::hearth:0.4.5")
+def mvnDeps = Seq(mvn"com.kubuszok::hearth:0.4.6")
 def scalacPluginMvnDeps = // only in the Scala 3 cross module
-  Seq(mvn"com.kubuszok::hearth-cross-quotes:0.4.5")
+  Seq(mvn"com.kubuszok::hearth-cross-quotes:0.4.6")
 ```
 
 **Scala CLI**:
 
 ```scala
-//> using dep com.kubuszok::hearth:0.4.5
-//> using test.dep com.kubuszok::hearth-munit:0.4.5
+//> using dep com.kubuszok::hearth:0.4.6
+//> using test.dep com.kubuszok::hearth-munit:0.4.6
 // Scala 3 file using Expr.quote/Expr.splice/Type.of:
-//> using plugin com.kubuszok::hearth-cross-quotes::0.4.5
+//> using plugin com.kubuszok::hearth-cross-quotes::0.4.6
 ```
 
 The plugin is needed **only** when Scala 3 code uses Cross Quotes (`Expr.quote`, `Expr.splice`, `Type.of`, `Type.CtorN.of`, `Type.CtorK1.of`, `Type.CtorN.UpperBounded.of`/`Bounded.of`). Without it, compiling the Scala 3 macro module fails with `Install cross-quotes-plugin to use this method` (a `@compileTimeOnly` error) at every such call. On Scala 2.13 it is not a compiler plugin: Cross Quotes arrive as macros through `hearth`, so do not add it there.
@@ -199,13 +199,13 @@ import hearth.std.*             // StdExtensions, Rule, Rules, ProviderResult, S
 - **Scala 2.13 parse errors on `import x.{Underlying as T}` or `A & B`** -> add `-Xsource:3` (or use `=>`/`with`).
 - **Scala 3: `ScopeException ... different Quotes context`** with native quotes -> use `passQuotes`/`withQuotes` or Cross Quotes.
 - **Kindlings' helpers are not Hearth.** `DerivationTimeout`, `DerivationPolicy`, `ensureStandardExtensionsLoaded`, `LoadStandardExtensionsOnce` come from Kindlings' internal `derivation-commons`; in your library use the Hearth APIs they wrap (`runToExprOrFail(timeout = ...)`, `Environment.loadStandardExtensions()`, `Environment.typedSettings`).
-- **Fat JARs**: most of Hearth runs only inside the compiler. Keep `hearth.source`, `hearth.typename`, the classes directly in package `hearth`, and `hearth.data` if production code uses `Data`; everything else is compile-time only. See `hearth-runtime-utilities` (fat-jar.md) and the FAQ section "Which parts of Hearth end up in my application at runtime?" (in the [latest docs](https://scala-hearth.readthedocs.io/en/latest/faq/); added after 0.4.5).
+- **Fat JARs**: most of Hearth runs only inside the compiler. Keep `hearth.source`, `hearth.typename`, the classes directly in package `hearth`, and `hearth.data` if production code uses `Data`; everything else is compile-time only. See `hearth-runtime-utilities` (fat-jar.md) and the FAQ section "Which parts of Hearth end up in my application at runtime?" (in the [docs](https://scala-hearth.readthedocs.io/en/0.4.6/faq/); added in 0.4.6).
 
 ## Reference
 
 - API cheat sheet: [api-reference.md](api-reference.md)
-- Docs: [Welcome + full `Show` walk-through](https://scala-hearth.readthedocs.io/en/0.4.5/), [Basic Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/), [Cross Quotes](https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/), [Micro FP / MIO](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/), [Best Practices](https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/), [Derivation Checklist](https://scala-hearth.readthedocs.io/en/0.4.5/derivation-checklist/), [Standard Extensions](https://scala-hearth.readthedocs.io/en/0.4.5/standard-extensions/), [Debug Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/debug-utilities/), [FAQ](https://scala-hearth.readthedocs.io/en/0.4.5/faq/), condensed overview [llms.txt](https://github.com/kubuszok/hearth/blob/0.4.5/docs/user-guide/llms.txt).
-- Runnable cross-compiled demo: [hearth-tests demo `Show`](https://github.com/kubuszok/hearth/tree/0.4.5/hearth-tests/src/main/scala/hearth/demo/simple).
+- Docs: [Welcome + full `Show` walk-through](https://scala-hearth.readthedocs.io/en/0.4.6/), [Basic Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/), [Cross Quotes](https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/), [Micro FP / MIO](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/), [Best Practices](https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/), [Derivation Checklist](https://scala-hearth.readthedocs.io/en/0.4.6/derivation-checklist/), [Standard Extensions](https://scala-hearth.readthedocs.io/en/0.4.6/standard-extensions/), [Debug Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/debug-utilities/), [FAQ](https://scala-hearth.readthedocs.io/en/0.4.6/faq/), condensed overview [llms.txt](https://github.com/kubuszok/hearth/blob/0.4.6/docs/user-guide/llms.txt).
+- Runnable cross-compiled demo: [hearth-tests demo `Show`](https://github.com/kubuszok/hearth/tree/0.4.6/hearth-tests/src/main/scala/hearth/demo/simple).
 - Real libraries built on Hearth 0.4.5: [Kindlings 0.4.0](https://github.com/kubuszok/kindlings/tree/0.4.0) (derivation modules, `di`, `mock`, `optics`, `parser`, integrations).
 - Before shipping: see the `hearth-macro-review` skill (production-readiness checklist).
 - Next steps: `hearth-cross-quotes`, `hearth-type-class-derivation`, `hearth-case-classes-and-enums`, `hearth-def-caching`, `hearth-standard-extensions`, `hearth-introspection`, `hearth-expr-toolkit`, `hearth-micro-fp`, `hearth-hkt-derivation`, `hearth-expr-parsing-dsl`, `hearth-cross-compilation-pitfalls`, `hearth-debugging`, `hearth-testing`, `hearth-generated-code-performance`, `hearth-lambda-builder`.

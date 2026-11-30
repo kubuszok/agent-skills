@@ -13,20 +13,20 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth micro-fp
 
 A tiny, dependency-free FP toolkit for code running **inside macros**: just enough type classes to aggregate errors (`parTraverse`), a direct-style escape hatch for builder callbacks (`DirectStyle`), non-empty collections and `MIO` (Macro IO) with structured logs. It is not a Cats replacement and is not meant for runtime code.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/ (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/ (replace `0.4.6`).
 
 How a derivation is structured around `MIO` (rules, `runToExprOrFail`, its timeout, error ADTs, `MIO.scoped` inside `Expr.quote`) is covered by the `hearth-type-class-derivation` skill. This skill is the reference for the toolkit itself.
 
 ## Setup and imports
 
-`hearth` already depends on `hearth-micro-fp`; add it alone only when you want the toolkit without the rest of Hearth: `"com.kubuszok" %% "hearth-micro-fp" % "0.4.5"` (`%%%` cross-platform), Scala CLI `//> using dep com.kubuszok::hearth-micro-fp::0.4.5`.
+`hearth` already depends on `hearth-micro-fp`; add it alone only when you want the toolkit without the rest of Hearth: `"com.kubuszok" %% "hearth-micro-fp" % "0.4.6"` (`%%%` cross-platform), Scala CLI `//> using dep com.kubuszok::hearth-micro-fp::0.4.6`.
 
 | Import | Brings |
 |---|---|
@@ -72,7 +72,7 @@ The `par` prefix means "independent, aggregate errors" - nothing runs concurrent
 Runnable (Scala 3.3 and 2.13 with `-Xsource:3`), outputs as printed:
 
 ```scala
-//> using dep com.kubuszok::hearth-micro-fp::0.4.5
+//> using dep com.kubuszok::hearth-micro-fp::0.4.6
 import hearth.fp.DirectStyle
 import hearth.fp.data.*
 import hearth.fp.instances.*
@@ -99,7 +99,7 @@ NonEmptyVector(2, 4).traverse(check) // Right(NonEmptyVector(2, 4))
 
 For macro errors you usually do not pick an `Either` at all: `MIO` aggregates `NonEmptyVector[Throwable]` and adds logs. Use `Either[List[E], *]`/`Either[NonEmptyList[E], *]` for small pure helpers (e.g. validating annotations) and lift the result into `MIO` at the boundary.
 
-Writing your own instance: implement `pure` + `map2` (`Applicative`), plus `parMap2` (`Parallel`), or `traverse` + `parTraverse` (`Traverse`); examples in the [docs](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#creating-type-class-instances).
+Writing your own instance: implement `pure` + `map2` (`Applicative`), plus `parMap2` (`Parallel`), or `traverse` + `parTraverse` (`Traverse`); examples in the [docs](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#creating-type-class-instances).
 
 ## `DirectStyle`
 
@@ -185,7 +185,7 @@ MyMacro:
 - **`not found: value DirectStyle` / `NonEmptyList` / missing `.traverse` on Scala 2.13** -> `import hearth.fp.*` is read as importing a member named `*` -> add `-Xsource:3` or use `_`.
 - **Only the first error reported** -> `traverse`, `map2`, `tuple`, `flatMap`/for-comprehension are fail-fast by design -> use the `par*` variant for independent steps.
 - **`MIO.fail("message")` does not compile** -> errors are `Throwable`s -> wrap in an error case class extending `Exception`/`NoStackTrace`.
-- **Using micro-fp or `MIO` in runtime (non-macro) code** -> may fail to link on Scala.js / Scala Native (`DirectStyle` and `MIO` use JVM-only threads and executors); macros always expand on the JVM, so it is fine there. Do not ship it in generated code either - see [FAQ](https://scala-hearth.readthedocs.io/en/0.4.5/faq/#can-i-use-micro-fpmio-in-the-production-code). `MIO` is also not parallel at runtime.
+- **Using micro-fp or `MIO` in runtime (non-macro) code** -> may fail to link on Scala.js / Scala Native (`DirectStyle` and `MIO` use JVM-only threads and executors); macros always expand on the JVM, so it is fine there. Do not ship it in generated code either - see [FAQ](https://scala-hearth.readthedocs.io/en/0.4.6/faq/#can-i-use-micro-fpmio-in-the-production-code). `MIO` is also not parallel at runtime.
 - **`runSafe` leaked or swallowed** -> `PassErrors` / `NoSuchElementException: key not found: RunSafe(N)`, or a failure silently becoming a success -> see `DirectStyle` rules above.
 - **`StackOverflowError` in deeply recursive direct style** -> `DirectStyle` is not stack-safe -> use `flatMap`/`traverse` (stack-safe in `MIO`/`MEval`).
 - **`HearthAssertionError: MIO timeout is already set — you are re-entering runToExprOrFail/withMioTimeout`** -> your macro started a second top-level run inside its own (`runToExprOrFail` or `withMioTimeout` called again by the same expansion) -> one run per expansion; compose with `flatMap`/`MIO.scoped`. Runs of OTHER expansions that the compiler starts meanwhile (a summoned implicit whose macro uses Hearth; on Scala 2 a `val` with an inferred type typed while reading sealed children) are fine: they get their own timeout, benchmarking and logs. A nested `unsafe.runSync` does not assert but silently drops its logs and `MLocal` state.
@@ -195,6 +195,6 @@ MyMacro:
 
 ## Reference
 
-- Docs: [Micro FP](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/) ([type classes](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#type-classes), [DirectStyle](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#directstyle), [Data](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#data), [MIO combinators](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#combinators), [Running MIO](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#running-mio), [Shared parallel state](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#shared-parallel-state-mlocalunsafesharedparallel)), [MIO termination handling](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#mio-termination-handling).
-- Source: [hearth.fp](https://github.com/kubuszok/hearth/tree/0.4.5/hearth-micro-fp/src/main/scala/hearth/fp) ([instances.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-micro-fp/src/main/scala/hearth/fp/instances.scala), [MIO.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-micro-fp/src/main/scala/hearth/fp/effect/MIO.scala)), [Environments.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/Environments.scala) (termination, timeout, logging switch).
+- Docs: [Micro FP](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/) ([type classes](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#type-classes), [DirectStyle](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#directstyle), [Data](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#data), [MIO combinators](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#combinators), [Running MIO](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#running-mio), [Shared parallel state](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#shared-parallel-state-mlocalunsafesharedparallel)), [MIO termination handling](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#mio-termination-handling).
+- Source: [hearth.fp](https://github.com/kubuszok/hearth/tree/0.4.6/hearth-micro-fp/src/main/scala/hearth/fp) ([instances.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-micro-fp/src/main/scala/hearth/fp/instances.scala), [MIO.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-micro-fp/src/main/scala/hearth/fp/effect/MIO.scala)), [Environments.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/Environments.scala) (termination, timeout, logging switch).
 - Related skills: `hearth-type-class-derivation` (MIO-based derivation, `runToExprOrFail`), `hearth-debugging` (log switches, flame graphs), `hearth-lambda-builder` and `hearth-def-caching` (builders that take `MIO` bodies).

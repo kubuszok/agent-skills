@@ -10,14 +10,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth `LambdaBuilder` and its strict scope
 
 `LambdaBuilder` builds `Expr[(A, B, ...) => R]` when the parameter types/count are only known during expansion, optionally running an effect (`MIO`) to produce the body.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#lambdabuilder (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#lambdabuilder (replace `0.4.6`).
 
 ## API
 
@@ -60,5 +60,5 @@ Use `LambdaBuilder` only for a lambda handed to a runtime helper that **iterates
 
 ## Reference
 
-- Docs: [LambdaBuilder](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#lambdabuilder), [Cross Quotes known issues (`val` vs `def`)](https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/#known-issues-and-gotchas).
+- Docs: [LambdaBuilder](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#lambdabuilder), [Cross Quotes known issues (`val` vs `def`)](https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/#known-issues-and-gotchas).
 - Legitimate use in Kindlings 0.4.0: [circe collection encoder rule](https://github.com/kubuszok/kindlings/blob/0.4.0/circe-derivation/src/main/scala/hearth/kindlings/circederivation/internal/compiletime/rules/EncoderHandleAsCollectionRule.scala).

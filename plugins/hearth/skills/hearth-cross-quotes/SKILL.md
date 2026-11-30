@@ -10,16 +10,16 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth Cross Quotes
 
 `Expr.quote`/`Expr.splice`/`Type.of` let one quoted-code source compile on Scala 2.13 (rewritten into quasiquotes by a macro) and Scala 3 (rewritten into `'{}`/`${}` by the `hearth-cross-quotes` compiler plugin). The rewrite happens once, when the macro library compiles. Optional for single-version macros, recommended for cross-compiled ones.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/ (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/ (replace `0.4.6`).
 
-Setup: the plugin is needed on Scala 3 only (`compilerPlugin("com.kubuszok" %% "hearth-cross-quotes" % "0.4.5")`, see `hearth-getting-started`).
+Setup: the plugin is needed on Scala 3 only (`compilerPlugin("com.kubuszok" %% "hearth-cross-quotes" % "0.4.6")`, see `hearth-getting-started`).
 
 ## Core usage
 
@@ -130,5 +130,5 @@ Instead of `true` you can pass a `|`-separated list of `File.scala`, `File.scala
 
 ## Reference
 
-- [Cross Quotes docs](https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/) (limitations, known issues), [passQuotes/withQuotes](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#passquotes-and-withquotes-scala-3-only), [Type.Cache/Type.Lazy](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#typecache-and-typelazy), [FAQ](https://scala-hearth.readthedocs.io/en/0.4.5/faq/).
+- [Cross Quotes docs](https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/) (limitations, known issues), [passQuotes/withQuotes](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#passquotes-and-withquotes-scala-3-only), [Type.Cache/Type.Lazy](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#typecache-and-typelazy), [FAQ](https://scala-hearth.readthedocs.io/en/0.4.6/faq/).
 - More pitfalls: `hearth-cross-compilation-pitfalls`.
