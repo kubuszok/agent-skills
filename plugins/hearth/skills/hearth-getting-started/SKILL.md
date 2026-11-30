@@ -172,7 +172,7 @@ private[mylib] object ShowMacros {
 }
 ```
 
-In shared code use **Cross Quotes** (`Expr.quote { ... Expr.splice(e) ... }`, `Type.of[A]`) - see `hearth-cross-quotes`. When Hearth lacks an API, declare an abstract method in the shared trait and implement it in each adapter with the native API; a shared macro extension can match `case MacroCommonsScala3(platformCommons) =>` / `case MacroCommonsScala2(platformCommons) =>` in a platform-specific source file. Since 0.4.6 the optional Standard Extensions mixin has its own extractor in shared code, `case StdExtensions(std) =>`, which nests: `case MacroCommonsScala3(StdExtensions(std)) =>` binds `std: MacroCommons & MacroCommonsScala3 & StdExtensions` (not needed when your cake already extends `StdExtensions`).
+In shared code use **Cross Quotes** (`Expr.quote { ... Expr.splice(e) ... }`, `Type.of[A]`) - see `hearth-cross-quotes`. When Hearth lacks an API, declare an abstract method in the shared trait and implement it in each adapter with the native API; a shared macro extension can match `case MacroCommonsScala3(platformCommons) =>` / `case MacroCommonsScala2(platformCommons) =>` in a platform-specific source file. Since 0.4.6 the optional Standard Extensions mixin has its own extractor in shared code, `case StdExtensions(std) =>`, which nests: `case MacroCommonsScala3(StdExtensions(std)) =>` binds `std: MacroCommons & MacroCommonsScala3 & StdExtensions` (not needed when your cake already extends `StdExtensions`). `std` is a different path than the matched cake: its `Type`/`Expr` are not the enclosing `this.Type`/`this.Expr`, so continue through `std`, or use a `MacroCommons & StdExtensions` self-type when your own values must reach the Standard Extensions.
 
 ## Imports you will need
 
