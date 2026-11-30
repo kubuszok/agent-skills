@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth introspection: types, members, positions, environment
@@ -21,7 +21,7 @@ metadata:
 How a macro asks questions about the code it is expanded in: what a type is, which members it has and how to call
 them, where something is in the source, and which Scala/JDK/platform compiles it.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#type-operations (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#type-operations (replace `0.4.6`).
 
 All APIs are members of `MacroCommons`. Full tables: [type-api.md](type-api.md) (every `Type` predicate/navigation
 method, companion vs extension form) and [method-api.md](method-api.md) (`Method`, `Parameter`, accessors,
@@ -218,5 +218,5 @@ commons match {                                     // commons: hearth.MacroComm
 
 ## Reference
 
-- Docs: [Type operations](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#type-operations), [Type.Cache and Type.Lazy](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#typecache-and-typelazy), [Method](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#method), [Obtaining Method](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#obtaining-method), [Method operations](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#method-operations), [Parameters and arguments](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#parameters-and-arguments), [Class](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#class), [JavaBean](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#javabeana), [Position](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#position), [Current compilation context](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#current-compilation-context), [Versions](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#versions).
-- Sources: [Types.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Types.scala), [Methods.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Methods.scala), [Classes.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Classes.scala), [Environments.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/Environments.scala), [untyped/](https://github.com/kubuszok/hearth/tree/0.4.5/hearth/src/main/scala/hearth/untyped).
+- Docs: [Type operations](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#type-operations), [Type.Cache and Type.Lazy](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#typecache-and-typelazy), [Method](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#method), [Obtaining Method](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#obtaining-method), [Method operations](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#method-operations), [Parameters and arguments](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#parameters-and-arguments), [Class](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#class), [JavaBean](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#javabeana), [Position](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#position), [Current compilation context](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#current-compilation-context), [Versions](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#versions).
+- Sources: [Types.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Types.scala), [Methods.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Methods.scala), [Classes.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Classes.scala), [Environments.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/Environments.scala), [untyped/](https://github.com/kubuszok/hearth/tree/0.4.6/hearth/src/main/scala/hearth/untyped).

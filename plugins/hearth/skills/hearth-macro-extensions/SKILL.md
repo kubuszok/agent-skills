@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth macro extensions
@@ -23,9 +23,9 @@ loads during expansion through `java.util.ServiceLoader`. Writing a provider for
 `IsOption` / `IsEither` / `IsMap` / `IsValueType` shapes is covered by the `hearth-standard-extensions` skill (its
 `writing-providers.md`); this skill covers the mechanism underneath and defining **your own** extension point.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala
 `//> using dep`); if it differs, prefer the docs for that version:
-https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#macro-extensions (replace `0.4.5`).
+https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#macro-extensions (replace `0.4.6`).
 
 ## Which mechanism
 
@@ -262,14 +262,14 @@ per extension point). Built-in providers use priority `0` (`IsValueTypeProviderF
 
 ## Reference
 
-- Docs: [Macro Extensions](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#macro-extensions),
-  [Standard Macro Extensions](https://scala-hearth.readthedocs.io/en/0.4.5/standard-extensions/#standard-macro-extensions).
-- Sources (0.4.5): [MacroExtension.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/MacroExtension.scala),
-  [Environments.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/Environments.scala)
+- Docs: [Macro Extensions](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#macro-extensions),
+  [Standard Macro Extensions](https://scala-hearth.readthedocs.io/en/0.4.6/standard-extensions/#standard-macro-extensions).
+- Sources (0.4.6): [MacroExtension.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/MacroExtension.scala),
+  [Environments.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/Environments.scala)
   (`loadMacroExtensions*`, `ExtensionLoadingResult`),
-  [loader.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/loader.scala),
-  [MIOIntegrations.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/MIOIntegrations.scala) (`toMIO`),
-  [StandardMacroExtension.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/std/StandardMacroExtension.scala).
+  [loader.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/loader.scala),
+  [MIOIntegrations.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/MIOIntegrations.scala) (`toMIO`),
+  [StandardMacroExtension.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/std/StandardMacroExtension.scala).
 - A real custom extension point: Kindlings 0.4.0
   [JsonSchemaConfigExtension](https://github.com/kubuszok/kindlings/blob/0.4.0/json-schema-config-macro-providers/src/main/scala/hearth/kindlings/jsonschemaconfigs/JsonSchemaConfigExtension.scala)
   with its registry [JsonSchemaConfigs](https://github.com/kubuszok/kindlings/blob/0.4.0/json-schema-config-macro-providers/src/main/scala/hearth/kindlings/jsonschemaconfigs/JsonSchemaConfigs.scala)

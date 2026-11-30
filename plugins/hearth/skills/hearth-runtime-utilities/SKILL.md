@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth runtime utilities
@@ -22,17 +22,17 @@ Hearth is a library for writing macros, but a few of its packages are meant for 
 macro fills in at the call site (source location, type names, versions) and then your program uses at runtime. No
 compiler plugin or flags are needed; add the dependency and import.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala
 `//> using dep`); if it differs, prefer the docs for that version:
-https://scala-hearth.readthedocs.io/en/0.4.5/source-utilities/,
-https://scala-hearth.readthedocs.io/en/0.4.5/typename-utilities/ and
-https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#versions (replace `0.4.5`).
+https://scala-hearth.readthedocs.io/en/0.4.6/source-utilities/,
+https://scala-hearth.readthedocs.io/en/0.4.6/typename-utilities/ and
+https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#versions (replace `0.4.6`).
 
 ```scala
 // sbt (use %% for JVM-only, %%% for JVM/Scala.js/Scala Native)
-libraryDependencies += "com.kubuszok" %%% "hearth" % "0.4.5"
+libraryDependencies += "com.kubuszok" %%% "hearth" % "0.4.6"
 // Scala CLI
-//> using dep com.kubuszok::hearth::0.4.5
+//> using dep com.kubuszok::hearth::0.4.6
 ```
 
 All examples below were compiled and run with Hearth 0.4.5 on Scala 3.3.7, 3.7.4, 2.13.16 and 2.13.18 (JVM); quoted
@@ -153,7 +153,7 @@ ScalaVersion.byJVMRuntime        // Scala 3.3.7     - scala library on the runti
 ScalaVersion.byCompileTime       // Scala 3.3.7     - compiler that compiled this call site
 LanguageVersion.byHearth         // Scala 3         - Scala2_13 | Scala3, which Hearth artifact is linked
 Platform.byHearth                // Jvm             - Jvm | Js | Native (isJvm / isJs / isNative)
-HearthVersion.byHearthLibrary    // Some(Hearth 0.4.5 (Scala 3, Jvm)) - from the JAR name; None when not from a JAR
+HearthVersion.byHearthLibrary    // Some(Hearth 0.4.6 (Scala 3, Jvm)) - from the JAR name; None when not from a JAR
 ```
 
 - `ScalaVersion(major, minor, patch)`: `isScala2_13`, `isScala3`, `toLanguageVersion` (throws
@@ -222,13 +222,13 @@ and type variants, `DebugOps`, logging): the `hearth-debugging` skill.
 
 ## Reference
 
-- Docs: [Source Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/source-utilities/),
-  [Type Name Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/typename-utilities/),
-  [Versions](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#versions),
-  [Debug Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/debug-utilities/).
-- Sources: [sources.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/source/sources.scala),
-  [SourceMacros.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/source/SourceMacros.scala),
-  [TypeName.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typename/TypeName.scala),
-  [TypeNameMacros.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typename/TypeNameMacros.scala),
-  [versions.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/versions.scala).
+- Docs: [Source Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/source-utilities/),
+  [Type Name Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/typename-utilities/),
+  [Versions](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#versions),
+  [Debug Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/debug-utilities/).
+- Sources: [sources.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/source/sources.scala),
+  [SourceMacros.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/source/SourceMacros.scala),
+  [TypeName.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typename/TypeName.scala),
+  [TypeNameMacros.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typename/TypeNameMacros.scala),
+  [versions.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/versions.scala).
 - Related skills: `hearth-debugging` (Debug, logging), `hearth-testing` (hearth-munit, `Data`).

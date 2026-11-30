@@ -11,14 +11,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Debugging Hearth macros
 
 Tools for seeing what a macro sees and generates, for both the macro author and the macro's users.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/debug-utilities/ and https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/ (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/debug-utilities/ and https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/ (replace `0.4.6`).
 
 ## First: make sure the macro actually re-expands
 
@@ -91,7 +91,7 @@ Each expansion run through `runToExprOrFail` writes a `.speedscope.json` (open a
 
 ## Testing macros
 
-`"com.kubuszok" %% "hearth-munit" % "0.4.5" % Test`:
+`"com.kubuszok" %% "hearth-munit" % "0.4.6" % Test`:
 
 ```scala
 final class MyTCSpec extends hearth.MacroSuite {
@@ -115,5 +115,5 @@ More (`ScalaCheckSuite`, `ignoreOnScala3`-style test filters, the `Data` API): `
 
 ## Reference
 
-- Docs: [Debug Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/debug-utilities/), [Best Practices - debugging and testing](https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/), [Micro FP - logging and flame graphs](https://scala-hearth.readthedocs.io/en/0.4.5/micro-fp/#logging), [Better Printers](https://scala-hearth.readthedocs.io/en/0.4.5/better-printers/).
+- Docs: [Debug Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/debug-utilities/), [Best Practices - debugging and testing](https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/), [Micro FP - logging and flame graphs](https://scala-hearth.readthedocs.io/en/0.4.6/micro-fp/#logging), [Better Printers](https://scala-hearth.readthedocs.io/en/0.4.6/better-printers/).
 - Example switches: Kindlings 0.4.0 [fast-show-pretty `debug` package](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/debug/package.scala) and `shouldWeLogDerivation` in [FastShowPrettyMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/FastShowPrettyMacrosImpl.scala).

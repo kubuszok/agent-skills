@@ -1,6 +1,6 @@
-# `Type` API reference (Hearth 0.4.5)
+# `Type` API reference (Hearth 0.4.6)
 
-Verified against [Types.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Types.scala).
+Verified against [Types.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Types.scala).
 "Ext" = extension method on `Type[A]` (`Type[A].isCaseClass`); "Companion" = `Type.isCaseClass[A]`. Most methods
 exist in both forms; the **companion-only** ones are marked - writing them as extensions fails with
 `value ... is not a member of Type[A]`.

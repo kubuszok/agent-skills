@@ -10,14 +10,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth HKT (polymorphic) derivation
 
 Deriving `TC[F[_]]` (e.g. `Functor[F]`) differs from `TC[A]`: methods have their own type params (`map[A, B]`), field types must be classified relative to the parameter, and nested constructors need `TC[G]` summoned for a `G` known only during expansion.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/#local-type-parameters-in-splices (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/#local-type-parameters-in-splices (replace `0.4.6`).
 
 ## Entry points
 
@@ -114,5 +114,5 @@ When rebuilding a case class with transformed fields, keep each field's own type
 
 ## Reference
 
-- Docs: [Local type parameters in splices](https://scala-hearth.readthedocs.io/en/0.4.5/cross-quotes/#local-type-parameters-in-splices), [decomposing applied types](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#type-operations).
+- Docs: [Local type parameters in splices](https://scala-hearth.readthedocs.io/en/0.4.6/cross-quotes/#local-type-parameters-in-splices), [decomposing applied types](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#type-operations).
 - Kindlings 0.4.0 (cats-derivation): [FunctorMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/compiletime/FunctorMacrosImpl.scala), [ConsKMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/compiletime/ConsKMacrosImpl.scala) (carry-and-absorb over direct/nested fields), [ContravariantMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/compiletime/ContravariantMacrosImpl.scala), [TraverseMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/compiletime/TraverseMacrosImpl.scala), witness factories [CatsDerivationFactories](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/runtime/CatsDerivationFactories.scala); Scala 2 / Scala 3 bridges in [`scala-2`](https://github.com/kubuszok/kindlings/tree/0.4.0/cats-derivation/src/main/scala-2/hearth/kindlings/catsderivation/internal/compiletime) / [`scala-3`](https://github.com/kubuszok/kindlings/tree/0.4.0/cats-derivation/src/main/scala-3/hearth/kindlings/catsderivation/internal/compiletime).

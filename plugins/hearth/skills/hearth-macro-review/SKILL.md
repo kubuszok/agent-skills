@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Hearth macro review
@@ -21,7 +21,7 @@ metadata:
 Use this skill to review a macro written with Hearth: your own work (self-review) or someone else's. The output is a
 review report and a production-readiness verdict. It is not a list of style nits.
 
-Written for Hearth 0.4.5. If the project uses another Hearth version (check `build.sbt` / `build.mill` /
+Written for Hearth 0.4.6. If the project uses another Hearth version (check `build.sbt` / `build.mill` /
 `//> using dep com.kubuszok::hearth`), check every API named here against
 `https://scala-hearth.readthedocs.io/en/<version>/` before you flag its absence.
 

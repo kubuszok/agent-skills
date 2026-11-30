@@ -1,8 +1,8 @@
 # `hearth` plugin
 
 Skills for writing your own Scala 2.13 and Scala 3 macros with [Hearth](https://github.com/kubuszok/hearth)
-**0.4.5**, the macros' standard library. Covers type class derivation, DSLs, wiring and any other macro.
-Docs: <https://scala-hearth.readthedocs.io/en/0.4.5/>.
+**0.4.6**, the macros' standard library. Covers type class derivation, DSLs, wiring and any other macro.
+Docs: <https://scala-hearth.readthedocs.io/en/0.4.6/>.
 
 Install: `/plugin install hearth@kubuszok` (Claude Code). See the [root README](../../README.md) for other harnesses.
 

@@ -1,8 +1,8 @@
-# Hearth better printers (Hearth 0.4.5)
+# Hearth better printers (Hearth 0.4.6)
 
 Readable renderings of trees and types: with line breaks, indentation and optional ANSI colours. Two ways to get them:
 through `MacroCommons` (nothing to add), or standalone from the `hearth-better-printers` artifact in a macro that does
-not use the rest of Hearth. Docs: [Better Printers](https://scala-hearth.readthedocs.io/en/0.4.5/better-printers/).
+not use the rest of Hearth. Docs: [Better Printers](https://scala-hearth.readthedocs.io/en/0.4.6/better-printers/).
 
 ## Through `MacroCommons`
 
@@ -51,8 +51,8 @@ For macros that do not use `MacroCommons`. JVM, Scala.js and Scala Native artifa
 compiler anyway):
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "hearth-better-printers" % "0.4.5"
-//> using dep com.kubuszok::hearth-better-printers::0.4.5
+libraryDependencies += "com.kubuszok" %% "hearth-better-printers" % "0.4.6"
+//> using dep com.kubuszok::hearth-better-printers::0.4.6
 ```
 
 ### Scala 2: `ShowCodePrettyScala2`
@@ -192,8 +192,8 @@ def runtimeName[A: Type]: Expr[String] =
 
 (verified on Scala 2.13.16 and 3.3.9). Applied types are decomposed only when some argument (at any depth) is
 overridden; otherwise the whole type is one literal. Hearth's `TypeName.derived` is built this way: see
-[TypeNameMacros.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typename/TypeNameMacros.scala)
-and [Type Name utilities](https://scala-hearth.readthedocs.io/en/0.4.5/typename-utilities/). Standalone, the same
+[TypeNameMacros.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typename/TypeNameMacros.scala)
+and [Type Name utilities](https://scala-hearth.readthedocs.io/en/0.4.6/typename-utilities/). Standalone, the same
 logic is `runtimeAwareTypePrint(tpe, overrideFn, printType)` in the `RuntimeAwareTypePrinterScala2` /
 `RuntimeAwareTypePrinterScala3` traits.
 

@@ -1,6 +1,6 @@
-# `Method` and `Parameter` API reference (Hearth 0.4.5)
+# `Method` and `Parameter` API reference (Hearth 0.4.6)
 
-Verified against [Methods.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Methods.scala)
+Verified against [Methods.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Methods.scala)
 and compile-checked (Scala 3.3.7, 2.13.16). How to *call* a method (`fold`, `foldF`, the builder chain) is shown in
 `hearth-case-classes-and-enums`; argument maps are `Map[String, Expr_??]` keyed by parameter name.
 

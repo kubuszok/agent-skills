@@ -1,6 +1,6 @@
-# semiEval, semiQuote and codecs - reference (Hearth 0.4.5)
+# semiEval, semiQuote and codecs - reference (Hearth 0.4.6)
 
-Verified against the 0.4.5 sources ([Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), the `SemiEval` objects in [ExprsScala2.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala-2/hearth/typed/ExprsScala2.scala) / [ExprsScala3.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala-3/hearth/typed/ExprsScala3.scala)) and compile-checked with Scala 3.3.7 and 2.13.16.
+Verified against the 0.4.6 sources ([Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), the `SemiEval` objects in [ExprsScala2.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala-2/hearth/typed/ExprsScala2.scala) / [ExprsScala3.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala-3/hearth/typed/ExprsScala3.scala)) and compile-checked with Scala 3.3.7 and 2.13.16.
 
 ## Signatures
 
@@ -60,7 +60,7 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 | `Cannot semi-evaluate statement: ...` / `Cannot semi-evaluate expression: ...` | `def`, `lazy val`, class, `match`, `if` ... outside lambdas, or any unsupported tree |
 | `Cannot resolve module: ...`, `Cannot resolve class for constructor: ...`, `Cannot resolve enum value: ...` | class not on the compiler's classpath |
 | `Method 'm' threw: ...`, `Constructor threw: ...` | the evaluated code threw |
-| `Method 'apply' invocation failed: argument type mismatch` | Scala 2 in 0.4.5: a factory call with exactly one vararg element (`List("a")`, `Vector(1)`, `Map(k -> v)`); two or more elements and `Seq(x)` work |
+| `Method 'apply' invocation failed: argument type mismatch` | Scala 2 in 0.4.5 and older (fixed in 0.4.6): a factory call with exactly one vararg element (`List("a")`, `Vector(1)`, `Map(k -> v)`); two or more elements and `Seq(x)` work |
 | `No method 'm' with N parameters found on ...`, `Cannot invoke method ...` | reflection could not find a matching method |
 | `Cannot semi-evaluate ...: reflection failed with java.lang.LinkageError ...` | a method signature mentions a class that cannot be loaded |
 

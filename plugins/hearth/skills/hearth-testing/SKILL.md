@@ -12,7 +12,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Testing macros with hearth-munit and `Data`
@@ -21,21 +21,21 @@ How to test a macro (Hearth-based or not): put small **fixture macros** next to 
 facts at once as a `hearth.data.Data` value, and compare the whole value in an MUnit spec with `<==>`, which prints a
 per-field diff. Expected compilation errors are checked with `MacroSuite.compileErrors`.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala
 `//> using dep`); if it differs, prefer the docs for that version:
-https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/#how-to-test-macros-effectively and
-https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/ (`data.Data`, Macro Settings) (replace `0.4.5`).
+https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/#how-to-test-macros-effectively and
+https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/ (`data.Data`, Macro Settings) (replace `0.4.6`).
 
 ## Setup
 
 ```scala
 // sbt (%% for JVM only, %%% for JVM/Scala.js/Scala Native)
-libraryDependencies += "com.kubuszok" %%% "hearth-munit" % "0.4.5" % Test
+libraryDependencies += "com.kubuszok" %%% "hearth-munit" % "0.4.6" % Test
 // Scala CLI
-//> using test.dep com.kubuszok::hearth-munit::0.4.5
+//> using test.dep com.kubuszok::hearth-munit::0.4.6
 ```
 
-`hearth-munit` 0.4.5 brings `hearth`, MUnit 1.3.6 and ScalaCheck 1.20.0 transitively. Register MUnit as the test
+`hearth-munit` 0.4.6 brings `hearth`, MUnit 1.3.6 and ScalaCheck 1.20.0 transitively. Register MUnit as the test
 framework as usual (sbt does it automatically for MUnit 1.x).
 
 A macro cannot be expanded in the compilation unit that defines it: keep the macro and its fixtures in `main` (or a
@@ -232,18 +232,18 @@ examples: [data.md](data.md).
 - **Test runs on the wrong platform** - `ignoreOn*` is decided by the Hearth artifact linked into the tests
   (`LanguageVersion.byHearth`, `Platform.byHearth`), i.e. the platform/version the test is compiled for.
 - **`hearth-munit` in a fat JAR / production classpath** - add it with `% Test` (`test.dep` in Scala CLI).
-- **Docs say ScalaCheckSuite has `Arbitrary` for `Data`** - it does not in 0.4.5; write a `Gen` yourself.
+- **Docs say ScalaCheckSuite has `Arbitrary` for `Data`** - it does not (as of 0.4.6); write a `Gen` yourself.
 
 ## Reference
 
-- Docs: [Best Practices - testing](https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/#how-to-test-macros-effectively),
-  [Basic Utilities](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/) (`data.Data`, Macro Settings).
-- Sources: [Suite.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-munit/src/main/scala/hearth/Suite.scala),
-  [MacroSuite.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-munit/src/main/scala/hearth/MacroSuite.scala),
-  [ScalaCheckSuite.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth-munit/src/main/scala/hearth/ScalaCheckSuite.scala),
-  [DataCommons.scala](https://github.com/kubuszok/hearth/blob/0.4.5/hearth/src/main/scala/hearth/data/DataCommons.scala).
+- Docs: [Best Practices - testing](https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/#how-to-test-macros-effectively),
+  [Basic Utilities](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/) (`data.Data`, Macro Settings).
+- Sources: [Suite.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-munit/src/main/scala/hearth/Suite.scala),
+  [MacroSuite.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-munit/src/main/scala/hearth/MacroSuite.scala),
+  [ScalaCheckSuite.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-munit/src/main/scala/hearth/ScalaCheckSuite.scala),
+  [DataCommons.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/data/DataCommons.scala).
 - Hearth's own fixtures as larger examples:
-  [hearth-tests fixtures](https://github.com/kubuszok/hearth/tree/0.4.5/hearth-tests/src/main/scala/hearth/typed),
-  [specs](https://github.com/kubuszok/hearth/tree/0.4.5/hearth-tests/src/test/scala/hearth/typed).
+  [hearth-tests fixtures](https://github.com/kubuszok/hearth/tree/0.4.6/hearth-tests/src/main/scala/hearth/typed),
+  [specs](https://github.com/kubuszok/hearth/tree/0.4.6/hearth-tests/src/test/scala/hearth/typed).
 - Related skills: `hearth-getting-started` (project layout), `hearth-debugging` (seeing generated code),
   `hearth-runtime-utilities`.

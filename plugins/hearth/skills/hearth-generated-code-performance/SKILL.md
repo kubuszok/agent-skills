@@ -13,14 +13,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.5"
+  library-version: "0.4.6"
 ---
 
 # Generated-code performance with Hearth
 
 Techniques (measured in Kindlings' codecs) for making macro output fast, small and warning-free. Profile before optimizing; keep a slow but simple fallback path when an optimization needs compile-time knowledge.
 
-**Version.** Written for Hearth 0.4.5. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.5/ (replace `0.4.5`).
+**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/ (replace `0.4.6`).
 
 ## 1. Factory + lambdas instead of `new TC[A] { ... }`
 
@@ -102,4 +102,4 @@ Put everything generated code calls (factories, helpers for types that cannot be
 ## Reference
 
 - Kindlings 0.4.0: factories [FastShowPrettyFactories](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/runtime/FastShowPrettyFactories.scala), [CatsDerivationFactories](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/runtime/CatsDerivationFactories.scala); optimized codec [jsoniter-derivation](https://github.com/kubuszok/kindlings/tree/0.4.0/jsoniter-derivation/src/main/scala/hearth/kindlings/jsoniterderivation/internal/compiletime).
-- Hearth docs: [semiEval](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#exprsemieval), [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.5/basic-utilities/#valdefs), [Best Practices - suppress warnings, MiMa](https://scala-hearth.readthedocs.io/en/0.4.5/best-practices/).
+- Hearth docs: [semiEval](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#exprsemieval), [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefs), [Best Practices - suppress warnings, MiMa](https://scala-hearth.readthedocs.io/en/0.4.6/best-practices/).
