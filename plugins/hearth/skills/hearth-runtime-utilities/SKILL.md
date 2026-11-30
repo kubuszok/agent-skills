@@ -158,6 +158,11 @@ HearthVersion.byHearthLibrary    // Some(Hearth 0.4.6 (Scala 3, Jvm)) - from the
 
 - `ScalaVersion(major, minor, patch)`: `isScala2_13`, `isScala3`, `toLanguageVersion` (throws
   `Unsupported Scala version: ...` for anything but 2.13.x / 3.x).
+- `ScalaVersion.byJVMRuntime` on Scala 3 reads the Scala 3 library's jar name, or the Scala 3 compiler's
+  `dotty.tools.dotc.config.Properties` when it is on the classpath. Since 0.4.6 it never answers with
+  `scala.util.Properties.versionNumberString`, which on Scala 3 before 3.8 is the version of the 2.13 standard library
+  it uses (0.4.5 and older could report `2.13.x` there). When neither is available (e.g. a fat JAR that renamed the
+  library), it throws `Cannot resolve the Scala 3 version: ...`. In a macro, use `Environment.currentScalaVersion`.
 - `JDKVersion`, `ScalaVersion`, `LanguageVersion` have an implicit `Ordering`:
   `Ordering[ScalaVersion].gteq(ScalaVersion.byJVMRuntime, ScalaVersion(2, 13, 0))`.
 - `LanguageVersion` / `Platform` are case objects: `Platform.Jvm`, `Platform.Js`, `Platform.Native`
