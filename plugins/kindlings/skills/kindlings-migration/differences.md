@@ -29,6 +29,13 @@ After 0.4.0 `case class C(a: Int, private val b: String)` has `b` in circe/purec
 jsoniter and ubjson keep jsoniter-scala's compile error (`'b' parameter of 'C' should be defined as 'val' or 'var' in
 the primary constructor.`).
 
+## All modules: private constructors and smart constructors
+
+Scala 3 `Mirror`-based derivation (circe's `derives`, ...) builds a case class through `Mirror.ProductOf.fromProduct`,
+bypassing a private constructor. Kindlings never does: deriving a decoder/reader/`Arbitrary`/`Monoid` where the
+constructor is not accessible fails (`Cannot construct X: its primary constructor is not accessible here`). Derive in
+the companion, or write the instance from the smart constructor.
+
 ## circe
 
 Replaces circe-generic, circe-generic-extras and Scala 3 core `ConfiguredEncoder/Decoder/Codec`. Nothing is "not

@@ -158,6 +158,7 @@ Porting between them: rename the type classes and config class, re-create leaf r
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `ConfigReader` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`could not find implicit value ... ConfigReader[A]` on Scala 2** - `derived` is not implicit there; define
   `implicit val reader: ConfigReader[A] = ConfigReader.derived[A]`.
 - **Derivation fails on `FiniteDuration`, `UUID`, `Instant`, ...** - not built in; provide one, e.g.

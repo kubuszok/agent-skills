@@ -133,6 +133,7 @@ define `implicit val arb: Arbitrary[A] = Arbitrary.derived[A]` (or `derives Arbi
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `Arbitrary`/`Shrink` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Nested case classes not shrunk** (only top-level fields change): Kindlings before 0.3.3 picked ScalaCheck's no-op
   `shrinkAny` for fields without a `Shrink` in scope. Upgrade to 0.3.3+.
 - **Wrong or failing values for `NonEmptyList` / cats containers** (empty `NonEmptyList`, runtime failures in
