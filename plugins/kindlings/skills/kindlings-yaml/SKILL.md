@@ -190,6 +190,7 @@ case class User(
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `YamlDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Wrong subtype decoded / ADT loses its type.** Default untagged encoding (as scala-yaml): `Circle(1.0)` is written as
   `r: 1.0` with no type info, and decoding picks the first subtype that fits. Fix: `withDiscriminator("type")` or
   `withWrappedSubtypes` on both writer and reader side.

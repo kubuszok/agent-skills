@@ -171,6 +171,7 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here, so a <TypeClass> cannot be derived without bypassing it`** (after 0.4.0; 0.4.0 gave a raw `constructor X cannot be accessed` error) - a type class that builds values (decoders, readers, `Arbitrary`, `Monoid`, ...) for a case class with a `private`/`protected` constructor, typically guarded by a smart constructor, derived where the constructor is not accessible. Fix: an instance from the smart constructor (`Decoder[String].emap(s => Email.from(s).toRight("invalid"))`), or derive in the companion (`private[pkg]`: inside `pkg`). Encoders/`Show`/`Eq` are not affected.
 - **Settings appear to be ignored** - wrong namespace (fast-show-pretty 0.4.0: logging only under `fastShowPretty`;
   diff 0.4.0: no global logging key), several settings joined with commas (see above), or the build tool not
   forwarding options. Use the 1ms canary.

@@ -161,6 +161,7 @@ derivation policy instead (`kindlings-derivation-policy`).
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `Semigroup`/`Monoid`/`Group`/`Empty` and HKT instances for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`value derived is not a member of object cats.kernel.Eq`** (Scala 2; Scala 3 reports a similar "not a member"
   error, also for `derives Show`): the `extensions` import is missing at that spot.
 - **Ambiguous `derived`** when kittens' `cats.derived._` / `cats.derived.*` and Kindlings' extensions are both

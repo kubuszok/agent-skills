@@ -205,6 +205,7 @@ Unknown extra child elements are ignored; the root element's own name is not che
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `XmlDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Missing field with a default fails** (`Missing child element <x> in <p>`): defaults are off by default here, unlike
   most other Kindlings modules. Fix: `XmlConfig.default.withUseDefaults`.
 - **0.4.0 only (fixed after 0.4.0)**: an absent `Option` element failed (`Missing child element <o> in <p>`, also for

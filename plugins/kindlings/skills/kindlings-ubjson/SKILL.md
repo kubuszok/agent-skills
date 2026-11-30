@@ -136,6 +136,7 @@ with `withUseScalaEnumValueId`), Scala 3 `T | Null`, generic, higher-kinded and 
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `UBJsonValueCodec` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`C(xs = Nil)` decodes back with the default `xs`** when the field has a non-empty default (jsoniter semantics).
   Fix: `withEmptyCollectionsAsEmpty`. Similarly `None` in a field whose default is `Some(...)` decodes as the default
   unless `withRequireDefaultFields`.

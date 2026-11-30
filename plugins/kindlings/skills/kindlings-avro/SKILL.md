@@ -176,6 +176,7 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `AvroDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`Method too large: ...decode_<Type>$macro...` (issue #308, 0.4.0 only, fixed after 0.4.0)** - the `AvroDecoder`
   of a case class with ~88+ fields **with default values** exceeds the JVM's 64 KB method limit (from ~26 defaulted
   fields it is too big to be JIT-compiled). On 0.4.0: group fields into nested case classes (changes the schema) or

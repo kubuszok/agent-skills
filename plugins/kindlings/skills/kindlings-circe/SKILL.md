@@ -202,6 +202,7 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
 
 ## Gotchas
 
+- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `Decoder` (also `patch`/`incomplete`/`deriveUnwrapped`) for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Ambiguous implicit values / wrong instance picked** - `io.circe.generic.auto._` (or a circe `derives Codec`) is
   still in scope next to Kindlings. Remove the upstream derivation imports; keep one derivation per type.
 - **`reference to Configuration is ambiguous`** - both `io.circe.derivation._` / `io.circe.generic.extras._` and
