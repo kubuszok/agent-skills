@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Getting started with Kindlings
@@ -23,9 +23,9 @@ Kindlings re-implements the *derivation layer* of popular Scala libraries with
 Native. You keep using the upstream library (circe's `asJson`, jsoniter's `writeToString`, pureconfig's
 `ConfigSource`, tapir endpoints...) - Kindlings only produces the instances.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/> (swap `0.4.0` for the version in use). Before 0.4.0 several wire formats
+<https://kindlings.readthedocs.io/en/0.4.1/> (swap `0.4.0` for the version in use). Before 0.4.0 several wire formats
 and APIs differed - see the `kindlings-migration` skill.
 
 ## Modules
@@ -173,7 +173,7 @@ circe/jsoniter/... skills list them).
 
 A **generic** user instance (`implicit def enc[A: Encoder]: Encoder[Page[A]]`) for a field type whose argument has no
 instance yet (`Page[Item]`, `Item` to be derived): on 0.4.0 it was silently skipped and the field derived structurally;
-after 0.4.0 circe and jsoniter derive `Item`'s instance and use yours (other modules: put
+since 0.4.1 circe and jsoniter derive `Item`'s instance and use yours (other modules: put
 `implicit val item: Encoder[Item] = ...derived[Item]` in scope first).
 
 ### Generic types (`Box[A]`)
@@ -249,5 +249,5 @@ jar is on the compile classpath - no import, no config. See `kindlings-integrati
 - Restricting where derivation may happen: `kindlings-derivation-policy`.
 - refined / Iron / neotype / scala-newtype / cats data types: `kindlings-integrations`.
 
-Docs: <https://kindlings.readthedocs.io/en/0.4.0/> - FAQ: <https://kindlings.readthedocs.io/en/0.4.0/faq/> - source:
+Docs: <https://kindlings.readthedocs.io/en/0.4.1/> - FAQ: <https://kindlings.readthedocs.io/en/0.4.1/faq/> - source:
 <https://github.com/kubuszok/kindlings/tree/0.4.0>.

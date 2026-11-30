@@ -1,7 +1,7 @@
 # `DICats.wireResource` reference (kindlings-di-cats 0.4.0)
 
 ```scala
-// sbt - JVM and Scala.js in 0.4.0; also Scala Native after 0.4.0
+// sbt - JVM and Scala.js in 0.4.0; also Scala Native since 0.4.1
 libraryDependencies += "com.kubuszok" %%% "kindlings-di-cats" % "0.4.0"
 ```
 
@@ -66,7 +66,7 @@ val app: Resource[SyncIO, App] = DICats.wireResource[SyncIO, App](
 ## Not supported
 
 - Tagged (`@@`) disambiguation of dependencies inside `wireResource`.
-- Scala Native in 0.4.0 (published after 0.4.0).
+- Scala Native in 0.4.0 (published since 0.4.1).
 
 ## Debugging
 

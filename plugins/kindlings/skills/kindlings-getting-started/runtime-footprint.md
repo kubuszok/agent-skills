@@ -1,4 +1,4 @@
-# Runtime footprint and fat JARs (Kindlings 0.4.0)
+# Runtime footprint and fat JARs (Kindlings 0.4.1)
 
 Kindlings modules are ordinary `Compile` dependencies, so all their code ends up on the runtime classpath and in every
 fat JAR (sbt-assembly, Maven Shade, Gradle Shadow). Most of it is macro implementation that only the compiler runs.

@@ -1,7 +1,7 @@
-# Kindlings 0.4.0 vs upstream: differences you must know
+# Kindlings 0.4.1 vs upstream: differences you must know
 
 Condensed from the Kindlings feature-parity page
-(<https://kindlings.readthedocs.io/en/0.4.0/feature-parity/>), which is backed by differential "oracle" tests against
+(<https://kindlings.readthedocs.io/en/0.4.1/feature-parity/>), which is backed by differential "oracle" tests against
 each upstream. Everything not listed here behaves like upstream. Kindlings-only additions are opt-in unless stated.
 
 ## All modules: order of sealed subtypes
@@ -13,7 +13,7 @@ decoding untagged values, generators, `Order` across subtypes, names in error me
 - **Scala 2**: subtypes sorted by name (simple name in natural order, then full name), identical in every build.
   Upstream Scala 2 derivations (shapeless, Magnolia) sort by *full* name - the two differ only for numbered names
   (`Item2` vs `Item10`) and subtypes declared in different scopes. Java enum constants keep declaration order (on
-  Scala 3 too after 0.4.0; 0.4.0 put the constants the compiled code referred to first).
+  Scala 3 too since 0.4.1; 0.4.0 put the constants the compiled code referred to first).
 
 ## All modules: collections typed as an abstract collection type
 
@@ -24,7 +24,7 @@ default). Declare the concrete type (`mutable.HashMap[..]`) to choose.
 
 ## All modules: `private val` constructor fields
 
-After 0.4.0 `case class C(a: Int, private val b: String)` has `b` in circe/pureconfig/sconfig/yaml/xml/avro output, in
+Since 0.4.1 `case class C(a: Int, private val b: String)` has `b` in circe/pureconfig/sconfig/yaml/xml/avro output, in
 `Show`/`FastShowPretty`, `Eq`/`Order`/`Hash`, `Semigroup`/`Functor` & co., `Diff`, `Cogen`/`Shrink`, as upstream.
 jsoniter and ubjson keep jsoniter-scala's compile error (`'b' parameter of 'C' should be defined as 'val' or 'var' in
 the primary constructor.`).
@@ -73,7 +73,7 @@ fields, tuples as arrays, accumulating decoding, case classes with several param
 Design differences (not configurable):
 
 - recursive types always allowed (no `allowRecursiveTypes`);
-- without a discriminator a case object is also read from `{"Leaf":{}}` (after 0.4.0 also `{"Leaf":null}`);
+- without a discriminator a case object is also read from `{"Leaf":{}}` (since 0.4.1 also `{"Leaf":null}`);
 - 0.4.0 only (fixed after): case classes with default values nested in a trait, Java enums nested in a Java class on
   Scala 3, Scala 2 field names starting/ending with a space did not derive;
 - a Scala 3 `T | Null` field holding `null` is written as `null` without `transientNull` (upstream throws an NPE);
@@ -90,10 +90,10 @@ Everything else (name mappers, `isStringified`, `@named`, `@stringified`, key co
 - `Show` of zero-field case classes and case objects: `Name()` on both Scala versions (kittens 3: `Name`; kittens 2:
   runtime class name for objects).
 - `reduceRightTo` never evaluates later fields when the function short-circuits (kittens evaluates them first).
-- `ConsK` is derived for case classes (head + nested tail) and, after 0.4.0, for list-like sealed traits (kittens 2).
+- `ConsK` is derived for case classes (head + nested tail) and, since 0.4.1, for list-like sealed traits (kittens 2).
 - A wrapped field whose type constructor is another case class (e.g. `middle: Nel[A]`) is derived recursively after
   0.4.0 (0.4.0 needed the instance in scope); nested/recursive Bi* fields and recursion through another type
-  constructor work after 0.4.0 (0.4.0: `ClassCastException`).
+  constructor work since 0.4.1 (0.4.0: `ClassCastException`).
 - Apply/Applicative derive for recursive types without overflowing the stack (kittens 3 overflows).
 - Additions: `@sensitiveData` redaction in `Show`/`ShowPretty`; Bifunctor/Bifoldable/Bitraverse, Band, Semilattice,
   Group, NonEmptyAlternative, Alternative also on Scala 2.
@@ -107,7 +107,7 @@ Everything else (name mappers, `isStringified`, `@named`, `@stringified`, key co
 - Only `Instrument` from `aop` (no general `Aspect`); no `Derive.const` / `void` / `readerT`, no
   `Derive.semigroupK` / `monoidK`, no kind-`* -> *` `Derive.functor` / `contravariant` / `invariant` / `semigroupal` /
   `apply` / `flatMap` / `bifunctor` / `profunctor`.
-- After 0.4.0: sealed trait / enum algebras (FunctorK, ContravariantK, InvariantK) and fields nesting `F` in
+- Since 0.4.1: sealed trait / enum algebras (FunctorK, ContravariantK, InvariantK) and fields nesting `F` in
   multi-argument types (`Kleisli`, `EitherT`, ...). Not supported (Hearth gaps): refined algebras with type members,
   dependent method types.
 - Behaviour of derived instances: no differences found by the oracle tests.
@@ -122,11 +122,11 @@ Everything else (name mappers, `isStringified`, `@named`, `@stringified`, key co
 | `@AvroSortPriority` | `Float` | `@avroSortPriority(Int)`; higher first, as upstream | - |
 | `@AvroScalePrecision` | `(scale, precision)` (ignored in avro4s 5) | `@avroScalePrecision(precision, scale)`, honoured | - |
 | `@AvroEnumDefault`, recursive types, value classes, `Enumeration`, working field mappers | avro4s 5 lacks them | supported on Scala 2 and 3 | - |
-| Namespace of a type in the empty package | avro4s 5: none; avro4s 4: `empty` / `<empty>` (enums) | none on both versions (after 0.4.0; 0.4.0 Scala 2: `<empty>`) | `@avroNamespace` |
+| Namespace of a type in the empty package | avro4s 5: none; avro4s 4: `empty` / `<empty>` (enums) | none on both versions (since 0.4.1; 0.4.0 Scala 2: `<empty>`) | `@avroNamespace` |
 
-Where avro4s 4 and 5 differ Kindlings follows **avro4s 4** (after 0.4.0): no decimal rounding by default
+Where avro4s 4 and 5 differ Kindlings follows **avro4s 4** (since 0.4.1): no decimal rounding by default
 (`ArithmeticException`; `withRoundingMode` / `@avroScalePrecision(p, s, mode)`), `@avroProp` values are plain Strings,
-a one-subtype sealed trait stays a UNION, `null` Boolean decodes as `false`. Also after 0.4.0, as avro4s: deep
+a one-subtype sealed trait stays a UNION, `null` Boolean decodes as `false`. Also since 0.4.1, as avro4s: deep
 field-level `@avroNamespace`, inherited sealed-parent namespace, `Enumeration` symbols in id order.
 
 Scala default values become schema defaults (as avro4s); `withoutScalaDefaultsInSchema` keeps only `@avroDefault`
@@ -146,7 +146,7 @@ empty `Option` omitted on write). Differences in **API**:
   `deriveEnumerationReader`; with the default discriminator they are `{ type = name }` objects, like upstream's
   default `FieldCoproductHint`.
 
-After 0.4.0 tuples are lists, `ReadsMissingKeys` / `WritesMissingKeys` instances of field types are honoured, and
+Since 0.4.1 tuples are lists, `ReadsMissingKeys` / `WritesMissingKeys` instances of field types are honoured, and
 types without fields are read only from objects (as upstream); Kindlings also still reads `{ _1, _2 }` objects for
 `TupleN` (a superset on Scala 3).
 
@@ -167,7 +167,7 @@ using upstream's).
 | `@hidden` on fields; sealed trait's annotations on its own schema | ignored | applied |
 | Subtype order (Scala 3); parameterless enum case name | by name; `pkg.Case` | declaration order; `pkg.Enum.Case` |
 
-After 0.4.0 annotation inheritance, `@encodedName` on types, declaration-order `@customise` and `Enumeration` naming
+Since 0.4.1 annotation inheritance, `@encodedName` on types, declaration-order `@customise` and `Enumeration` naming
 follow tapir.
 
 Not ported: `Schema.oneOfWrapped`, the full `Schema.derivedEnumeration` builder (`.defaultStringBased`, custom
@@ -180,7 +180,7 @@ used, absent `Option` -> `None`). Opt-ins: `withoutUseDefaults`, `withWrappedSub
 `withEmptyCollectionsAsFlow` (prints `[]`/`{}` so empty collections round-trip; upstream prints an empty value that
 decodes as `null`). Kindlings also supports Scala 2, Scala 3 Native, Java enums, named tuples, field renames
 (`@fieldName`, `@transientField`). Repeated keys (last value wins) and non-scalar keys (`Parameter of a class must
-be a scalar value`) behave as scala-yaml after 0.4.0 (0.4.0: first value / key ignored). After 0.4.0:
+be a scalar value`) behave as scala-yaml since 0.4.1 (0.4.0: first value / key ignored). Since 0.4.1:
 
 - map keys use `YamlKeyDecoder[K]` / `YamlKeyEncoder[K]` (scala-yaml: `YamlDecoder[K]` / `YamlEncoder[K]` for every
   key), so a custom `YamlDecoder[String]` does not change `String` keys; enum keys are case names;
@@ -190,7 +190,7 @@ be a scalar value`) behave as scala-yaml after 0.4.0 (0.4.0: first value / key i
 ## scalacheck (scalacheck-shapeless on 2.13, scalacheck-derived on 3)
 
 - Size 0 (Scala 3): Kindlings still generates a value where scalacheck-derived returns `Gen.fail`.
-- After 0.4.0 the same seed generates the same values as ScalaCheck / scalacheck-derived (only containers of recursive
+- Since 0.4.1 the same seed generates the same values as ScalaCheck / scalacheck-derived (only containers of recursive
   types halve the size); scalacheck-shapeless splits the size among fields. Not ported: `ArbitraryDeriving.buildSumGen`.
 - Shrinking sealed traits shrinks only within the value's subtype (scalacheck-shapeless also tries other subtypes).
 - `Cogen` for sealed traits perturbs with the subtype's `Cogen` then its index (like scalacheck-derived).
@@ -201,9 +201,9 @@ be a scalar value`) behave as scala-yaml after 0.4.0 (0.4.0: first value / key i
 - `.index(i)` with a negative index is a no-op (quicklens for Scala 2 throws `IndexOutOfBoundsException`).
 - `.each` works on any container Hearth understands (`Set`, `Array`, Java and cats collections), not only `Seq` /
   `Option` / `Map`.
-- Classes with a hand-written `copy` are supported after 0.4.0 (not in 0.4.0). Not supported: opaque-type extension
+- Classes with a hand-written `copy` are supported since 0.4.1 (not in 0.4.0). Not supported: opaque-type extension
   `copy`/accessors, literal-typed focuses, user-defined `QuicklensFunctor` (write a Hearth provider).
-- `modifyAll` follows quicklens' path tree after 0.4.0 (shared traversals once, overlapping paths in order).
+- `modifyAll` follows quicklens' path tree since 0.4.1 (shared traversals once, overlapping paths in order).
 
 ## macwire
 
@@ -214,8 +214,8 @@ be a scalar value`) behave as scala-yaml after 0.4.0 (0.4.0: first value / key i
 - Only the immediately enclosing class exposes `this`; members of outer enclosing classes are not reachable
   (enclosing objects are).
 - Not candidates (macwire: candidates): imports, pattern-bound values, nested-block local vals, Scala 3 local vals
-  (non-`val` constructor params are candidates after 0.4.0, not on 0.4.0). `wireList` puts declared members first. Error wording differs (`unused dependencies: C()`).
-- After 0.4.0: `@Inject` constructors, `autowire(classOf[Impl])`, declared members ranked before inherited ones (as
+  (non-`val` constructor params are candidates since 0.4.1, not on 0.4.0). `wireList` puts declared members first. Error wording differs (`unused dependencies: C()`).
+- Since 0.4.1: `@Inject` constructors, `autowire(classOf[Impl])`, declared members ranked before inherited ones (as
   macwire; 0.4.0 treated them as one rank, causing ambiguities).
 
 ## ScalaMock
@@ -224,5 +224,5 @@ An independent reimplementation of the API (does not depend on ScalaMock): mocks
 no reflection/bytecode, so it runs on Scala.js and Native. Mocks need an implicit `MockContext` (or `MockSuite`) instead
 of mixing `MockFactory` into a ScalaTest suite; verification is `ctx.verifyExpectations()` or `withExpectations { }`.
 Both `(m.f _).expects(...)` and the name-keyed `ctx.expecting("f", ...)` DSLs exist. Only abstract members are
-mocked (ScalaMock also mocks concrete ones); abstract eager `val`s hold their `Defaultable` default (after 0.4.0). Not
+mocked (ScalaMock also mocks concrete ones); abstract eager `val`s hold their `Defaultable` default (since 0.4.1). Not
 ported: `mockFunction`/`stubFunction` (use `Mock.mock[A => B]`), call log, `stubs` API, ZIO/cats-effect integrations.

@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings Diff (`kindlings-diff-derivation`)
@@ -19,9 +19,9 @@ metadata:
 Kindlings' own type class `Diff[A]`: compares two values structurally and returns a `DiffResult` tree (field-by-field
 for case classes, Myers shortest-edit-script for sequences, line → word → char for strings) that `DiffRenderer` prints.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/diff-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.1/diff-derivation/>.
 
 ## Dependencies
 
@@ -80,7 +80,7 @@ implicit val tolerant: Diff[Double] = Diff.approximate(0.001)             // |l 
 ```
 
 `ignoreField` works on the top-level record (or a sealed-trait variant's body), by field name; it is not path-based.
-`modifyField(name).using(diff)` replaces the comparison of that field with `diff` (same scope; fixed after 0.4.0, where
+`modifyField(name).using(diff)` replaces the comparison of that field with `diff` (same scope; fixed in 0.4.1, where
 it was silently ignored).
 `Diff.approximate[T: Numeric](epsilon)` in implicit scope is picked up for every `T` field of derived types.
 
@@ -119,7 +119,7 @@ fields. Cats collections (`NonEmptyList`, ...) work with `kindlings-cats-integra
 
 ## Gotchas
 
-- **`modifyField(name).using(otherDiff)` has no effect in 0.4.0** (fixed after 0.4.0). On 0.4.0 put an implicit
+- **`modifyField(name).using(otherDiff)` has no effect in 0.4.0** (fixed in 0.4.1). On 0.4.0 put an implicit
   `Diff[FieldType]` in scope before deriving, or use `ignoreField`.
 - **`ignoreField` on a nested field does nothing**: it only applies to the fields of the instance it is called on.
   Derive and ignore on the nested type's instance and keep it implicit while deriving the outer type.
@@ -127,16 +127,16 @@ fields. Cats collections (`NonEmptyList`, ...) work with `kindlings-cats-integra
   the outer `Diff` is derived.
 - **ANSI escape codes in CI logs / assertion messages**: render with `RenderConfig.plain`. 0.4.0's `Diff.seqDiff`
   element names still contained ANSI codes under `RenderConfig.plain`, and nested entries of sequences/maps/sets were
-  not indented under their `+`/`-` marker (both fixed after 0.4.0).
+  not indented under their `+`/`-` marker (both fixed in 0.4.1).
 - **Values differing only in a `private val` constructor field reported identical** (0.4.0) - such fields are compared
-  after 0.4.0 (as difflicious / diffx).
+  since 0.4.1 (as difflicious / diffx).
 - **`Diff.derived` inferred as `Nothing`/`Any`** (error "type parameter was inferred as ..."): pass the type explicitly.
 
 ## Debugging, timeouts, policy
 
 - Settings namespace: `diffDerivation`.
 - Log one derivation: `import hearth.kindlings.diffderivation.debug._` (`logDerivationForDiffDerivation`), or the
-  whole module: `-Xmacro-settings:diffDerivation.logDerivation=true` (ignored by 0.4.0, read after 0.4.0).
+  whole module: `-Xmacro-settings:diffDerivation.logDerivation=true` (ignored by 0.4.0, read since 0.4.1).
 - Timeout (default 5 s): `-Xmacro-settings:diffDerivation.timeout=30s`.
 - Opt-in policy marker: `import hearth.kindlings.diffderivation.policy._` (`allowDerivationForDiffDerivation`).
 
@@ -144,6 +144,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`.
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.0/diff-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#diff-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.1/diff-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#diff-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/diff-derivation/src/main>

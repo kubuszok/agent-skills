@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings YAML derivation (`kindlings-yaml-derivation`)
@@ -22,9 +22,9 @@ Derives scala-yaml's `YamlEncoder` / `YamlDecoder` / `YamlCodec` at compile time
 Scala 3 (scala-yaml's own derivation is Scala 3 only). Defaults match scala-yaml's `derives YamlCodec`; extra behaviour
 (naming, discriminators, wrapped subtypes) is opt-in through `YamlConfig`.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/yaml-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.1/yaml-derivation/>.
 
 ## Dependencies
 
@@ -36,7 +36,7 @@ libraryDependencies += "com.kubuszok" %%% "kindlings-yaml-derivation" % "0.4.0" 
 //> using dep com.kubuszok::kindlings-yaml-derivation:0.4.0
 ```
 
-`org.virtuslab::scala-yaml` (0.3.3 at Kindlings 0.4.0) comes in transitively. JVM, Scala.js and Scala Native, Scala
+`org.virtuslab::scala-yaml` (0.3.3 at Kindlings 0.4.1) comes in transitively. JVM, Scala.js and Scala Native, Scala
 2.13 and 3.
 
 ## Imports
@@ -107,13 +107,13 @@ implicit val yamlConfig: YamlConfig = YamlConfig.default   // Scala 3: given Yam
 | `withEnumAsStrings` | sealed families of case objects / Scala 3 enums as plain names | off |
 | `withUseDefaults` / `withoutUseDefaults` | absent field with a constructor default uses it / fails | **use defaults** (as scala-yaml) |
 | `withEmptyCollectionsAsFlow` / `withoutEmptyCollectionsAsFlow` | `toYamlString` prints empty `[]` / `{}` (also nested) | off (empty value, as scala-yaml) |
-| `withAccumulatingErrors` / `withFailFastErrors` (after 0.4.0; getter `accumulatingErrors`) | report every decoding failure / stop at the first | fail fast (as scala-yaml) |
+| `withAccumulatingErrors` / `withFailFastErrors` (since 0.4.1; getter `accumulatingErrors`) | report every decoding failure / stop at the first | fail fast (as scala-yaml) |
 | `YamlConfig.kindlings03Defaults` | `withoutUseDefaults.withWrappedSubtypes` - Kindlings 0.3.x behaviour | |
 
 There is no `withPascalCaseConstructorNames` in this module. Absent `Option` fields decode as `None`. Union types are
 always wrapped; Java enums and `scala.Enumeration` values are written as their names.
 
-## Decoding failures (after 0.4.0)
+## Decoding failures (since 0.4.1)
 
 - **Fail fast** (default): decoding stops at the first failure in field order and returns that `ConstructError`
   unchanged; later fields, collection items and map entries are not decoded (defaults of absent fields not evaluated).
@@ -129,7 +129,7 @@ not of a field (node not a mapping) is returned as is; `ConstructError#copy` dro
 error's cause). On Scala 2 an `implicit val` config of the module being compiled is only known at runtime, so both
 modes are generated with a runtime check - pass the config explicitly to get one mode only.
 
-## Map keys (after 0.4.0)
+## Map keys (since 0.4.1)
 
 Maps derived by Kindlings read/write keys with key codecs `YamlKeyDecoder[K]` (`String => Either[ConstructError, K]`)
 and `YamlKeyEncoder[K]` (`K => String`), like circe's `KeyDecoder`/`KeyEncoder`. Lookup order:
@@ -175,7 +175,7 @@ case class User(
   subtypes are ambiguous - use `withDiscriminator` or `withWrappedSubtypes` for unambiguous ADTs.
 - A repeated key in a mapping decoded as a case class gives its **last** value, and a non-scalar key fails with
   `Parameter of a class must be a scalar value`, as scala-yaml (0.4.0: first value / key ignored).
-- After 0.4.0, as scala-yaml: collections, maps and `Option`s of derived types are derived in place (no element
+- Since 0.4.1, as scala-yaml: collections, maps and `Option`s of derived types are derived in place (no element
   instance needed) and fail with scala-yaml's messages (`Could't construct scala.collection.immutable.List from ...`);
   `private val` constructor fields are written and read; default value expressions are evaluated only when the field is
   absent, on each such decode; a `~` (null) or non-scalar key in a `Map[String, V]` is rejected (quote it: `"~"`);
@@ -185,12 +185,12 @@ case class User(
   `Set` are decoded by Kindlings, not scala-yaml's `forList`/`forSeq`/`forSet`.
 - Derived encoders and decoders resolve field/subtype instances (e.g. an `implicit def` `YamlEncoder`) and, with a
   `YamlConfig` only known at runtime, the transformed field (`transformMemberNames`) and subtype names once per instance,
-  not per call (after 0.4.0). Inline `KindlingsYamlEncoder.encode` / `KindlingsYamlDecoder.decode` compute them on every
+  not per call (since 0.4.1). Inline `KindlingsYamlEncoder.encode` / `KindlingsYamlDecoder.decode` compute them on every
   call.
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `YamlDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `YamlDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Wrong subtype decoded / ADT loses its type.** Default untagged encoding (as scala-yaml): `Circle(1.0)` is written as
   `r: 1.0` with no type info, and decoding picks the first subtype that fits. Fix: `withDiscriminator("type")` or
   `withWrappedSubtypes` on both writer and reader side.
@@ -221,6 +221,6 @@ Generic details: `kindlings-troubleshooting` (debug output, timeouts, error mess
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.0/yaml-derivation/>
-- Feature parity (scala-yaml): <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#yaml-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.1/yaml-derivation/>
+- Feature parity (scala-yaml): <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#yaml-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/yaml-derivation/src/main>

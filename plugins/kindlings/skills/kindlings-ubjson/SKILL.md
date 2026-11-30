@@ -12,7 +12,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings UBJSON derivation (`kindlings-ubjson-derivation`)
@@ -21,9 +21,9 @@ A self-contained [UBJSON](https://ubjson.org/) library: a streaming `UBJsonWrite
 derivation of `UBJsonValueCodec[A]`. Encoding rules and config mirror jsoniter-scala's `CodecMakerConfig` (and
 `kindlings-jsoniter`), applied to typed binary values. No upstream library is replaced.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/ubjson-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.1/ubjson-derivation/>.
 
 ## Dependencies
 
@@ -136,13 +136,13 @@ with `withUseScalaEnumValueId`), Scala 3 `T | Null`, generic, higher-kinded and 
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `UBJsonValueCodec` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `UBJsonValueCodec` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`C(xs = Nil)` decodes back with the default `xs`** when the field has a non-empty default (jsoniter semantics).
   Fix: `withEmptyCollectionsAsEmpty`. Similarly `None` in a field whose default is `Some(...)` decodes as the default
   unless `withRequireDefaultFields`.
 - **`'b' parameter of 'C' should be defined as 'val' or 'var' in the primary constructor.`** - a `private val` (or
   non-`val`) constructor parameter has no accessor; as jsoniter-scala, this stays a compile error (other Kindlings
-  modules encode such fields after 0.4.0). Make it a public `val`, or `@transientField` with a default.
+  modules encode such fields since 0.4.1). Make it a public `val`, or `@transientField` with a default.
 - **`Some(None)` round-trip**: nested `Option[Option[A]]` is encoded as the ADT `Option` by default so it survives;
   `withSkipNestedOptionValues` flattens it.
 - **Contradictory config** (`requireCollectionFields` + `transientEmpty`, `requireDefaultFields` + `transientDefault`,
@@ -150,7 +150,7 @@ with `withUseScalaEnumValueId`), Scala 3 `T | Null`, generic, higher-kinded and 
   throws `IllegalArgumentException` when the codec is created.
 - **Duplicate names** after mapping / `@fieldName` / `@named`, or two leaves mapping to the same name, fail derivation.
 - **Side-effecting `fieldNameMapper`** with a runtime-only config runs once per field per codec instance (on first
-  use), not per decode (after 0.4.0).
+  use), not per decode (since 0.4.1).
 - **`toByteArray` throws `UnsupportedOperationException`** on a writer created over your own `OutputStream`.
 - **Not interchangeable with JSON**: same data model, binary wire format. For JSON use `kindlings-jsoniter` /
   `kindlings-circe`.
@@ -167,6 +167,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`, `ki
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.0/ubjson-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#ubjson-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.1/ubjson-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#ubjson-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/ubjson-derivation/src/main>

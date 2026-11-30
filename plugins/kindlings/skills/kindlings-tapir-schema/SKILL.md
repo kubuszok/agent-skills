@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings tapir Schema derivation
@@ -22,9 +22,9 @@ Derives tapir `Schema[A]` for case classes, sealed traits, Scala 3 enums, Java e
 more, on Scala 2.13 and 3, **reading the JSON configuration of the Kindlings circe or jsoniter module** so the
 documented schema matches what the codecs actually read and write.
 
-**Version:** written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.0/tapir-schema-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.1/tapir-schema-derivation/ (replace `0.4.0` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting`, `kindlings-derivation-policy`,
 `kindlings-migration`, `kindlings-integrations` (refined/iron/neotype/newtype, cats collections). JSON codec details:
@@ -81,7 +81,7 @@ Your own implicit `Schema` for any type (fields, `Option`, maps, ...) always win
 `sttp.tapir.Schema.annotations._` are honoured: `@description`, `@title`, `@encodedName`, `@format`, `@validate`,
 `@validateEach`, `@default`, `@deprecated`, `@hidden`, `@encodedExample`, `@customise`.
 
-After 0.4.0 annotations behave as in tapir's derivation: subtypes inherit the sealed parent's annotations (except
+Since 0.4.1 annotations behave as in tapir's derivation: subtypes inherit the sealed parent's annotations (except
 `@encodedName`), fields inherit those of the parent's same-named member (`@description` on `def name` of the trait)
 unless they have their own of that kind; `@encodedName` on a **type** names its schema (no type parameters, not
 inherited); several annotations / `@customise` apply in declaration order (0.4.0 on Scala 3: reversed);
@@ -191,6 +191,6 @@ Not ported: `Schema.oneOfWrapped`, the `Schema.derivedEnumeration` builder API (
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.0/tapir-schema-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#tapir-schema-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.1/tapir-schema-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#tapir-schema-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/tapir-schema-derivation/src/main

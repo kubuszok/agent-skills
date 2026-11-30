@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings Mock (`kindlings-mock`)
@@ -23,9 +23,9 @@ subclass of `A` at compile time (Hearth `AnonymousInstance`) whose abstract memb
 `MockContext`, so the same tests run on JVM, Scala.js and Scala Native, Scala 2.13 and 3. It does not depend on
 ScalaMock.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/mock/>.
+<https://kindlings.readthedocs.io/en/0.4.1/mock/>.
 
 ## Dependency (test scope)
 
@@ -174,7 +174,7 @@ opaque and context-function types. Mocking a **class** runs its real constructor
   `ctx.inSequence`/`ctx.inAnyOrder`.
 - Not ported: `mockFunction`/`stubFunction` (use `Mock.mock[A => B]`), the call log, the new `stubs` API, the ZIO /
   cats-effect integrations, Java proxy mocks.
-- Members typed with an inner trait of the mocked trait: supported after 0.4.0 (Scala 2 and 3), not on 0.4.0.
+- Members typed with an inner trait of the mocked trait: supported since 0.4.1 (Scala 2 and 3), not on 0.4.0.
 - Only abstract members are mocked; concrete members keep their implementation (ScalaMock mocks them too).
 - Results are untyped (`returning(value: Any)`): a wrong-typed value compiles and fails at the call with a
   `ClassCastException`.
@@ -214,6 +214,6 @@ general macro troubleshooting see the `kindlings-troubleshooting` skill.
 
 ## Links
 
-- Guide: <https://kindlings.readthedocs.io/en/0.4.0/mock/>
-- Debugging: <https://kindlings.readthedocs.io/en/0.4.0/debugging/>
+- Guide: <https://kindlings.readthedocs.io/en/0.4.1/mock/>
+- Debugging: <https://kindlings.readthedocs.io/en/0.4.1/debugging/>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/mock>

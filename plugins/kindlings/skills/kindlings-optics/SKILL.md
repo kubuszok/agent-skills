@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings Optics (`kindlings-optics`)
@@ -22,9 +22,9 @@ metadata:
 It is an independent reimplementation of the [quicklens](https://github.com/softwaremill/quicklens) DSL (same names),
 with no reflection and no dependency on quicklens.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/optics/>.
+<https://kindlings.readthedocs.io/en/0.4.1/optics/>.
 
 ## Dependency
 
@@ -79,9 +79,9 @@ p.modify(_.age).setTo(31)
 | `_.field` | case class; sealed trait / Scala 3 `enum` whose field is declared on the parent | descend into the field (for a sealed parent the macro matches every case) |
 | `.each` | any collection, `Option`, `Map` (values), `Array`, Java collections, anything with a Hearth `IsCollection`/`IsMap`/`IsOption` provider | every element |
 | `.eachWhere(p)` | same as `.each` | elements matching `p` |
-| `.at(i)` | `Seq` (Int index; after 0.4.0 any `Seq`, mutable included, and `Array`), `Map` (key) | element; `IndexOutOfBoundsException` (`ArrayIndexOutOfBoundsException` for arrays) / `NoSuchElementException` if absent |
+| `.at(i)` | `Seq` (Int index; since 0.4.1 any `Seq`, mutable included, and `Array`), `Map` (key) | element; `IndexOutOfBoundsException` (`ArrayIndexOutOfBoundsException` for arrays) / `NoSuchElementException` if absent |
 | `.index(i)` | `Seq`, `Array`, `Map` | element; no-op if absent |
-| `.atOrElse(i, d)` | `Seq`, `Array`, `Map` | element; if absent, appends `f(d)` (Seq) or inserts `key -> f(d)` (Map); `d` is by-name after 0.4.0 (`???` allowed) |
+| `.atOrElse(i, d)` | `Seq`, `Array`, `Map` | element; if absent, appends `f(d)` (Seq) or inserts `key -> f(d)` (Map); `d` is by-name since 0.4.1 (`???` allowed) |
 | `.at` / `.index` / `.atOrElse(d)` | `Option` (no index) | the value; `.at` on `None` throws `NoSuchElementException` |
 | `.eachLeft` / `.eachRight` | `Either` | the `Left` / `Right` value; no-op on the other side |
 | `.when[Sub]` | sealed hierarchy | narrow to subtype `Sub`; other subtypes unchanged |
@@ -97,7 +97,7 @@ config.modify(_.servers.each.ports.eachWhere(_ < 1024)).using(_ + 8000)
 
 ### Several paths and reusable lenses
 
-After 0.4.0 `.at`/`.index`/`.atOrElse` on Scala `Seq`s, `Array`s and immutable `Map`s update in place through `updated`,
+Since 0.4.1 `.at`/`.index`/`.atOrElse` on Scala `Seq`s, `Array`s and immutable `Map`s update in place through `updated`,
 like quicklens (O(log n) for `Vector`/`Map`).
 
 ```scala
@@ -113,9 +113,9 @@ val toStreetOfPerson = toAddress.andThenModify(toStreet)  // PathLazyModify[Pers
 toStreetOfPerson.setTo(Street("Elm"))(p)
 ```
 
-`modifyAll` (after 0.4.0, as quicklens) builds a path tree: paths sharing an `.each` / `.eachLeft` / `.eachRight` /
+`modifyAll` (since 0.4.1, as quicklens) builds a path tree: paths sharing an `.each` / `.eachLeft` / `.eachRight` /
 `.when[T]` traverse it once, and overlapping paths are applied in the order written (0.4.0 applied each path to the
-original value independently - results of overlapping paths can differ). Also after 0.4.0: `modify(obj)(path)` /
+original value independently - results of overlapping paths can differ). Also since 0.4.1: `modify(obj)(path)` /
 `modifyAll(obj)(paths)` spellings on Scala 2 too, and `andThenModify` on `T => PathModify[T, U]`.
 
 ### Cats non-empty collections
@@ -138,10 +138,10 @@ optics-specific extension point.
 - `.when[Sub]` and common sealed fields also work for Scala 3 `enum`s.
 - `.index(i)` with a **negative** index is a no-op on both Scala versions (quicklens for Scala 2 throws
   `IndexOutOfBoundsException`).
-- Supported after 0.4.0: hand-written classes with their own `copy`, case classes with an implicit second parameter
+- Supported since 0.4.1: hand-written classes with their own `copy`, case classes with an implicit second parameter
   list, intersection (`A with B` / `A & B`) and self types, `.eachWhere` predicates capturing local values (crashed
   scalac 2 in 0.4.0).
-- After 0.4.0: a `copy` and field accessors defined as Scala 3 extension methods in the companion (also of an opaque
+- Since 0.4.1: a `copy` and field accessors defined as Scala 3 extension methods in the companion (also of an opaque
   type) are used, as in quicklens for Scala 3.
 - Not supported: literal-typed focuses, user-defined
   `QuicklensFunctor` (write a Hearth `IsCollection`/`IsMap` provider instead).
@@ -161,7 +161,7 @@ the generated code. No derivation timeout or derivation policy applies. For gene
   `modifyLens` to reuse a path.
 - **`` `modify` expects a field-access path ... but got an unsupported step ``** - only field selections and the steps
   above are allowed (no method calls such as `.head`, `.get`, `.apply(0)`); use `.at(0)`, `.at` on `Option`, etc.
-- **`can only descend a field into a case class or a sealed hierarchy/enum`** (after 0.4.0: `... or a class with a
+- **`can only descend a field into a case class or a sealed hierarchy/enum`** (since 0.4.1: `... or a class with a
   copy method taking that field`) - a plain class without a usable `copy` (0.4.0: any non-case class); give it a
   `copy` method, make it a case class or update it manually.
 - **`` `modify`: no accessible field `x` on [T] ``** - only case-class constructor fields can be updated (not a `val` in
@@ -175,6 +175,6 @@ the generated code. No derivation timeout or derivation policy applies. For gene
 
 ## Links
 
-- Guide: <https://kindlings.readthedocs.io/en/0.4.0/optics/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#optics>
+- Guide: <https://kindlings.readthedocs.io/en/0.4.1/optics/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#optics>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/optics>

@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings derivation policy (opt-in mode)
@@ -22,9 +22,9 @@ A compile-time, per-library switch that limits **where** Kindlings may structura
 sealed hierarchies and enums. It is the Kindlings answer to "I want semi-automatic only": derivation stays a single
 recursive mechanism, but you choose the places where it is allowed to happen.
 
-Version: written for Kindlings 0.4.0 (the policy exists since 0.3.1). Check the version in the user's build
+Version: written for Kindlings 0.4.1 (the policy exists since 0.3.1). Check the version in the user's build
 (`build.sbt` / `build.mill` / `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/derivation-policy/>.
+<https://kindlings.readthedocs.io/en/0.4.1/derivation-policy/>.
 
 ## Settings
 
@@ -73,7 +73,7 @@ at a denied site `KindlingsEncoder.derived[List[User]]` compiles when a `User` i
 way. A Scala 3 `derives` clause expands in the type's companion, so the type's own package/companion must be allowed
 (or the file must import the marker).
 
-0.4.0 differs (fixed after 0.4.0): the check ran before the built-in/collection rules, so at a denied site **any**
+0.4.0 differs (fixed in 0.4.1): the check ran before the built-in/collection rules, so at a denied site **any**
 explicit derivation was rejected - also `derived[List[User]]`, even `derived[List[Int]]`; summon the upstream type
 class there instead (`Encoder[List[User]]`, `asJson`).
 
@@ -173,7 +173,7 @@ an allowed scope, or import the marker.
   plus `Lazy` knots), and automatic use costs no more than explicit use.
 
 Discussion: [issue #85](https://github.com/kubuszok/kindlings/issues/85); FAQ:
-<https://kindlings.readthedocs.io/en/0.4.0/faq/#why-not-separate-automatic-and-semi-automatic-derivation>.
+<https://kindlings.readthedocs.io/en/0.4.1/faq/#why-not-separate-automatic-and-semi-automatic-derivation>.
 
 ## Gotchas
 
@@ -185,7 +185,7 @@ Discussion: [issue #85](https://github.com/kubuszok/kindlings/issues/85); FAQ:
   `optInByImport=true`), list the test package, or apply the settings to main sources only (sbt: `Compile /
   scalacOptions`, and check the build does not copy them into `Test`).
 - **`illegal cyclic reference involving value x` (2.13) / `Recursive value x needs type` (3)** for an untyped
-  `val x = X.derived[A]` or `val errors = compileErrors(...)` under an opt-in policy - 0.4.0 only (fixed after 0.4.0);
+  `val x = X.derived[A]` or `val errors = compileErrors(...)` under an opt-in policy - 0.4.0 only (fixed in 0.4.1);
   on 0.4.0 give the `val` an explicit type.
 - **Existing instance not used, derivation attempted instead** - the instance is not in implicit scope at that call
   site (e.g. defined in an unrelated object that is not imported). The policy error points at exactly these places.

@@ -1,4 +1,4 @@
-# Testing that JSON, Schema and OpenAPI agree (Kindlings 0.4.0)
+# Testing that JSON, Schema and OpenAPI agree (Kindlings 0.4.1)
 
 Two complementary tests for a tapir API whose codecs and schemas come from Kindlings (see `SKILL.md`). Both were
 verified with scala-cli on Scala 2.13.18 and 3.8.3.

@@ -1,8 +1,8 @@
 # `kindlings` plugin
 
-Skills for **using** [Kindlings](https://github.com/kubuszok/kindlings) **0.4.0**. Kindlings provides sanely-automatic
+Skills for **using** [Kindlings](https://github.com/kubuszok/kindlings) **0.4.1**. Kindlings provides sanely-automatic
 type class derivation for Scala 2.13 and Scala 3, built on [Hearth](https://github.com/kubuszok/hearth). Docs:
-<https://kindlings.readthedocs.io/en/0.4.0/>.
+<https://kindlings.readthedocs.io/en/0.4.1/>.
 
 Install: `/plugin install kindlings@kubuszok` (Claude Code). See the [root README](../../README.md) for other harnesses.
 

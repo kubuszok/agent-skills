@@ -1,4 +1,4 @@
-# `UBJsonConfig` reference (Kindlings 0.4.0)
+# `UBJsonConfig` reference (Kindlings 0.4.1)
 
 `final case class UBJsonConfig(...)`, `implicit val default: UBJsonConfig = UBJsonConfig()` in the companion. Every
 builder returns a copy. Semantics follow jsoniter-scala's `CodecMakerConfig` unless marked "Kindlings-only".

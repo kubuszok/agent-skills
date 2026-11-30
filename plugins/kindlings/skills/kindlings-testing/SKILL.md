@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Testing code that uses Kindlings-derived instances
@@ -21,7 +21,7 @@ metadata:
 What to test when codecs, generators and other instances are derived by Kindlings, and how: golden tests, round-trip
 properties, readable failures, differential tests during a migration, compile-time tests, CI settings.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
 <https://kindlings.readthedocs.io/en/latest/testing/>. Module details live in other skills: `kindlings-scalacheck`
 (Arbitrary/Shrink/Cogen), `kindlings-diff` (Diff API), `kindlings-migration` (upstream differences),
@@ -242,15 +242,15 @@ Test sources derive a lot at once (`Arbitrary`, `Shrink`, `Diff` for the whole m
 - **`Found: Order, Required: String` on `assertNoDiff(a, b)`** - inside a munit suite the inherited
   `assertNoDiff(String, String)` wins even after `import Diff._`. Call `Diff.assertNoDiff(...)` qualified.
 - **Error-message assertion fails although the message looks right** - 0.4.0 on Scala 2.13 (and Scala 3 with colour
-  enabled) prints type names in derivation errors with ANSI codes (`java.[35mlang...`; fixed after 0.4.0). Strip
+  enabled) prints type names in derivation errors with ANSI codes (`java.[35mlang...`; fixed in 0.4.1). Strip
   `\u001b\[[0-9;]*m` first or match text without type names.
 - **`Recursive value errors needs type` (Scala 3) / `illegal cyclic reference involving value errors` (Scala 2.13)
   from `compileErrors`** - 0.4.0 with an opt-in derivation policy: `val errors = compileErrors(...)` without a type, or
-  on 2.13 any untyped `val e = X.derived[A]`, breaks the derivation (fixed after 0.4.0). On 0.4.0 write
+  on 2.13 any untyped `val e = X.derived[A]`, breaks the derivation (fixed in 0.4.1). On 0.4.0 write
   `val errors: String = ...`.
 - **Sealed trait whose case object sits in its companion (`object St { case object On extends St }`), declared inside
   a class (suite, `.sc` script)** - Scala 3 on 0.4.0: `assertion failed: missing outer accessor in class MySuite`
-  compiler crash (fixed after 0.4.0); Scala 2.13, decoders/codecs (not encoders), not fixed yet:
+  compiler crash (fixed in 0.4.1); Scala 2.13, decoders/codecs (not encoders), not fixed yet:
   `Internal error: unable to find the outer accessor symbol of class MySuite`. Move test models to the top level or a
   top-level `object`. Case classes **with default values** nested in a trait (`trait T { case class U(a: Int = 1) }`)
   hit the same kind of failure (Hearth bug, not fixed): declare them in an `object`.
@@ -269,5 +269,5 @@ Test sources derive a lot at once (`Arbitrary`, `Shrink`, `Diff` for the whole m
 
 - User guide: <https://kindlings.readthedocs.io/en/latest/testing/>
 - Golden/round-trip background: FAQ "Why not separate automatic and semi-automatic derivation?"
-  <https://kindlings.readthedocs.io/en/0.4.0/faq/>
-- Feature parity (expected differences from upstream): <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/>
+  <https://kindlings.readthedocs.io/en/0.4.1/faq/>
+- Feature parity (expected differences from upstream): <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/>

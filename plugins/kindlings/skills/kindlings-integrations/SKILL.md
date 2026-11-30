@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings integration modules
@@ -23,9 +23,9 @@ derivation discovers at compile time through a service loader. Add the dependenc
 config**. One integration jar replaces the per-library modules (`circe-refined`, `pureconfig-cats`, `avro4s-refined`,
 `iron-circe`, ...) for all Kindlings modules at once.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/> (pages `cats-integration`, `refined-integration`, `iron-integration`,
+<https://kindlings.readthedocs.io/en/0.4.1/> (pages `cats-integration`, `refined-integration`, `iron-integration`,
 `neotype-integration`, `newtype-integration`).
 
 ## Modules and platforms
@@ -47,7 +47,7 @@ libraryDependencies += "eu.timepit"   %%% "refined"                       % "0.1
 //> using dep com.kubuszok::kindlings-iron-integration:0.4.0
 ```
 
-Versions Kindlings 0.4.0 was built against: cats 2.13.0, refined 0.11.4, Iron 3.3.2, neotype 0.7.2, newtype-compat
+Versions Kindlings 0.4.1 was built against: cats 2.13.0, refined 0.11.4, Iron 3.3.2, neotype 0.7.2, newtype-compat
 0.1.1.
 
 ## What each one does

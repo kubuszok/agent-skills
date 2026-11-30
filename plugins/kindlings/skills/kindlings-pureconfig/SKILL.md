@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings PureConfig derivation
@@ -25,9 +25,9 @@ generic derivation: keep using `pureconfig.ConfigSource` and PureConfig's built-
 `java.time`, `FiniteDuration`, `URI`, `Path`, ...), which are found by implicit search. **JVM only** (Typesafe Config
 is JVM-only); for Scala.js / Scala Native use `kindlings-sconfig`.
 
-**Version:** written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.0/pureconfig-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.1/pureconfig-derivation/ (replace `0.4.0` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting` (errors, timeouts, debug output),
 `kindlings-derivation-policy`, `kindlings-migration`, `kindlings-integrations` (refined/iron/neotype/newtype, cats).
@@ -135,10 +135,10 @@ sealed subtype (wins over transforms and hints); `@transientField` skips a field
 - `FirstSuccess`: subtypes tried in alphabetical order of their names, first success wins.
 - Empty `Option` fields are omitted when writing.
 - Field instances (also pureconfig's own `implicit def`s such as `optionReader`) are resolved once per derived
-  reader/writer, as upstream (after 0.4.0; 0.4.0 resolved them on every read/write) - a user `implicit def` returning
+  reader/writer, as upstream (since 0.4.1; 0.4.0 resolved them on every read/write) - a user `implicit def` returning
   a new instance per call is evaluated once per derived instance.
 
-After 0.4.0 (as upstream):
+Since 0.4.1 (as upstream):
 
 - **Tuples are HOCON lists** (`(true, 5)` is `[true, 5]`; `WrongSizeList` for another size, element failures at their
   index). The `{ _1 = .., _2 = .. }` object form is still read for `TupleN` types, so data written by 0.4.0 stays
@@ -187,7 +187,7 @@ opt-in or additive:
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `ConfigReader` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `ConfigReader` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`ProductHint` / `FieldCoproductHint` has no effect** - Kindlings ignores upstream hint types; convert them to
   `KindlingsProductHint` / `KindlingsCoproductHint.*`.
 - **`could not find implicit value for parameter reader: ConfigReader[AppConfig]` at `load[AppConfig]`** - put an
@@ -202,9 +202,9 @@ opt-in or additive:
 - **Coproduct hint not found** - declare it with the concrete type (`KindlingsCoproductHint.Wrapped[Level]`), not the
   sealed parent `KindlingsCoproductHint[Level]`.
 - **`@transientField` compile error** - the field needs a default value.
-- **`Expected type OBJECT. Found LIST` / a tuple written as a list after upgrading** - tuples are lists after 0.4.0
+- **`Expected type OBJECT. Found LIST` / a tuple written as a list after upgrading** - tuples are lists since 0.4.1
   (see Semantics); consumers of written configs must read lists. Old object-form input is still read.
-- **New `UnknownKey` next to a case-object subtype's discriminator under `withStrictDecoding`** (after 0.4.0) - remove
+- **New `UnknownKey` next to a case-object subtype's discriminator under `withStrictDecoding`** (since 0.4.1) - remove
   the extra keys or allow unknown keys for that type with a `KindlingsProductHint`.
 - **Scala.js / Scala Native link errors** - this module is JVM-only; switch to `kindlings-sconfig`.
 - **`class CollectionBuildException in object PureConfigDerivationUtils cannot be accessed` on 0.2.x** - bug #132,
@@ -216,6 +216,6 @@ opt-in or additive:
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.0/pureconfig-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#pureconfig-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.1/pureconfig-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#pureconfig-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/pureconfig-derivation/src/main
