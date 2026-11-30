@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings Parser (`kindlings-parser`)
@@ -23,9 +23,9 @@ problems (conflicts, unproductive or productionless non-terminals, bad regexes) 
 production. The LALR(1) machine keeps its stack on the heap (no stack overflow on deep nesting), can pause for
 effects/streamed input, and LL(1) grammars additionally get a generated recursive-descent parser for `String` inputs.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/parser/>. The module is marked **early stage** in 0.4.0: the grammar syntax
+<https://kindlings.readthedocs.io/en/0.4.1/parser/>. The module is marked **early stage** in 0.4.0: the grammar syntax
 is settled, engines/inputs/codegen may still change.
 
 ## Dependencies
@@ -177,8 +177,8 @@ skill.
 
 ## Links
 
-- Overview: <https://kindlings.readthedocs.io/en/0.4.0/parser/>
-- Writing grammars: <https://kindlings.readthedocs.io/en/0.4.0/parser-grammars/>
-- Running parsers: <https://kindlings.readthedocs.io/en/0.4.0/parser-running/>
-- Flags and performance: <https://kindlings.readthedocs.io/en/0.4.0/parser-performance/>
+- Overview: <https://kindlings.readthedocs.io/en/0.4.1/parser/>
+- Writing grammars: <https://kindlings.readthedocs.io/en/0.4.1/parser-grammars/>
+- Running parsers: <https://kindlings.readthedocs.io/en/0.4.1/parser-running/>
+- Flags and performance: <https://kindlings.readthedocs.io/en/0.4.1/parser-performance/>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/parser>

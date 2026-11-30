@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings cats-tagless derivation (`kindlings-cats-tagless-derivation`)
@@ -19,9 +19,9 @@ metadata:
 Derives cats-tagless type classes of kind `(* -> *) -> *` for tagless-final algebras, with the same call on Scala 2.13
 and 3, no macro annotations and no `@experimental`. For cats/kittens type classes see `kindlings-cats`.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/cats-tagless-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.1/cats-tagless-derivation/>.
 
 ## Dependencies
 
@@ -85,7 +85,7 @@ no `derives` form.
 - `F[_]` in argument position (`def transform(in: F[Int]): F[String]`) via `InvariantK`; algebras with no `F` members
   via `ContravariantK` / `InvariantK`.
 - Nested algebras (`inner: InnerAlg[F]`): the inner instance is derived recursively if none is in scope.
-- After 0.4.0: sealed trait and Scala 3 enum algebras, recursive ones included, for `FunctorK`, `ContravariantK` and
+- Since 0.4.1: sealed trait and Scala 3 enum algebras, recursive ones included, for `FunctorK`, `ContravariantK` and
   `InvariantK` (cats-tagless-data's `derives`, also on Scala 2.13); case-class fields and trait members nesting `F` in
   multi-argument types (`Kleisli[F, A, B]`, `EitherT`, `OptionT`, `Tuple2K`, `EitherK`, `FunctionK`, `Cokleisli`)
   through the `*K` instance of `[F[_]] =>> T[F]`; algebras with extra type parameters via a named alias passed explicitly on both versions
@@ -127,7 +127,7 @@ transformation runs and how often by-name arguments are evaluated).
 - **`Cannot derive FunctorK for trait: method 'transform' has F[_] in parameter position`**: `F` appears as an
   argument type. Use `InvariantK` (or `ContravariantK` if `F` appears only in arguments).
 - **`depends on the type constructor parameter but is not a direct application of it`** for a case-class algebra field
-  such as `Kleisli[F, A, B]` - 0.4.0 only, fixed after 0.4.0.
+  such as `Kleisli[F, A, B]` - 0.4.0 only, fixed in 0.4.1.
 - **`mapK` on an algebra whose plain members you expected to change**: only `F`-typed members are transformed.
 
 ## Debugging, timeouts, policy
@@ -143,6 +143,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`.
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.0/cats-tagless-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#cats-tagless-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.1/cats-tagless-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#cats-tagless-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/cats-tagless-derivation/src/main>

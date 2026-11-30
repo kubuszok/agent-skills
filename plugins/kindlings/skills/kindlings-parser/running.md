@@ -1,6 +1,6 @@
 # Running parsers (kindlings-parser 0.4.0)
 
-Full docs: <https://kindlings.readthedocs.io/en/0.4.0/parser-running/>
+Full docs: <https://kindlings.readthedocs.io/en/0.4.1/parser-running/>
 
 ## Effects and engines
 
@@ -103,7 +103,7 @@ m.run(budget = 4096) match {                     // returns an Int status
 }
 ```
 
-`MachineStatus` is public after 0.4.0; on 0.4.0 use the same constants from
+`MachineStatus` is public since 0.4.1; on 0.4.0 use the same constants from
 `hearth.kindlings.parser.internal.runtime.Machine` (still works).
 
 The engines and fs2 pipes are built on this machine.

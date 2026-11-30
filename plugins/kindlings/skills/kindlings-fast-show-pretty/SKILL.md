@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings FastShowPretty (`kindlings-fast-show-pretty`)
@@ -20,9 +20,9 @@ Kindlings' own pretty-printer: renders case classes, sealed traits, enums, colle
 indented, multi-line, Scala-literal-like text (quoted and escaped strings, typed numeric literals). Not a cats
 type class - for `cats.Show` / kittens-style `ShowPretty` see `kindlings-cats`.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/fast-show-pretty/>.
+<https://kindlings.readthedocs.io/en/0.4.1/fast-show-pretty/>.
 
 ## Dependencies
 
@@ -99,7 +99,7 @@ indented) - useful when embedding output in an already indented log line. There 
 | map | `Map(\n  ("a", 1)\n)` |
 | tuple | `Tuple2(\n  _1 = 1,\n  _2 = "x"\n)` |
 | sealed-trait / enum value | `(Circle(\n    radius = 5.0d\n  )): Shape`, case object `(Red()): Color` |
-| Java enum constant | `(WRITE()): AccessMode`, like a case object (Scala 2.13 too after 0.4.0; 0.4.0 failed to compile there) |
+| Java enum constant | `(WRITE()): AccessMode`, like a case object (Scala 2.13 too since 0.4.1; 0.4.0 failed to compile there) |
 
 ## `@sensitiveData`
 
@@ -126,12 +126,12 @@ configurable indentation and the ADT type ascription; it does not need cats.
   drop it (Scala 3 enum cases are always typed as the enum).
 - **Output too long for logs**: it is always multi-line; there is no width-based folding.
 - **`render` without a config**: there is no default argument - pass `RenderConfig.Default`.
-- **`private val` constructor fields missing** (0.4.0) - rendered like other fields after 0.4.0, as a case class
+- **`private val` constructor fields missing** (0.4.0) - rendered like other fields since 0.4.1, as a case class
   `toString` shows them.
 
 ## Debugging, timeouts, policy
 
-All settings live under `fastShowPrettyDerivation` (after 0.4.0; 0.4.0 read logging only from `fastShowPretty`):
+All settings live under `fastShowPrettyDerivation` (since 0.4.1; 0.4.0 read logging only from `fastShowPretty`):
 
 - Logging: `import hearth.kindlings.fastshowpretty.debug._` (`logDerivationForFastShowPretty`) or
   `scalacOptions += "-Xmacro-settings:fastShowPrettyDerivation.logDerivation=true"` (the legacy
@@ -144,5 +144,5 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`.
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.0/fast-show-pretty/>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.1/fast-show-pretty/>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/fast-show-pretty/src/main>

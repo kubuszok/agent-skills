@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings jsoniter-scala derivation
@@ -24,9 +24,9 @@ enums, Java enums, `Enumeration`s, tuples, named tuples, opaque types and more, 
 replaces `jsoniter-scala-macros` (`JsonCodecMaker`); keep using `jsoniter-scala-core` (`readFromString`,
 `writeToArray`, ...).
 
-**Version:** written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.0/jsoniter-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.1/jsoniter-derivation/ (replace `0.4.0` with the version used).
 
 Generic topics: `kindlings-getting-started` (setup, sanely-automatic derivation), `kindlings-troubleshooting`
 (errors, timeouts, debug output), `kindlings-derivation-policy`, `kindlings-migration`, `kindlings-integrations`.
@@ -148,14 +148,14 @@ Map keys: `String`, primitives and boxes, `BigInt`/`BigDecimal`, `UUID`, `java.t
 those, case-object enums, and types with an implicit `JsonKeyCodec` (user-provided ones win). Other keys need
 `withMapAsArray` (compile error otherwise, with a compile-time config).
 
-After 0.4.0, matching jsoniter-scala: `scala.Enumeration` values are looked up at runtime by name or id (private /
+Since 0.4.1, matching jsoniter-scala: `scala.Enumeration` values are looked up at runtime by name or id (private /
 lazy / `var` values, values created by methods or added after the codec was created work); a codec derived for a case
 object (`derived[Leaf.type]`) reads any JSON object or `null` as the object and its `nullValue` is the object; boxed
 primitives (`derived[java.lang.Integer]`) reject a top-level `null` (0.4.0 read it as zero); writing a `null` Java enum
 value throws `NullPointerException`; a malformed `null` of an `Option` reports `expected value or null`.
 
 With a config known only at runtime, the keys given by `fieldNameMapper` are computed once per codec instance (on first
-use), not per decode (after 0.4.0), so a mapper with side effects runs once per field per instance.
+use), not per decode (since 0.4.1), so a mapper with side effects runs once per field per instance.
 
 ## Differences from jsoniter-scala
 
@@ -163,7 +163,7 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
 
 - The 7 default values above (`jsoniterScalaDefaults` restores them).
 - Recursive types need no `allowRecursiveTypes` flag.
-- Without a discriminator a case object is also read from `{"Leaf":{}}` and (after 0.4.0) `{"Leaf":null}` (superset).
+- Without a discriminator a case object is also read from `{"Leaf":{}}` and (since 0.4.1) `{"Leaf":null}` (superset).
 - A Scala 3 `T | Null` field holding `null` is written as `null` without `transientNull` (upstream throws an NPE).
 - With `checkFieldDuplication` off, a repeated key's decoder gets the field default (upstream: the earlier value).
 - Error for another JSON type in a defaulted field says `expected '{'` (upstream adds `or null`).
@@ -171,7 +171,7 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
   (`mutable.Map[K, mutable.ListMap[..]]`, `mutable.IndexedSeq[mutable.ArrayStack[Int]]`) is built as the element's
   implementation (`ListMap`, `Stack`): Scala's implicit search finds the element companion's factory first (every
   Kindlings module that builds collections). Declare the concrete type (`mutable.HashMap[..]`) to choose.
-- Fixed after 0.4.0 (failed on 0.4.0): case classes **with default values** nested in a trait
+- Fixed in 0.4.1 (failed on 0.4.0): case classes **with default values** nested in a trait
   (`trait T { case class U(a: Int = 1) }`); Java enums nested in a Java class (`Thread.State`) on Scala 3; on Scala 2
   a field name starting or ending with a space.
 - Extras: `withEnumAsStrings`, `withEmptyCollectionsAsEmpty`, `Unit` coded as `{}`, `writeToString`/`readFromString`
@@ -186,7 +186,7 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `JsonValueCodec` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `JsonValueCodec` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`"o":null` in output / fields with default values written** - Kindlings' write-everything defaults; add
   `withTransientNone`, `withTransientDefault`, `withTransientEmpty`, or use `jsoniterScalaDefaults`.
 - **Clients expect `{"type":"Circle",...}` but get `{"Circle":{...}}`** - no discriminator by default; add
@@ -204,7 +204,7 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
   `implicit val item: JsonValueCodec[Item] = KindlingsJsonValueCodec.derived[Item]` in scope first. A candidate macro
   that throws now fails with `The implicit search for X failed because the macro expansion of a candidate crashed`.
 - **Scala 3: `X is not sealed, not an enumeration, and not a union type` for a JDK enum** none of whose constants the
-  module refers to - fixed after 0.4.0; see `kindlings-troubleshooting`.
+  module refers to - fixed in 0.4.1; see `kindlings-troubleshooting`.
 - **`@named` / `@transient` from `jsoniter_scala.macros` ignored** - import Kindlings' annotations instead.
 - **Untrusted input** - insert limits are off by default; set `withMapMaxInsertNumber(1024)` /
   `withSetMaxInsertNumber(1024)` or start from `jsoniterScalaDefaults`.
@@ -219,8 +219,8 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.0/jsoniter-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#jsoniter-derivation
-- JSON AST: https://kindlings.readthedocs.io/en/0.4.0/jsoniter-json/
-- OpenAPI: https://kindlings.readthedocs.io/en/0.4.0/tapir-openapi-jsoniter/
+- Guide: https://kindlings.readthedocs.io/en/0.4.1/jsoniter-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#jsoniter-derivation
+- JSON AST: https://kindlings.readthedocs.io/en/0.4.1/jsoniter-json/
+- OpenAPI: https://kindlings.readthedocs.io/en/0.4.1/tapir-openapi-jsoniter/
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/jsoniter-derivation/src/main

@@ -1,4 +1,4 @@
-# Golden files (Kindlings 0.4.0, munit)
+# Golden files (Kindlings 0.4.1, munit)
 
 Verified with munit 1.3.6 on Scala 3.8.3 and 2.13.18. Goldens live in `src/test/resources/golden/` (scala-cli:
 `//> using test.resourceDir resources`) and are read from the classpath; they are rewritten only when the

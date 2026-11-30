@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings ScalaCheck derivation (`kindlings-scalacheck-derivation`)
@@ -21,9 +21,9 @@ metadata:
 Compile-time derivation of `org.scalacheck.Arbitrary`, `Cogen` and `Shrink` for case classes, sealed traits, Scala 3
 enums, Java enums and more, with one API on Scala 2.13 and 3. No configuration class and no annotations.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/scalacheck-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.1/scalacheck-derivation/>.
 
 ## Dependencies
 
@@ -35,7 +35,7 @@ libraryDependencies += "com.kubuszok" %%% "kindlings-scalacheck-derivation" % "0
 //> using test.dep com.kubuszok::kindlings-scalacheck-derivation:0.4.0
 ```
 
-`org.scalacheck::scalacheck` (1.20.0 at Kindlings 0.4.0) comes in transitively; ScalaCheck's own instances (whatever
+`org.scalacheck::scalacheck` (1.20.0 at Kindlings 0.4.1) comes in transitively; ScalaCheck's own instances (whatever
 version is on the classpath) are used for primitives, `String`, `java.time.*`, durations, `UUID`, ...
 
 ## Usage
@@ -70,8 +70,8 @@ instance in scope (e.g. a `Person => Int` field derives `Cogen[Person]` itself).
 `derived` is not implicit - there is no import-and-forget auto mode; define instances for the types used in
 `forAll`.
 
-Also supported: literal types (`"foo"`, `42`; after 0.4.0, always their value, `Cogen` reseeds with `0L`), union types
-(Scala 3, after 0.4.0: a member picked with `Gen.oneOf`, `Cogen`/`Shrink` dispatch on the member; scalacheck-derived's
+Also supported: literal types (`"foo"`, `42`; since 0.4.1, always their value, `Cogen` reseeds with `0L`), union types
+(Scala 3, since 0.4.1: a member picked with `Gen.oneOf`, `Cogen`/`Shrink` dispatch on the member; scalacheck-derived's
 extras imports `literal.scalacheck.given`, `union.scalacheck.given`, `union.shrink.given` are not needed), Scala 3
 enums, Java enums, `scala.Enumeration`, value classes and opaque types (via the underlying
 type), named tuples (Scala 3), refined / iron types (with the integration module), and any container with an
@@ -80,11 +80,11 @@ type), named tuples (Scala 3), refined / iron types (with the integration module
 
 Value types with an `Either` smart constructor (refined, Iron, opaque types, custom `IsValueType` providers): a rejected
 candidate is regenerated up to 100 times, then `Gen.fail` (counted as discarded by `forAll`); rejected shrinks are
-dropped. 0.4.0 failed at runtime with `ClassCastException: scala.util.Right cannot be cast to ...` (fixed after 0.4.0;
+dropped. 0.4.0 failed at runtime with `ClassCastException: scala.util.Right cannot be cast to ...` (fixed in 0.4.1;
 on 0.4.0 provide an `Arbitrary` for the wrapper yourself).
 
 A field instance given by a user `implicit def` is evaluated once, when the derived generator is built, not per sample
-(after 0.4.0).
+(since 0.4.1).
 
 ## Recursion and size
 
@@ -115,7 +115,7 @@ or the `minSize`/`maxSize` test parameters. Collection and string sizes stay wit
 - Same `Cogen` seeds as ScalaCheck / upstream for products (`Cogen` of every field, then `Cogen[Unit]`); for sealed traits
   Kindlings perturbs with the subtype's `Cogen` and then its index (as scalacheck-derived; scalacheck-shapeless differs
   on Scala 2).
-- After 0.4.0, for the same seed `Arbitrary` generates exactly what ScalaCheck's own instances / scalacheck-derived
+- Since 0.4.1, for the same seed `Arbitrary` generates exactly what ScalaCheck's own instances / scalacheck-derived
   generate (case classes, sealed traits at size > 0, `Option` via `Gen.option` - also `Some` at size 0 -, `Either`,
   `Try`, collections and maps up to `size` long, unions); only containers of recursive types halve the size. Nested
   sealed traits are flattened (every leaf equally likely, diamonds counted once). 0.4.0 used `size / 2` for collections
@@ -133,7 +133,7 @@ define `implicit val arb: Arbitrary[A] = Arbitrary.derived[A]` (or `derives Arbi
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `Arbitrary`/`Shrink` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `Arbitrary`/`Shrink` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Nested case classes not shrunk** (only top-level fields change): Kindlings before 0.3.3 picked ScalaCheck's no-op
   `shrinkAny` for fields without a `Shrink` in scope. Upgrade to 0.3.3+.
 - **Wrong or failing values for `NonEmptyList` / cats containers** (empty `NonEmptyList`, runtime failures in
@@ -142,10 +142,10 @@ define `implicit val arb: Arbitrary[A] = Arbitrary.derived[A]` (or `derives Arbi
   instances.
 - **`value derived is not a member of object org.scalacheck.Arbitrary`**: the `extensions` import is missing (or use
   `DeriveArbitrary.derived`).
-- **Scala 2, 0.4.0 only (fixed after 0.4.0)**: `Arbitrary` of a `scala.Enumeration` did not compile; sealed traits /
+- **Scala 2, 0.4.0 only (fixed in 0.4.1)**: `Arbitrary` of a `scala.Enumeration` did not compile; sealed traits /
   enums with more than 3 subtypes generated only the first 3.
 - **Scala 3: Java enum values in a different order between builds** (0.4.0: constants the compiled code refers to came
-  first) - fixed after 0.4.0, always declaration order.
+  first) - fixed in 0.4.1, always declaration order.
 - **Sample is `None` sometimes for recursive types**: `.sample` can fail on a single draw; retry
   (`Iterator.continually(gen.sample).flatten.next()`) or use `forAll`.
 
@@ -163,6 +163,6 @@ cats collections).
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.0/scalacheck-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#scalacheck-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.1/scalacheck-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#scalacheck-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/scalacheck-derivation/src/main>

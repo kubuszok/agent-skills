@@ -12,7 +12,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings sconfig derivation (cross-platform HOCON)
@@ -22,9 +22,9 @@ classes and collections against [sconfig](https://github.com/ekrich/sconfig) (a 
 works on **JVM, Scala.js and Scala Native**. sconfig has no derivation of its own; this module ships its own type
 classes and mirrors `kindlings-pureconfig` (same knobs, same defaults, PureConfig's semantics).
 
-**Version:** written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.0/sconfig-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.1/sconfig-derivation/ (replace `0.4.0` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting`, `kindlings-derivation-policy`,
 `kindlings-migration`, `kindlings-integrations`. JVM-only projects already on PureConfig: `kindlings-pureconfig`.
@@ -122,9 +122,9 @@ Behaviour follows PureConfig's derivation (the module runs pureconfig-derivation
 - empty `Option` fields are omitted when writing;
 - field instances are resolved once per derived reader/writer (an `implicit def` is called once per instance, as in
   PureConfig), and subtype names from `transformConstructorNames` are computed once per instance, also with a runtime
-  config (after 0.4.0).
+  config (since 0.4.1).
 
-After 0.4.0 (PureConfig's behaviour, as in `kindlings-pureconfig`):
+Since 0.4.1 (PureConfig's behaviour, as in `kindlings-pureconfig`):
 
 - **Tuples are HOCON lists** (`[true, 5]`, `WrongSizeList` for another size); `{ _1, _2 }` objects are still read for
   `TupleN`, but output changed from objects to lists. Scala 3: every tuple type (more than 22 elements, `*:`,
@@ -158,7 +158,7 @@ Porting between them: rename the type classes and config class, re-create leaf r
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `ConfigReader` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `ConfigReader` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **`could not find implicit value ... ConfigReader[A]` on Scala 2** - `derived` is not implicit there; define
   `implicit val reader: ConfigReader[A] = ConfigReader.derived[A]`.
 - **Derivation fails on `FiniteDuration`, `UUID`, `Instant`, ...** - not built in; provide one, e.g.
@@ -180,6 +180,6 @@ Porting between them: rename the type classes and config class, re-create leaf r
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.0/sconfig-derivation/
-- Feature table: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#sconfig-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.1/sconfig-derivation/
+- Feature table: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#sconfig-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/sconfig-derivation/src/main

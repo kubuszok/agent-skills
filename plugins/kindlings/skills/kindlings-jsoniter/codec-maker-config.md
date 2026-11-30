@@ -1,4 +1,4 @@
-# CodecMakerConfig -> JsoniterConfig (Kindlings 0.4.0)
+# CodecMakerConfig -> JsoniterConfig (Kindlings 0.4.1)
 
 jsoniter-scala's `JsonCodecMaker.make[A](CodecMakerConfig....)` becomes
 `KindlingsJsonValueCodec.derived[A](JsoniterConfig....)` (Scala 3: `derived[A](using JsoniterConfig....)`), or an
@@ -83,4 +83,4 @@ Upstream annotations are **not** read by Kindlings: change the imports.
 - Where upstream's Scala 2 and Scala 3 macros report different errors, Kindlings reports what upstream reports on the
   same Scala version.
 
-Source of truth: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#jsoniter-derivation
+Source of truth: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#jsoniter-derivation

@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings circe derivation
@@ -22,9 +22,9 @@ Derives circe `Encoder` / `Encoder.AsObject` / `Decoder` / `Codec.AsObject` for 
 enums, Java enums, named tuples, opaque types and more, with one API on Scala 2.13 and Scala 3. It replaces only the
 *derivation* layer: keep using circe itself (`asJson`, `io.circe.parser.decode`, `Json`, cursors, ...).
 
-**Version:** written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.0/circe-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.1/circe-derivation/ (replace `0.4.0` with the version used).
 
 Generic topics live in sibling skills: setup and "sanely-automatic" basics in `kindlings-getting-started`, compile
 errors / timeouts / debug output in `kindlings-troubleshooting`, opt-in-only derivation in `kindlings-derivation-policy`,
@@ -78,7 +78,7 @@ given Encoder.AsObject[Person] = KindlingsEncoder.deriveAsObject[Person]
 | `KindlingsDecoder.incomplete[(P1, ..) => C]` | `Decoder[(P1, ..) => C]` | `Labelled["field", T]` selects a field by name |
 | `KindlingsEncoder.encode[A](a)` / `KindlingsDecoder.decode[A](json)` | `Json` / `Either[DecodingFailure, A]` | inline, no instance kept |
 | `KindlingsCodecAsObject.deriveEnum[A]()` / `deriveEnum[A](transformConstructorNames)` (also on Encoder/Decoder) | `Codec[A]` | **Scala 3 only**; sum of singletons as strings |
-| `KindlingsCodecAsObject.derive[A](transformMemberNames = .., discriminator = .., ...)` (also on Encoder/Decoder) | as `derived` | **Scala 3 only**; config as named args, like `ConfiguredCodec.derive` (`enumAsStrings` on `KindlingsCodecAsObject.derive` only after 0.4.0) |
+| `KindlingsCodecAsObject.derive[A](transformMemberNames = .., discriminator = .., ...)` (also on Encoder/Decoder) | as `derived` | **Scala 3 only**; config as named args, like `ConfiguredCodec.derive` (`enumAsStrings` on `KindlingsCodecAsObject.derive` only since 0.4.1) |
 | `@JsonCodec`, `@JsonCodec(encodeOnly = true)`, `@ConfiguredJsonCodec` | companion instances | **Scala 2 only**, needs `scalacOptions += "-Ymacro-annotations"` |
 
 All of them take an implicit/`using` `hearth.kindlings.circederivation.Configuration` (default `Configuration.default`
@@ -89,9 +89,9 @@ from its companion). Pass one explicitly with `KindlingsEncoder.derived[A](cfg)`
 instances (in scope or in companions) always win over built-in rules. A `derives` clause or an `implicit val` in the
 companion is still the way to make an instance visible to circe APIs that ask for `Encoder[A]`/`Decoder[A]`.
 
-A derived instance resolves its field instances once per instance (after 0.4.0 also for encoders: a user
+A derived instance resolves its field instances once per instance (since 0.4.1 also for encoders: a user
 `implicit def` field `Encoder`/`KeyEncoder` is evaluated once, not per encode); with a runtime-only `Configuration` the
-transformed field/subtype names are computed once per instance, by encoders and (after 0.4.0) decoders too (a decoder
+transformed field/subtype names are computed once per instance, by encoders and (since 0.4.1) decoders too (a decoder
 of a map with enum keys looks keys up in a table built once per instance). Inline `KindlingsEncoder.encode` /
 `KindlingsDecoder.decode` have no instance and still compute them on every call: for a hot path with a runtime config
 prefer a derived instance (`KindlingsDecoder.derived` / `KindlingsCodecAsObject.derived`).
@@ -202,7 +202,7 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `Decoder` (also `patch`/`incomplete`/`deriveUnwrapped`) for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `Decoder` (also `patch`/`incomplete`/`deriveUnwrapped`) for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
 - **Ambiguous implicit values / wrong instance picked** - `io.circe.generic.auto._` (or a circe `derives Codec`) is
   still in scope next to Kindlings. Remove the upstream derivation imports; keep one derivation per type.
 - **`reference to Configuration is ambiguous`** - both `io.circe.derivation._` / `io.circe.generic.extras._` and
@@ -222,13 +222,13 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
   `derives`.
 - **Case class with several parameter lists** - rejected at compile time (as circe does).
 - **User generic instance ignored, field derived structurally** (0.4.0) - `implicit def enc[A](implicit a: Encoder[A]):
-  Encoder[Page[A]]` was skipped when `Encoder[Item]` itself had to be derived (different JSON, no error). After 0.4.0
+  Encoder[Page[A]]` was skipped when `Encoder[Item]` itself had to be derived (different JSON, no error). Since 0.4.1
   Kindlings derives the missing instances of the field type's **type arguments** (also for recursive types) and uses
   your instance. Still not completed: instances needing another type class (`Encoder.AsObject[A]`, `Show[A]`), types
   that are not type arguments of the field type (`Encoder[List[A]]`), collections/options/value types/tuples as the
   field type. Workaround (and on 0.4.0): put the nested instance in scope first,
   `implicit val item: Encoder[Item] = KindlingsEncoder.derived[Item]`.
-- **`The implicit search for X failed because the macro expansion of a candidate crashed (...)`** (after 0.4.0) - an
+- **`The implicit search for X failed because the macro expansion of a candidate crashed (...)`** (since 0.4.1) - an
   implicit macro (yours or a library's) threw while Kindlings searched for `X`; the message contains the exception.
   Kindlings stops instead of silently deriving `X` structurally. Fix the crashing macro or provide `X` as a value.
 - **`private val` constructor fields** are encoded and decoded like other fields (as circe-generic); 0.4.0 left them
@@ -245,6 +245,6 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.0/circe-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#circe-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.1/circe-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#circe-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/circe-derivation/src/main

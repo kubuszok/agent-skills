@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # HTTP APIs with tapir and Kindlings
@@ -25,7 +25,7 @@ sibling skills: `kindlings-jsoniter` (codecs, `JsoniterConfig`, and `json-ast-an
 (schema rules: required/optional table, wrapped ADTs, annotations, differences from tapir), `kindlings-integrations`
 (refined/Iron/neotype/cats types and their tapir validators).
 
-**Version:** written for Kindlings 0.4.0 (built against tapir 1.13.33, sttp-apispec 0.11.10, jsoniter-scala 2.42.3,
+**Version:** written for Kindlings 0.4.1 (built against tapir 1.13.33, sttp-apispec 0.11.10, jsoniter-scala 2.42.3,
 circe 0.14.17). Check the version in the user's build (`build.sbt` / `build.mill` / `project.scala` `//> using dep`);
 if it differs, prefer the docs for that version: https://kindlings.readthedocs.io/en/latest/http-api/ (use the
 versioned docs `en/<version>/` when they exist for the version used).
@@ -221,7 +221,7 @@ Full table (neotype, newtype, cats non-empty collections): `kindlings-integratio
   `kindlings-jsoniter-derivation`). Add `PreferSchemaConfig[hearth.kindlings.circederivation.Configuration]` (or
   `...jsoniterderivation.JsoniterConfig`), or `-Xmacro-settings:tapirSchemaDerivation.preferConfig=circe`; the error
   prints both verbatim (0.4.0's hint printed a non-compiling `PreferSchemaConfig[circeConfig]` /
-  `PreferSchemaConfig()`; fixed after 0.4.0).
+  `PreferSchemaConfig()`; fixed in 0.4.1).
 - **`"field":null` for `None` while the schema has the field optional but not nullable** (strict validators and
   generated clients reject it) - jsoniter: `withTransientNone`; circe: `TapirJsonCirce` with `jsonPrinter` using
   `dropNullValues = true` (plain `asJson.noSpaces` elsewhere still prints nulls).
@@ -233,12 +233,12 @@ Full table (neotype, newtype, cats non-empty collections): `kindlings-integratio
   the required/optional table in `kindlings-tapir-schema`.
 - **Platforms** - schema and codec modules: JVM, Scala.js, Native. `TapirOpenApi` (and tapir's docs interpreter): JVM
   and Scala.js only; on Native only `OpenApiJsoniter` codecs for a model built elsewhere.
-- **Version skew** - Kindlings 0.4.0 depends on `tapir-core` 1.13.33, so an older `tapir-json-*` gets a newer
+- **Version skew** - Kindlings 0.4.0 and 0.4.1 depend on `tapir-core` 1.13.33, so an older `tapir-json-*` gets a newer
   `tapir-core` through eviction (1.13.21 worked in testing). Keep all tapir modules on one version, at least 1.13.33.
 
 ## Links
 
 - Guide: https://kindlings.readthedocs.io/en/latest/http-api/
-- Schemas: https://kindlings.readthedocs.io/en/0.4.0/tapir-schema-derivation/
-- OpenAPI rendering: https://kindlings.readthedocs.io/en/0.4.0/tapir-openapi-jsoniter/
+- Schemas: https://kindlings.readthedocs.io/en/0.4.1/tapir-schema-derivation/
+- OpenAPI rendering: https://kindlings.readthedocs.io/en/0.4.1/tapir-openapi-jsoniter/
 - tapir JSON support: https://tapir.softwaremill.com/en/latest/endpoint/json.html

@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Your own types in every Kindlings derivation
@@ -23,11 +23,11 @@ answers come from providers found on the compile classpath. A small module with 
 Kindlings derivation (and every other Hearth-based macro) handle it, with no imports at the use site. This is how
 `kindlings-refined-integration`, `-iron-`, `-neotype-`, `-newtype-` and `-cats-integration` work.
 
-Version: written for Kindlings 0.4.0 (built on Hearth 0.4.5). Check the version in the user's build (`build.sbt` /
+Version: written for Kindlings 0.4.1 (built on Hearth 0.4.6). Check the version in the user's build (`build.sbt` /
 `build.mill` / `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/custom-integrations/> (fall back to `en/latest`). The provider must be
-compiled against the Hearth version that the user's Kindlings version depends on (0.4.0: Hearth 0.4.5; the next
-Kindlings release: the Hearth release after 0.4.5).
+<https://kindlings.readthedocs.io/en/0.4.1/custom-integrations/> (fall back to `en/latest`). The provider must be
+compiled against the Hearth version that the user's Kindlings version depends on (0.4.0: Hearth 0.4.5; 0.4.1: Hearth
+0.4.6).
 
 Provider mechanics in depth: `hearth-standard-extensions` (with its `writing-providers.md`) and
 `hearth-macro-extensions`. Existing integrations: `kindlings-integrations`.
@@ -57,7 +57,7 @@ Which shape to implement:
 ## Module layout and build (sbt, verified with sbt 1.13.1 on 2.13.18 and 3.8.3)
 
 ```scala
-val hearthVersion    = "0.4.5" // the Hearth version of your Kindlings version
+val hearthVersion    = "0.4.6" // the Hearth version of your Kindlings version
 val kindlingsVersion = "0.4.0"
 
 ThisBuild / scalaVersion       := "3.8.3"
@@ -220,7 +220,7 @@ provider. So:
   helper in a separate `internal.runtime` package and keep the dependency in `Compile` scope. Keep that helper
   binary-compatible.
 - For fat jars, `internal.compiletime` and `META-INF/services/hearth.*` can be discarded like Kindlings' own (FAQ:
-  <https://kindlings.readthedocs.io/en/0.4.0/faq/>).
+  <https://kindlings.readthedocs.io/en/0.4.1/faq/>).
 
 ## Gotchas
 
@@ -231,7 +231,7 @@ provider. So:
 - **AnyVal smart constructor ignored, invalid values decode** -> the built-in AnyVal provider calls the constructor.
   Give your provider `priority` > 0, or provide implicits.
 - **`ClassCastException: scala.util.Right cannot be cast to ...` from `DeriveArbitrary.derived`** -> bug in
-  `kindlings-scalacheck-derivation` 0.4.0 (fixed after 0.4.0): for value types with a validating constructor
+  `kindlings-scalacheck-derivation` 0.4.0 (fixed in 0.4.1): for value types with a validating constructor
   (`Either...` `CtorLikeOf`, also refined and Scala 3 opaque types with an `Either` smart constructor) the generator
   returns the `Either` instead of the value. On 0.4.0 provide an `Arbitrary` for the wrapper yourself.
 - **Other types suddenly derived through your provider, or broken generated code** -> `parse` returned `Matched` for
@@ -242,11 +242,11 @@ provider. So:
 - **Works with sbt, not with scala-cli tests in the same project** -> scala-cli 1.19.0 with `--server=false` did not
   see the main-scope provider from test-scope macros; use the default Bloop server or a separate module.
 
-## Reference implementations (Kindlings 0.4.0)
+## Reference implementations (Kindlings 0.4.1)
 
 - [IsValueTypeProviderForRefined](https://github.com/kubuszok/kindlings/blob/0.4.0/refined-integration/src/main/scala/hearth/kindlings/refinedintegration/internal/compiletime/IsValueTypeProviderForRefined.scala) (summons `Validate`, `EitherStringOrValue`)
 - [IsValueTypeProviderForIron](https://github.com/kubuszok/kindlings/blob/0.4.0/iron-integration/src/main/scala/hearth/kindlings/ironintegration/internal/compiletime/IsValueTypeProviderForIron.scala), [IsValueTypeProviderForNeotype](https://github.com/kubuszok/kindlings/blob/0.4.0/neotype-integration/src/main/scala/hearth/kindlings/neotypeintegration/internal/compiletime/IsValueTypeProviderForNeotype.scala) (Scala 3 only)
 - [IsValueTypeProviderForNewtype](https://github.com/kubuszok/kindlings/blob/0.4.0/newtype-integration/src/main/scala/hearth/kindlings/newtypeintegration/internal/compiletime/IsValueTypeProviderForNewtype.scala) (wrappers as type members of an object)
 - cats: [collections and maps](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-integration/src/main/scala/hearth/kindlings/catsintegration/internal/compiletime/CatsCollectionAndMapProviders.scala) with [runtime helper](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-integration/src/main/scala/hearth/kindlings/catsintegration/internal/runtime/CatsConversions.scala), [Validated as IsEither](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-integration/src/main/scala/hearth/kindlings/catsintegration/internal/compiletime/IsEitherProviderForValidated.scala), [Const as IsValueType](https://github.com/kubuszok/kindlings/blob/0.4.0/cats-integration/src/main/scala/hearth/kindlings/catsintegration/internal/compiletime/IsValueTypeProviderForConst.scala)
-- Docs: <https://kindlings.readthedocs.io/en/0.4.0/custom-integrations/>, Hearth
-  [Standard Extensions](https://scala-hearth.readthedocs.io/en/0.4.5/standard-extensions/).
+- Docs: <https://kindlings.readthedocs.io/en/0.4.1/custom-integrations/>, Hearth
+  [Standard Extensions](https://scala-hearth.readthedocs.io/en/0.4.6/standard-extensions/).

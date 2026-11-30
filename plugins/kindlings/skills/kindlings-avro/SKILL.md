@@ -10,11 +10,11 @@ description: >-
   @avroSortPriority, @avroEnumDefault, @fieldName, @transientField). Use when replacing avro4s (SchemaFor, Encoder,
   Decoder, AvroSchema, @AvroName, ScalePrecision) with Kindlings, on schema-registry compatibility or schema
   evolution questions, BigDecimal/OffsetDateTime/tuple schema differences, "Method too large" for wide case classes
-  (issue 308, fixed after 0.4.0), or avroDerivation timeouts.
+  (issue 308, fixed in 0.4.1), or avroDerivation timeouts.
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Kindlings Avro derivation
@@ -24,9 +24,9 @@ classes, sealed traits, Scala 3 enums, Java enums, `Enumeration`s, value classes
 opaque and union types, with one API on Scala 2.13 and 3. It replaces avro4s (4.x on Scala 2, 5.x on Scala 3).
 **JVM only** (Apache Avro is JVM-only).
 
-**Version:** written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.0/avro-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.1/avro-derivation/ (replace `0.4.0` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting` (errors, timeouts, debug output),
 `kindlings-derivation-policy`, `kindlings-migration`, `kindlings-integrations` (refined/iron, cats collections).
@@ -69,7 +69,7 @@ Scala 3: `case class Person(...) derives AvroEncoder, AvroDecoder` (also `AvroSc
 | `AvroEncoder.derived[A]` / `AvroEncoder.encode[A](a)` | `AvroEncoder[A]` (`encode(a): Any`, `.schema`) / `Any` |
 | `AvroDecoder.derived[A]` / `AvroDecoder.decode[A](v)` | `AvroDecoder[A]` (`decode(v: Any): A`, `.schema`) / `A` |
 | `AvroIO.toBinary`, `fromBinary`, `toJson`, `fromJson` | binary / Avro-JSON with the instance's own schema |
-| `AvroIO.toDataFile[A](values, codec)` / `fromDataFile[A](bytes)` (after 0.4.0) | Avro object container file (schema in the header; reading resolves the writer's schema) - avro4s' `AvroOutputStream.data` / `AvroInputStream.data` |
+| `AvroIO.toDataFile[A](values, codec)` / `fromDataFile[A](bytes)` (since 0.4.1) | Avro object container file (schema in the header; reading resolves the writer's schema) - avro4s' `AvroOutputStream.data` / `AvroInputStream.data` |
 
 `AvroEncoder` and `AvroDecoder` extend `AvroSchemaFor`. All derivations take an implicit/`using` `AvroConfig` (default
 `AvroConfig.default`); pass one with `derived[A](cfg)` (Scala 2) / `derived[A](using cfg)` (Scala 3). **Derive the
@@ -89,8 +89,8 @@ implicit val config: AvroConfig = AvroConfig.default
 | `namespace` (`None`: the package) | `withNamespace(ns)` | precedence: field `@avroNamespace` > type `@avroNamespace` > config > package |
 | `transformFieldNames` (`identity`) | `withSnakeCaseFieldNames`, `withKebabCaseFieldNames`, `withPascalCaseFieldNames`, `withTransformFieldNames(f)` | |
 | `transformConstructorNames` (`identity`) | `withTransformConstructorNames(f)` | sealed subtypes |
-| `decimalConfig` (**`None`: `BigDecimal` as STRING**) | `withDecimalConfig(precision, scale)`, after 0.4.0 also `withDecimalConfig(precision, scale, roundingMode)` | BYTES + `decimal` logical type |
-| `roundingMode` (after 0.4.0; `UNNECESSARY`: too many decimal places -> `ArithmeticException`) | `withRoundingMode(java.math.RoundingMode.HALF_UP)` | every decimal (`DecimalConfig` and `@avroScalePrecision` fields), also without a `DecimalConfig`; does not make a plain `BigDecimal` a decimal |
+| `decimalConfig` (**`None`: `BigDecimal` as STRING**) | `withDecimalConfig(precision, scale)`, since 0.4.1 also `withDecimalConfig(precision, scale, roundingMode)` | BYTES + `decimal` logical type |
+| `roundingMode` (since 0.4.1; `UNNECESSARY`: too many decimal places -> `ArithmeticException`) | `withRoundingMode(java.math.RoundingMode.HALF_UP)` | every decimal (`DecimalConfig` and `@avroScalePrecision` fields), also without a `DecimalConfig`; does not make a plain `BigDecimal` a decimal |
 | `instantPrecision` (`TimestampPrecision.Millis`) | `withInstantPrecision(TimestampPrecision.Micros)` | also `java.sql.Timestamp` |
 | `localDateTimePrecision` (`TimestampPrecision.Nanos`, as avro4s) | `withLocalDateTimePrecision(p)` | |
 | `offsetDateTimeAsIsoString` (**`false`: UTC `timestamp-millis` long**) | `withOffsetDateTimeAsIsoString` | avro4s: ISO-8601 string |
@@ -112,7 +112,7 @@ Key annotations (`import hearth.kindlings.avroderivation.annotations._`): `@avro
 `@AvroJavaName`, `@AvroJavaNamespace`, `@AvroJavaProp`, `@AvroJavaEnumDefault`. Details:
 [annotations-and-avro4s.md](annotations-and-avro4s.md).
 
-Decimal rounding (after 0.4.0): a value with more decimal places than the scale is rejected with `ArithmeticException`
+Decimal rounding (since 0.4.1): a value with more decimal places than the scale is rejected with `ArithmeticException`
 (`Rounding necessary`) unless a mode is set. Precedence: the field's `@avroScalePrecision(p, s, mode)` > the mode set
 last by `withRoundingMode` / `withDecimalConfig(p, s, mode)` > the `DecimalConfig`'s own > `UNNECESSARY` (as avro4s 4).
 A decimal with more digits than the precision is rejected when encoding.
@@ -149,12 +149,12 @@ schema evolution. Differences:
 | Namespace of a type in the empty package | avro4s 5: none; avro4s 4: `empty` (records) / `<empty>` (enums, invalid Avro) | none on both Scala versions (0.4.0 on Scala 2: `<empty>`) | `@avroNamespace` |
 | Shapeless `Coproduct` UNIONs, avro4s-cats/-refined/-kafka | yes | not ported (use Kindlings integration modules) | - |
 
-Kindlings follows **avro4s 4** where 4 and 5 differ (after 0.4.0): no rounding by default, `@avroProp` values are plain
+Kindlings follows **avro4s 4** where 4 and 5 differ (since 0.4.1): no rounding by default, `@avroProp` values are plain
 Strings (no JSON parsing: `@avroProp("n", "1")` is the String `"1"`), a sealed trait with one subtype stays a UNION, a
 `null` Boolean decodes as `false`. avro4s' decimal-string schema default and avro4s 4's dropped `None` defaults are
 avro4s bugs; Kindlings writes `None` as `null` (null branch first) and decimal defaults as bytes.
 
-After 0.4.0 also as avro4s: a field-level `@avroNamespace` moves every named type below the field (deep); a sealed
+Since 0.4.1 also as avro4s: a field-level `@avroNamespace` moves every named type below the field (deep); a sealed
 trait's `@avroNamespace` is inherited by subtypes without their own; `@avroName` on case objects renames ENUM symbols
 and an annotated type argument renames generic records; `@avroFixed` on `String` fields and value classes (padded);
 `@avroDoc` on value classes; `Utf8` / `CharSequence` fields; lenient decoder inputs (but a `String` no longer decodes
@@ -176,17 +176,17 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here`** (after 0.4.0) - `AvroDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
-- **`Method too large: ...decode_<Type>$macro...` (issue #308, 0.4.0 only, fixed after 0.4.0)** - the `AvroDecoder`
+- **`Cannot construct X: its primary constructor is not accessible here`** (since 0.4.1) - `AvroDecoder` for a case class whose constructor is private where it is derived (a smart constructor). Kindlings never bypasses it: derive in the companion (or inside `pkg` for `private[pkg]`) or write the instance from the smart constructor. 0.4.0: a raw compiler access error instead.
+- **`Method too large: ...decode_<Type>$macro...` (issue #308, 0.4.0 only, fixed in 0.4.1)** - the `AvroDecoder`
   of a case class with ~88+ fields **with default values** exceeds the JVM's 64 KB method limit (from ~26 defaulted
   fields it is too big to be JIT-compiled). On 0.4.0: group fields into nested case classes (changes the schema) or
   hand-write the decoder for that type.
 - A field instance given by a user `implicit def` is evaluated once per derived encoder/decoder, not per call (after
   0.4.0).
-- **`ArithmeticException: Rounding necessary`** (after 0.4.0) - a `BigDecimal` has more decimal places than the scale;
+- **`ArithmeticException: Rounding necessary`** (since 0.4.1) - a `BigDecimal` has more decimal places than the scale;
   set `withRoundingMode(...)` or `@avroScalePrecision(p, s, mode)`. Migrating from avro4s 4's implicit `RoundingMode`:
   `AvroConfig.default.withRoundingMode(mode)`.
-- **"Not in union" encoding below a field `@avroNamespace`** - fixed after 0.4.0.
+- **"Not in union" encoding below a field `@avroNamespace`** - fixed in 0.4.1.
 - **Schema differs between writer and reader** - encoder and decoder derived with different `AvroConfig`s or
   annotations; derive both with the same config.
 - **`BigDecimal` written as a string** - Kindlings default; set `withDecimalConfig` or `@avroScalePrecision`.
@@ -201,7 +201,7 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.0/avro-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.0/feature-parity/#avro-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.1/avro-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#avro-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/avro-derivation/src/main
 - Issue #308: https://github.com/kubuszok/kindlings/issues/308

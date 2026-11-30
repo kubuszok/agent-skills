@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.0"
+  library-version: "0.4.1"
 ---
 
 # Troubleshooting Kindlings derivation
@@ -21,9 +21,9 @@ metadata:
 How to read Kindlings' compile errors, turn on debug logging, tune the derivation timeout, pass macro settings in each
 build tool, and which versions fix which known bugs.
 
-Version: written for Kindlings 0.4.0. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.0/debugging/>. Many of the problems below are fixed bugs - check
+<https://kindlings.readthedocs.io/en/0.4.1/debugging/>. Many of the problems below are fixed bugs - check
 [Known bugs fixed in later versions](#known-bugs-fixed-in-later-versions) first when the user is not on 0.4.0.
 
 ## Reading a derivation error
@@ -49,10 +49,10 @@ Enable debug logging with: import hearth.kindlings.circederivation.debug.logDeri
 | `ambiguous implicit values` | upstream automatic derivation (`io.circe.generic.auto._`, `pureconfig.generic.auto._`, `sttp.tapir.generic.auto._`, `cats.derived.*`...) also in scope | remove the upstream import; see `kindlings-getting-started` |
 | `could not find implicit value ... io.circe.Encoder[A]` at an upstream call (`asJson`, `writeToString`, `ConfigSource.load`) | upstream searches for its own type class, whose implicit scope does not contain Kindlings' `derived` | define `implicit val` / `given` / `derives` for that root type |
 | `value derive is not a member of ...` | `derive` was removed in 0.2.0 | use `derived` |
-| `X is not sealed, not an enumeration, and not a union type` (Scala 3) for a JDK / dependency Java enum | 0.4.0: the compiler knows a class-file Java enum's constants only once the module refers to one | fixed after 0.4.0; on 0.4.0 refer to every constant somewhere (`val _ = List(AccessMode.READ, AccessMode.WRITE, AccessMode.EXECUTE)`) |
-| `The implicit search for X failed because the macro expansion of a candidate crashed (...)` (after 0.4.0) | an implicit macro (yours or a library's) threw while Kindlings searched for `X`; the message contains the exception | fix the macro or provide `X` as a value; Kindlings no longer silently derives `X` structurally |
-| `No YamlKeyDecoder[K] for the map's keys: ...` (after 0.4.0) | yaml map key type with no key codec | provide a `YamlKeyDecoder[K]` / `YamlKeyEncoder[K]`, or a `YamlDecoder[K]` for a complex key - see `kindlings-yaml` |
-| `@xmlAttribute needs a single text value`, `next to @xmlContent the other fields have to be attributes`, `@xmlUnwrapped needs a collection or a map`, `... cannot be combined`, `more than one field with @xmlWrapper` (after 0.4.0) | xml annotations that cannot work | see `kindlings-xml` |
+| `X is not sealed, not an enumeration, and not a union type` (Scala 3) for a JDK / dependency Java enum | 0.4.0: the compiler knows a class-file Java enum's constants only once the module refers to one | fixed in 0.4.1; on 0.4.0 refer to every constant somewhere (`val _ = List(AccessMode.READ, AccessMode.WRITE, AccessMode.EXECUTE)`) |
+| `The implicit search for X failed because the macro expansion of a candidate crashed (...)` (since 0.4.1) | an implicit macro (yours or a library's) threw while Kindlings searched for `X`; the message contains the exception | fix the macro or provide `X` as a value; Kindlings no longer silently derives `X` structurally |
+| `No YamlKeyDecoder[K] for the map's keys: ...` (since 0.4.1) | yaml map key type with no key codec | provide a `YamlKeyDecoder[K]` / `YamlKeyEncoder[K]`, or a `YamlDecoder[K]` for a complex key - see `kindlings-yaml` |
+| `@xmlAttribute needs a single text value`, `next to @xmlContent the other fields have to be attributes`, `@xmlUnwrapped needs a collection or a map`, `... cannot be combined`, `more than one field with @xmlWrapper` (since 0.4.1) | xml annotations that cannot work | see `kindlings-xml` |
 
 Errors are reported at the expansion site with Kindlings' own wording, never `diverging implicit expansion` or
 `could not find Lazy implicit`. If the message is unclear, turn on debug logging - with logging enabled the logs are
@@ -171,21 +171,21 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 
 ## Gotchas
 
-- **`Cannot construct X: its primary constructor is not accessible here, so a <TypeClass> cannot be derived without bypassing it`** (after 0.4.0; 0.4.0 gave a raw `constructor X cannot be accessed` error) - a type class that builds values (decoders, readers, `Arbitrary`, `Monoid`, ...) for a case class with a `private`/`protected` constructor, typically guarded by a smart constructor, derived where the constructor is not accessible. Fix: an instance from the smart constructor (`Decoder[String].emap(s => Email.from(s).toRight("invalid"))`), or derive in the companion (`private[pkg]`: inside `pkg`). Encoders/`Show`/`Eq` are not affected.
+- **`Cannot construct X: its primary constructor is not accessible here, so a <TypeClass> cannot be derived without bypassing it`** (since 0.4.1; 0.4.0 gave a raw `constructor X cannot be accessed` error) - a type class that builds values (decoders, readers, `Arbitrary`, `Monoid`, ...) for a case class with a `private`/`protected` constructor, typically guarded by a smart constructor, derived where the constructor is not accessible. Fix: an instance from the smart constructor (`Decoder[String].emap(s => Email.from(s).toRight("invalid"))`), or derive in the companion (`private[pkg]`: inside `pkg`). Encoders/`Show`/`Eq` are not affected.
 - **Settings appear to be ignored** - wrong namespace (fast-show-pretty 0.4.0: logging only under `fastShowPretty`;
   diff 0.4.0: no global logging key), several settings joined with commas (see above), or the build tool not
   forwarding options. Use the 1ms canary.
 - **`Method too large: ...decode_X$macro$1`** - the JVM's 64 KB method limit.
   [#308](https://github.com/kubuszok/kindlings/issues/308): `AvroDecoder` for a case class with 88+ defaulted fields
-  fails on 0.4.0 (fixed after 0.4.0; wide decoders of other modules were also shrunk below the JIT limit). On 0.4.0:
+  fails on 0.4.0 (fixed in 0.4.1; wide decoders of other modules were also shrunk below the JIT limit). On 0.4.0:
   write that one instance by hand, or split the record into nested case classes (this changes the Avro schema).
   Kindlings modules must all be on the same version, so downgrading only the Avro module is not an option.
 - **`HearthAssertionError: ... MIO timeout is already set — you are re-entering runToExprOrFail`** (Hearth bug, fixed
-  after 0.4.0) - Scala 2.13, when a `val` holding a derived instance has **no explicit type**
+  since 0.4.1) - Scala 2.13, when a `val` holding a derived instance has **no explicit type**
   (`implicit val codec = KindlingsJsonValueCodec.derived[A]`) and the same file derives a type with a sealed-trait
   field. On 0.4.0: annotate the type of vals/defs holding derived instances
   (`implicit val codec: JsonValueCodec[A] = ...`).
-- **`assertion failed: missing outer accessor in class X`** (Scala 3 compiler crash, Hearth bug, fixed after 0.4.0) - a
+- **`assertion failed: missing outer accessor in class X`** (Scala 3 compiler crash, Hearth bug, fixed in 0.4.1) - a
   sealed trait declared inside a class (test suite, `.sc` script) whose case objects live in its companion. On 0.4.0:
   declare the hierarchy at the top level or in an `object`.
 - **`Internal error: unable to find the outer accessor symbol of class X`** (Scala 2.13, Hearth bug, fixed after
@@ -193,7 +193,7 @@ Look for repeated implicit searches and rules evaluated for the same type many t
   **decoder or codec**; encoders are not affected. On 0.4.0: declare the hierarchy at the top level or in an `object`, or put the case object next to
   the trait instead of in its companion.
 - **Error text with `\u001b[35m`-style codes** (raw `compileErrors` string, IDE problem view) - 0.4.0 on Scala 2.13
-  coloured type names in derivation errors; fixed after 0.4.0 (debug logs keep colours). On 0.4.0 strip
+  coloured type names in derivation errors; fixed in 0.4.1 (debug logs keep colours). On 0.4.0 strip
   `\u001b\[[0-9;]*m` before comparing.
 - **NullPointerException / `null` instance at runtime** - with 0.1.x `derive` the macro could pick up the very
   `implicit val` being defined (issue #119, tapir `implicit val s: Schema[A] = KindlingsSchema.derive[A]`); use
@@ -206,10 +206,10 @@ Look for repeated implicit searches and rules evaluated for the same type many t
   with a `-Wconf:msg=<regex>:s` filter and report it.
 - **sbt metaspace grows with every `clean; compile` in a long-running sbt server** - fixed in 0.3.2 (Hearth 0.4.2).
 - **`[info] Extension ... was already loaded in this macro expansion` spam** - fixed in 0.1.1.
-- **Kindlings 0.4.0 needs Hearth 0.4.5+** on the compile classpath - do not force an older `com.kubuszok::hearth`
+- **Kindlings 0.4.0 needs Hearth 0.4.5+, 0.4.1 needs Hearth 0.4.6+** on the compile classpath - do not force an older `com.kubuszok::hearth`
   with `dependencyOverrides`; and do not mix Kindlings artifacts of different versions (0.4.0 is not binary compatible
   with 0.3.x).
-- **xml 0.4.0 bugs** (fixed after 0.4.0, wire format changes): `XmlConfig.withEnumAsStrings` had no effect;
+- **xml 0.4.0 bugs** (fixed in 0.4.1, wire format changes): `XmlConfig.withEnumAsStrings` had no effect;
   `@xmlWrapper` was ignored; `@xmlAttribute` on a non-text field wrote its `toString`. See `kindlings-xml`.
 - **My generic instance is ignored, the field is derived structurally** - 0.4.0 skipped a user
   `implicit def enc[A](implicit a: Encoder[A]): Encoder[Page[A]]` when `Encoder[Item]` had to be derived. Fixed after
@@ -221,12 +221,12 @@ Look for repeated implicit searches and rules evaluated for the same type many t
   instance - 0.4.0 treated the failure as "not found" and derived structurally; fixed by the Hearth version in the next
   release.
 - **Tuple written as a list / `Expected type OBJECT. Found LIST` after upgrading** (pureconfig, sconfig) - tuples are
-  HOCON lists after 0.4.0, as upstream; the old object form is still read. See `kindlings-pureconfig`.
-- **`ArithmeticException: Rounding necessary`** (avro after 0.4.0) - set `AvroConfig.withRoundingMode(...)`.
+  HOCON lists since 0.4.1, as upstream; the old object form is still read. See `kindlings-pureconfig`.
+- **`ArithmeticException: Rounding necessary`** (avro since 0.4.1) - set `AvroConfig.withRoundingMode(...)`.
 - **A collection field built as an unexpected implementation** - `mutable.Map[K, mutable.ListMap[..]]` becomes a
   `ListMap` (Scala's implicit search prefers the element companion's factory), in every module that builds
   collections. Declare the concrete type (`mutable.HashMap[..]`). Documented difference, not a bug.
-- **0.4.0 gaps (Hearth bugs, fixed after 0.4.0)**: case classes **with default values** nested in a trait
+- **0.4.0 gaps (Hearth bugs, fixed in 0.4.1)**: case classes **with default values** nested in a trait
   (`trait T { case class U(a: Int = 1) }; object T extends T`) fail after expansion (`missing outer accessor` /
   `unable to find the outer accessor symbol`) - on 0.4.0 move them to an `object`; Java enums nested in a Java class
   (`Thread.State`) on Scala 3; on Scala 2 a field name starting or ending with a space (jsoniter).
@@ -253,38 +253,38 @@ Look for repeated implicit searches and rules evaluated for the same type many t
 | Scala 2: derivation failed when a member named `scala`, `java`, `cats`, `io`, `sttp`... was in scope | - | 0.4.0 |
 | scalacheck: `Arbitrary` for recursive sealed traits overflowed the stack | - | 0.4.0 |
 | a derivation error with a `null` message crashed the macro with an NPE | - | 0.4.0 |
-| avro: `Method too large` for `AvroDecoder` of 88+ defaulted fields | #308 | after 0.4.0 |
-| derivation error messages contained ANSI colour codes (Scala 2.13) | - | after 0.4.0 |
-| policy: opt-in mode also gated collections/`Option`/value types (`derived[List[User]]` denied); untyped `val x = X.derived[A]` failed with "illegal cyclic reference" / "Recursive value needs type" | - | after 0.4.0 |
-| di (Scala 2): `recursive value/lazy value needs type`, `recursive method needs result type` for untyped members holding `wire` (untyped members wired from each other) | - | after 0.4.0 |
-| diff: `modifyField(name).using(d)` ignored; `diffDerivation.logDerivation` not read; ANSI codes in plain `seqDiff` names | - | after 0.4.0 |
-| fast-show-pretty: `fastShowPrettyDerivation.logDerivation` not read | - | after 0.4.0 |
-| xml: absent `Option`/collection elements failed; empty `String` failed with `MissingContent`; `Option` attributes written as `Some(v)` (also with a runtime config); `withAttributesByDefault` output did not decode (`MissingElement`); `String`s trimmed; runtime-config encoder of a wide case class ran the compiler out of memory | - | after 0.4.0 |
-| scalacheck: `ClassCastException: scala.util.Right cannot be cast to ...` for `Either` smart-constructor value types | - | after 0.4.0 |
-| cats: `Functor.derived` for recursive case classes (`found Tree[W2], required Tree[Any]`); `ConsK` `ClassCastException` for a non-`List` tail | - | after 0.4.0 |
-| circe (Scala 3): `KindlingsCodecAsObject.derive` lacked `enumAsStrings` | - | after 0.4.0 |
-| di: unused members of `autowireMembersOf(module)` reported as errors (garbled message) | - | after 0.4.0 |
-| avro (Scala 2): `<empty>` namespace for types in the empty package | - | after 0.4.0 |
-| tapir: the "Multiple JSON library configurations" hint printed non-compiling code | - | after 0.4.0 |
-| Scala 3: `X is not sealed, not an enumeration, and not a union type` for a JDK enum none of whose constants is referred to; Java enum constants in completion order (cats `Order`, tapir, generators changed between builds) | - | after 0.4.0 |
-| `private val` constructor fields left out (circe, pureconfig, sconfig, xml, fast-show-pretty, cats `Show`/`Eq`/`Order`/`Hash`, diff) or cats `Semigroup`/`Monoid`/`Functor`/`Traverse` not derivable | - | after 0.4.0 |
-| circe/jsoniter: a user generic instance needing a derived dependency silently ignored | - | after 0.4.0 |
-| jsoniter-json: parsed numbers rounded to 34 significant digits | - | after 0.4.0 |
-| xml: `withEnumAsStrings` no effect, `@xmlWrapper`/`@xmlUnwrapped` ignored, `@xmlAttribute` wrote `toString`, `withNoDiscriminator` / nested sealed output did not decode | - | after 0.4.0 |
-| avro: "Not in union" encoding below a field `@avroNamespace`; `private val` fields written into wrong positions | - | after 0.4.0 |
-| cats: `ClassCastException` from Bi*/`Foldable`/`Traverse` with nested or recursive fields; Scala 2 `EmptyK.derived` "is never used" under `-Werror` | - | after 0.4.0 |
-| cats-tagless: `depends on the type constructor parameter but is not a direct application of it` for `Kleisli[F, A, B]`-like case-class algebra fields | - | after 0.4.0 |
-| circe/jsoniter (Scala 2): `unable to find the outer accessor symbol` for decoders of a class-nested sealed trait with its case object in the companion; case classes with defaults nested in a trait, `Thread.State` (Scala 3), field names with leading/trailing spaces (Scala 2) | - | after 0.4.0 |
-| optics: Scala 3 extension `copy`/accessors not used; mock: members typed with an inner trait of the mocked trait; cats-tagless: `defer[A](x: => A)` on Scala 3, named aliases of algebras with extra type parameters on Scala 2; tuples treated as enums | - | after 0.4.0 |
-| scalacheck (Scala 2): `Enumeration` `Arbitrary` did not compile; sealed traits with > 3 subtypes generated only the first 3 | - | after 0.4.0 |
-| mock: strict mock of a trait with an abstract `val` threw "Unexpected call" on construction | - | after 0.4.0 |
-| optics: `.eachWhere` predicate capturing local values crashed scalac 2 | - | after 0.4.0 |
+| avro: `Method too large` for `AvroDecoder` of 88+ defaulted fields | #308 | 0.4.1 |
+| derivation error messages contained ANSI colour codes (Scala 2.13) | - | 0.4.1 |
+| policy: opt-in mode also gated collections/`Option`/value types (`derived[List[User]]` denied); untyped `val x = X.derived[A]` failed with "illegal cyclic reference" / "Recursive value needs type" | - | 0.4.1 |
+| di (Scala 2): `recursive value/lazy value needs type`, `recursive method needs result type` for untyped members holding `wire` (untyped members wired from each other) | - | 0.4.1 |
+| diff: `modifyField(name).using(d)` ignored; `diffDerivation.logDerivation` not read; ANSI codes in plain `seqDiff` names | - | 0.4.1 |
+| fast-show-pretty: `fastShowPrettyDerivation.logDerivation` not read | - | 0.4.1 |
+| xml: absent `Option`/collection elements failed; empty `String` failed with `MissingContent`; `Option` attributes written as `Some(v)` (also with a runtime config); `withAttributesByDefault` output did not decode (`MissingElement`); `String`s trimmed; runtime-config encoder of a wide case class ran the compiler out of memory | - | 0.4.1 |
+| scalacheck: `ClassCastException: scala.util.Right cannot be cast to ...` for `Either` smart-constructor value types | - | 0.4.1 |
+| cats: `Functor.derived` for recursive case classes (`found Tree[W2], required Tree[Any]`); `ConsK` `ClassCastException` for a non-`List` tail | - | 0.4.1 |
+| circe (Scala 3): `KindlingsCodecAsObject.derive` lacked `enumAsStrings` | - | 0.4.1 |
+| di: unused members of `autowireMembersOf(module)` reported as errors (garbled message) | - | 0.4.1 |
+| avro (Scala 2): `<empty>` namespace for types in the empty package | - | 0.4.1 |
+| tapir: the "Multiple JSON library configurations" hint printed non-compiling code | - | 0.4.1 |
+| Scala 3: `X is not sealed, not an enumeration, and not a union type` for a JDK enum none of whose constants is referred to; Java enum constants in completion order (cats `Order`, tapir, generators changed between builds) | - | 0.4.1 |
+| `private val` constructor fields left out (circe, pureconfig, sconfig, xml, fast-show-pretty, cats `Show`/`Eq`/`Order`/`Hash`, diff) or cats `Semigroup`/`Monoid`/`Functor`/`Traverse` not derivable | - | 0.4.1 |
+| circe/jsoniter: a user generic instance needing a derived dependency silently ignored | - | 0.4.1 |
+| jsoniter-json: parsed numbers rounded to 34 significant digits | - | 0.4.1 |
+| xml: `withEnumAsStrings` no effect, `@xmlWrapper`/`@xmlUnwrapped` ignored, `@xmlAttribute` wrote `toString`, `withNoDiscriminator` / nested sealed output did not decode | - | 0.4.1 |
+| avro: "Not in union" encoding below a field `@avroNamespace`; `private val` fields written into wrong positions | - | 0.4.1 |
+| cats: `ClassCastException` from Bi*/`Foldable`/`Traverse` with nested or recursive fields; Scala 2 `EmptyK.derived` "is never used" under `-Werror` | - | 0.4.1 |
+| cats-tagless: `depends on the type constructor parameter but is not a direct application of it` for `Kleisli[F, A, B]`-like case-class algebra fields | - | 0.4.1 |
+| circe/jsoniter (Scala 2): `unable to find the outer accessor symbol` for decoders of a class-nested sealed trait with its case object in the companion; case classes with defaults nested in a trait, `Thread.State` (Scala 3), field names with leading/trailing spaces (Scala 2) | - | 0.4.1 |
+| optics: Scala 3 extension `copy`/accessors not used; mock: members typed with an inner trait of the mocked trait; cats-tagless: `defer[A](x: => A)` on Scala 3, named aliases of algebras with extra type parameters on Scala 2; tuples treated as enums | - | 0.4.1 |
+| scalacheck (Scala 2): `Enumeration` `Arbitrary` did not compile; sealed traits with > 3 subtypes generated only the first 3 | - | 0.4.1 |
+| mock: strict mock of a trait with an abstract `val` threw "Unexpected call" on construction | - | 0.4.1 |
+| optics: `.eachWhere` predicate capturing local values crashed scalac 2 | - | 0.4.1 |
 
 Upgrading across 0.3.4 and 0.4.0 changes several wire formats - read `kindlings-migration` before upgrading.
 
 ## Links
 
-- Debugging & diagnostics: <https://kindlings.readthedocs.io/en/0.4.0/debugging/>
-- FAQ: <https://kindlings.readthedocs.io/en/0.4.0/faq/>
+- Debugging & diagnostics: <https://kindlings.readthedocs.io/en/0.4.1/debugging/>
+- FAQ: <https://kindlings.readthedocs.io/en/0.4.1/faq/>
 - Release notes: <https://github.com/kubuszok/kindlings/releases>
 - Issues: <https://github.com/kubuszok/kindlings/issues>

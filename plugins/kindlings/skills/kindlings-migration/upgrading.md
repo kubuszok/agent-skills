@@ -83,7 +83,7 @@ avro-derivation:
   `Enumeration` ENUMs named after the enumeration object;
 - decoders reject `null`/missing primitives without defaults (were `0`/`false`); fields with defaults fall back to the
   default; integral widening as avro4s.
-- Known regression: `AvroDecoder` for 88+ defaulted fields hits "Method too large" (#308, fixed after 0.4.0).
+- Known regression: `AvroDecoder` for 88+ defaulted fields hits "Method too large" (#308, fixed in 0.4.1).
 
 yaml-derivation: scala-yaml defaults - constructor defaults used for absent fields, sealed traits **untagged**
 (`radius: 1.0` instead of `Circle: { radius: 1.0 }`), absent `Option` -> `None`, scala-yaml error messages. Old
@@ -122,7 +122,7 @@ codes.
 
 circe-derivation: no semantic changes beyond the Scala 2 subtype order.
 
-## 0.4.0 -> next release (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
+## 0.4.0 -> 0.4.1 (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
 
 Behaviour changes:
 
@@ -194,6 +194,18 @@ Behaviour changes:
 - mock: abstract eager `val`s hold their default in strict mocks too (was "Unexpected call" on construction).
 - cats: nested/recursive Bi*/Functor/Foldable/Traverse fields work (0.4.0: `ClassCastException`).
 
+- jsoniter: with a config known at compile time a field default is evaluated on every decode, also when the field is
+  present (as jsoniter-scala) - keep default expressions free of side effects; with a runtime config only when absent.
+- di-cats: `DICats.wireResource[F, B](b)` given an instance of the target type returns `Resource.pure(b)` (macwire's
+  `autocats` builds a new `B` from its constructor).
+- di (Scala 2): untyped `val` / `lazy val` / `def` members holding `wire` need no type annotations, also when wired from
+  each other (0.4.0: `recursive value needs type`); only a generic untyped `def` (or one with dependent parameter
+  types) must not need a sibling declared before it. Non-`val` constructor parameters of the enclosing class are
+  candidates, as in macwire.
+- every module that builds values (decoders, readers, `Arbitrary`/`Shrink`, cats `Semigroup`/`Monoid`/`Group`/`Empty`):
+  a case class whose constructor is not accessible where it is derived fails with `Cannot construct X: its primary
+  constructor is not accessible here` (0.4.0: a raw compiler access error) - smart constructors are never bypassed.
+
 Fixed: avro "Method too large" (#308); scalacheck `ClassCastException` for `Either` smart-constructor value types; cats
 `Functor` for recursive case classes, `ConsK` `ClassCastException`; circe `KindlingsCodecAsObject.derive(enumAsStrings
 = ...)` (Scala 3); untyped `val x = X.derived[A]` under an opt-in policy; tapir `PreferSchemaConfig` hint compiles.
@@ -203,4 +215,9 @@ New: `hearth.kindlings.parser.MachineStatus`; `kindlings-di-cats` for Scala Nati
 `YamlDecodingFailures`, key codecs; avro `withRoundingMode`, `@avroUnionPosition`, `AvroIO.toDataFile`/`fromDataFile`;
 jsoniter-json `JsonCodec.jsonCodec(...)`; pureconfig/sconfig Scala 3 generic tuples; sconfig `WritesMissingKeys`;
 cats `ConsK` for list-like sealed traits; cats-tagless sealed/enum algebras; di `@Inject`, `autowire(classOf[..])`;
-optics `.at`/`.index` on arrays and any `Seq`, hand-written `copy` classes.
+optics `.at`/`.index` on arrays and any `Seq`, hand-written `copy` classes, Scala 3 extension `copy`/accessors;
+cats-tagless algebras with type members (refined and plain), dependent method types, extra type parameters through a
+named alias, by-name parameters of a method's own type parameter; mock: members typed with an inner trait of the mocked
+trait. Also fixed (Hearth): Scala 2.13 decoders of a class-nested sealed trait with its case object in the companion
+(`unable to find the outer accessor symbol`), case classes with defaults nested in a trait, Java enums nested in a
+Java class (Scala 3), field names with leading/trailing spaces (Scala 2). Requires Hearth 0.4.6.
