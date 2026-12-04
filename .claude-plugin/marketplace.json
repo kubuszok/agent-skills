@@ -99,6 +99,39 @@
         "migration",
         "re-scale"
       ]
+    },
+    {
+      "name": "metals",
+      "source": "./plugins/metals",
+      "description": "Run Scala Metals headless for coding agents: a SessionStart hook installs metals and the standalone metals-mcp MCP server with Coursier at a pinned version, the plugin's .mcp.json gives every session/worktree/subagent its own metals-mcp stdio server (one Metals instance per workspace directory), a SessionEnd hook shuts it down, and skills make the agent use Metals MCP tools (glob-search, inspect, compile-file, test, find-dep) for lookups and errors instead of grep. Pair with the sbt plugin for sbt projects.",
+      "category": "development",
+      "tags": [
+        "scala",
+        "metals",
+        "mcp",
+        "lsp",
+        "bloop",
+        "headless",
+        "sbt",
+        "worktree",
+        "hooks"
+      ]
+    },
+    {
+      "name": "sbt",
+      "source": "./plugins/sbt",
+      "description": "Use sbt through its server from coding agents and clean up on exit: sbt 2.x is client-server by default (sbt runner -> sbtn thin client, daemon per project directory, 'sbt shutdown' ends it), sbt 1.x uses 'sbt --client' against the running server; a SessionEnd hook shuts the workspace's server down so worktrees/subagents do not leak sbt JVMs; skills cover the server lifecycle and workarounds for known sbt issues (locks, stale active.json, TCP mode, sbt-metals).",
+      "category": "development",
+      "tags": [
+        "scala",
+        "sbt",
+        "sbt-server",
+        "sbtn",
+        "thin-client",
+        "bsp",
+        "worktree",
+        "hooks"
+      ]
     }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "name": "metals",
+  "version": "1.6.9",
+  "description": "Run Scala Metals headless for coding agents (Claude Code, Codex, ...): a SessionStart hook installs metals and the standalone metals-mcp MCP server with Coursier at a pinned version, the plugin's .mcp.json connects every session/worktree/subagent to its own metals-mcp stdio server (one Metals instance per workspace directory), and a SessionEnd hook shuts that workspace's Metals down. Skills make the agent use the Metals MCP tools (glob-search, inspect, get-usages, compile-file, test, find-dep, ...) for codebase lookups, symbol inspection and compile errors instead of grep. For sbt projects pair with the sbt plugin.",
+  "author": {
+    "name": "Mateusz Kubuszok",
+    "url": "https://github.com/kubuszok"
+  },
+  "homepage": "https://scalameta.org/metals/",
+  "repository": "https://github.com/kubuszok/agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "scala",
+    "metals",
+    "mcp",
+    "lsp",
+    "bloop",
+    "headless",
+    "sbt",
+    "worktree",
+    "hooks"
+  ]
+}

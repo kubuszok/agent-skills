@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "metals": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/metals-mcp.sh",
+      "args": [
+        "--workspace",
+        "${CLAUDE_PROJECT_DIR}",
+        "--transport",
+        "stdio"
+      ]
+    }
+  }
+}

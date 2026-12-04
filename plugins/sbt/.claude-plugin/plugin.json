@@ -1,0 +1,22 @@
+{
+  "name": "sbt",
+  "version": "2.1.2",
+  "description": "Use sbt through its server from coding agents, and clean it up: for sbt 2.x builds (client-server by default, sbt runner delegates to the sbtn thin client, server daemon per project directory) plain `sbt <cmd>` reuses the running server and `sbt shutdown` ends it; for sbt 1.x builds start the server once and use `sbt --client <cmd>` (port file project/target/active.json). A SessionEnd hook shuts the workspace's sbt server down (`sbt shutdown` on 2.x, `sbt --client shutdown` on 1.x), so worktrees and subagent sessions do not leak sbt JVMs. Skills collect the workarounds for known sbt server/worktree issues.",
+  "author": {
+    "name": "Mateusz Kubuszok",
+    "url": "https://github.com/kubuszok"
+  },
+  "homepage": "https://www.scala-sbt.org/",
+  "repository": "https://github.com/kubuszok/agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "scala",
+    "sbt",
+    "sbt-server",
+    "sbtn",
+    "thin-client",
+    "bsp",
+    "worktree",
+    "hooks"
+  ]
+}
