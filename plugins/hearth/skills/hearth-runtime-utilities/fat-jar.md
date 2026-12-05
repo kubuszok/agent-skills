@@ -34,8 +34,8 @@ expansion. **This only matters on the JVM**: the Scala.js and Scala Native linke
 | `hearth.fp`                                            | `hearth-micro-fp` (whole artifact)  | unless your production code uses micro-FP (not recommended) |
 | `hearth.treeprinter`                                   | `hearth-better-printers` (whole)    | |
 | `hearth.cq`                                            | `hearth-cross-quotes` (whole)       | library dependency on Scala 2; compiler plugin (never on the runtime classpath) on Scala 3 |
-| `scala-compiler`, `jline`, `java-diff-utils`           | pulled in by Hearth on Scala 2.13   | unless the application uses them itself (runs the compiler/REPL, uses JLine) |
-| `scala-reflect`                                        | pulled in by Hearth on Scala 2.13   | Hearth's runtime classes do not need it; other libraries using Scala 2 runtime reflection do |
+| `scala-compiler` (with `jline`, `java-diff-utils`)     | Scala 2.13 only, `provided` scope in Hearth's POMs | in Hearth releases after 0.4.6 it is no longer a transitive dependency, so it will not be on your classpath unless something else pulls it in (e.g. you run the Scala compiler or the REPL) |
+| `scala-reflect`                                        | Scala 2.13 only, `provided` scope in Hearth's POMs | Hearth's runtime classes do not need it; other libraries using Scala 2 runtime reflection do |
 
 Libraries built on Hearth have the same split (their macro implementations are compile-time only); check their docs.
 
@@ -49,11 +49,12 @@ assembly / assemblyExcludedJars := {
   val compileTimeOnlyJars = Seq(
     "hearth-better-printers_",
     "hearth-cross-quotes_",
-    "hearth-micro-fp_",
-    // Scala 2.13 only - remove these lines if your application uses them itself
-    "scala-compiler-",
-    "jline-",
-    "java-diff-utils-"
+    "hearth-micro-fp_"
+    // Scala 2.13 only - no longer transitive dependencies of Hearth (`provided` scope in its POMs),
+    // but still present if something else in your build pulls in the compiler (e.g. the REPL)
+    // "scala-compiler-",
+    // "jline-",
+    // "java-diff-utils-"
   )
   (assembly / fullClasspath).value.filter { jar =>
     compileTimeOnlyJars.exists(jar.data.getName.startsWith)
