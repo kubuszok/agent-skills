@@ -1,7 +1,7 @@
 {
   "name": "sbt",
   "version": "2.1.2",
-  "description": "Use sbt through its server from coding agents, and clean it up: for sbt 2.x builds (client-server by default, sbt runner delegates to the sbtn thin client, server daemon per project directory) plain `sbt <cmd>` reuses the running server and `sbt shutdown` ends it; for sbt 1.x builds start the server once and use `sbt --client <cmd>` (port file project/target/active.json). A SessionEnd hook shuts the workspace's sbt server down (`sbt shutdown` on 2.x, `sbt --client shutdown` on 1.x), so worktrees and subagent sessions do not leak sbt JVMs. Skills collect the workarounds for known sbt server/worktree issues.",
+  "description": "Drive sbt through its server from coding agents and clean up after them. A PreToolUse guard refuses bare/batch sbt, multi-argument --client calls, pattern kills, wiping the shared sbt/Coursier caches, polling loops on build output and starting a new server when memory is short. SessionStart reports orphaned servers of removed worktrees and free memory; SubagentStop and SessionEnd shut down the servers a subagent or session started. Skills cover the server model for sbt 1.x and 2.x and the sbt 2 caching, worktree, JDK and Metals gotchas agents keep hitting.",
   "author": {
     "name": "Mateusz Kubuszok",
     "url": "https://github.com/kubuszok"

@@ -14,20 +14,31 @@ Install: `/plugin install sbt@kubuszok` (Claude Code) or `codex plugin add sbt@k
 
 ## What it does
 
-- **`SessionStart` hook** (`hooks/session-start.sh`): reads `project/build.properties` and prints one line
-  telling the agent which mode applies - sbt 2.x: client-server by default, plain `sbt <cmd>` reuses the daemon;
-  sbt 1.x: use `sbt --client <cmd>` against the running server. Never runs sbt, never blocks.
-- **`SessionEnd` hook** (`hooks/session-end.sh`): when a server is running for this workspace (port file
-  `project/target/active.json` exists), shuts it down - `sbt shutdown` on sbt 2.x (the runner delegates to the
-  sbtn thin client), `sbt --client shutdown` on sbt 1.x - with a fallback that kills the `sbt.xMain` JVM whose
-  working directory is this workspace. Best-effort, never blocks.
+- **`PreToolUse` guard** (`hooks/guard.py`, Bash and Monitor): refuses the sbt mistakes agents kept repeating,
+  and says what to run instead:
+  - bare `sbt`, `sbt -batch`, `sbt --server` (use `sbt --client "a; b"`);
+  - several arguments to `sbt --client` (pass one `;`-joined string);
+  - `pkill`/`killall` and `pgrep | xargs kill` (machine-wide; stop one server by directory or PID);
+  - `rm -rf` of the shared sbt/Coursier/Ivy caches and pruning sbt 2's `cas` store;
+  - loops that wait for build output text (sbt caches and skips work, so the text may never appear);
+  - starting a *new* sbt server when available memory is below `SBT_AGENT_MIN_FREE_MB` (default 3072; `0`
+    disables). `SBT_AGENT_GUARD=0` turns the guard off. Cases: `python3 hooks/guard_test.py`.
+- **`SessionStart` hook** (`hooks/session-start.sh`): prints the build's sbt version and the `--client` rule,
+  lists sbt servers whose directory no longer exists (servers of removed worktrees), and shows running servers
+  and free memory. `SBT_AGENT_REAP_ORPHANS=1` kills the orphaned servers by PID instead of listing them.
+- **`SubagentStop` hook** (`hooks/subagent_stop.py`): reads the finished subagent's transcript and runs
+  `sbt --client shutdown` in each directory it built in (other than the session's own project directory).
+  In-process subagents never trigger SessionEnd, so this is what stops their worktree servers.
+- **`SessionEnd` hook** (`hooks/session-end.sh`): `sbt --client shutdown` in the session's directory, then
+  kills by PID a server still running there and servers of deleted directories under it. Its `timeout` is
+  raised in `hooks.json` (Claude Code's SessionEnd default is 1.5 s). Works on stock macOS (no coreutils).
 
 ## Skills
 
 | Skill | Covers |
 |---|---|
-| `sbt-server` | sbt 1.x vs 2.x server model: runner vs launcher vs server vs sbtn thin client, client-server by default in 2.x, `--client` in 1.x, port file `project/target/active.json` and domain-socket/TCP modes, `exit` vs `shutdown`, per-worktree servers, how agents should invoke sbt (always via the server, memory via `.jvmopts`/`.sbtopts`/`SBT_OPTS`/`JAVA_OPTS`), BSP (`.bsp/sbt.json`) for Metals |
-| `sbt-gotchas` | Workarounds for known issues: dependency-resolution lock contention across worktrees/Metals, stale `active.json`, `serverConnectionType := Tcp` (RCE fixed in 1.12.15/2.0.6 - keep the domain-socket default), `autoStartServer`/`-Dsbt.server.autostart`/`-Dsbt.server.forcestart`, Linux boot-socket permission errors, old sbt-metals removal, Bloop portable analysis for worktrees |
+| `sbt-server` | Driving sbt through the server: `sbt --client "a; b"` for 1.x and 2.x, what the 2.x runner does (`--batch` still uses sbtn, `--server`, `sbt bsp`), one server per checkout (port file, socket, `SBT_GLOBAL_SERVER_DIR`), what a running server does not pick up (environment, JDK, `.jvmopts`, `-D` before 2.1.1, `reload`), busy vs stuck, memory, finding and stopping servers without `pkill` |
+| `sbt-gotchas` | sbt 2 caching (`testFull`, `CachedCompileFailure`, shared `ac`/`cas` and a per-checkout `localCacheDirectory`, macros not re-expanded), spurious incremental errors, `maxErrors`, `coverageOff`, task-graph deadlock, server OOM, sbt-git/JGit in worktrees, scalafmt in worktrees, Metals and the agent on one server, JDK selection, stale port file, TCP mode, old sbt-metals |
 
 ## Notes
 

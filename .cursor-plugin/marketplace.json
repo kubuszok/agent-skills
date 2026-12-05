@@ -51,7 +51,7 @@
     {
       "name": "sbt",
       "source": "./plugins/sbt",
-      "description": "Use sbt through its server from coding agents and clean up on exit: sbt 2.x is client-server by default (sbt runner -> sbtn thin client, daemon per project directory, 'sbt shutdown' ends it), sbt 1.x uses 'sbt --client' against the running server; a SessionEnd hook shuts the workspace's server down so worktrees/subagents do not leak sbt JVMs; skills cover the server lifecycle and workarounds for known sbt issues (locks, stale active.json, TCP mode, sbt-metals)."
+      "description": "Drive sbt through its server from coding agents and clean up after them. A PreToolUse guard refuses bare/batch sbt, multi-argument --client calls, pattern kills, wiping the shared sbt/Coursier caches, polling loops on build output and starting a new server when memory is short. SessionStart reports orphaned servers of removed worktrees and free memory; SubagentStop and SessionEnd shut down the servers a subagent or session started. Skills cover the server model for sbt 1.x and 2.x and the sbt 2 caching, worktree, JDK and Metals gotchas agents keep hitting."
     }
   ]
 }

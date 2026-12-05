@@ -132,6 +132,23 @@ the usual `-Xmx`/`-Xss4m`) so analysis is stored relative to the workspace and r
   overrides). See the `sbt` plugin's skills for server lifecycle.
 - If Metals seems stuck, read `.metals/metals.log` (workspace) and the global log; run `metals --version` to
   confirm which version is actually running.
+- **Metals on sbt BSP shares the agent's sbt server.** With `.bsp/sbt.json` as the build server, Metals runs
+  `sbt bsp`, a launcher JVM that attaches to (or starts) the same per-checkout sbt server the agent drives with
+  `sbt --client`. The agent's `sbt --client shutdown` then disconnects Metals, and a long agent task queues
+  Metals' compiles. In one sbt 2.0.x setup, a BSP launcher in the same server directory as scripted thin-client
+  runs left those clients waiting for 48 minutes. When the agent drives sbt heavily, keep Metals on its default
+  Bloop import, or give scripted sbt runs their own `SBT_GLOBAL_SERVER_DIR` (see the `sbt` plugin).
+- **Cold build connection versus a startup timeout.** A cold sbt 2 BSP connection took 60-120 s on a large
+  build; the Metals 2.0 milestone standalone server gave up after a fixed 2-minute wait and exited. If
+  `metals-mcp` exits during startup on a big build, start it again once the build server is warm, instead of in
+  a tight restart loop.
+- **One Scala version at a time.** For a cross-built project Metals imports one build target per module (the
+  one the build selects for the IDE). Check the other Scala version with `sbt --client`, not through MCP.
+- **Do not start an HTTP `metals-mcp` from an agent's shell.** Some harnesses kill the process tree of a tool
+  call when it returns, so a server started with `&`/`nohup` dies with it. Let the harness own it (the plugin's
+  stdio `.mcp.json`), or start it from a service manager.
+- **SessionEnd hooks are short.** Claude Code gives SessionEnd hooks 1.5 s unless the hook sets a `timeout`;
+  the plugin's `hooks.json` sets one so the cleanup is not cut off.
 
 ## Links
 
