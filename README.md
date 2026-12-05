@@ -9,14 +9,14 @@ Each library is a separate plugin. Install only the ones your project uses.
 | Plugin | Library version | For |
 |---|---|---|
 | [`hearth`](plugins/hearth) | [Hearth](https://github.com/kubuszok/hearth) 0.4.6 | Writing your own Scala 2.13 / Scala 3 macros with Hearth: cross-quotes, `MIO`, `CaseClass`/`Enum`, type class derivation, standard extensions, debugging, testing; Hearth's runtime utilities (`TypeName`, source location) |
-| [`kindlings`](plugins/kindlings) | [Kindlings](https://github.com/kubuszok/kindlings) 0.4.0 | Using Kindlings derivation (circe, jsoniter-scala, cats, avro, pureconfig, sconfig, tapir, yaml, xml, ubjson, scalacheck, diff, fast-show-pretty), its integrations, and the di / mock / optics / parser modules |
-| [`sbt-kubuszok`](plugins/sbt-kubuszok) | [sbt-kubuszok](https://github.com/kubuszok/sbt-kubuszok) 0.2.4 | Adding the sbt-kubuszok plugin to a build: what it already configures, `projectType`/`Aliases`/`DevProperties`, GitHub Actions CI and release workflows, troubleshooting failed snapshot/release publishes |
+| [`kindlings`](plugins/kindlings) | [Kindlings](https://github.com/kubuszok/kindlings) 0.4.1 | Using Kindlings derivation (circe, jsoniter-scala, cats, avro, pureconfig, sconfig, tapir, yaml, xml, ubjson, scalacheck, diff, fast-show-pretty), its integrations, and the di / mock / optics / parser modules |
+| [`sbt-kubuszok`](plugins/sbt-kubuszok) | [sbt-kubuszok](https://github.com/kubuszok/sbt-kubuszok) 0.2.6 | Adding the sbt-kubuszok plugin to a build: what it already configures, `projectType`/`Aliases`/`DevProperties`, GitHub Actions CI and release workflows, troubleshooting failed snapshot/release publishes |
 | [`baltic-porter`](plugins/baltic-porter) | [Baltic Porter](https://github.com/kubuszok/balticporter) engine master `ab8e129d` | A repository that generates Scala 3 sources from Java with Baltic Porter: configuring and customizing a port, reading what a run could not handle, tracing a generated defect to its rule, bumping the engine pin, cross-platform rows, CI and caching. Includes guard hooks (Claude Code only) |
 | [`multiarch-scala`](plugins/multiarch-scala) | [multiarch-scala](https://github.com/kubuszok/multiarch-scala) 0.4.0 | Cross-platform JVM / Scala.js / Scala Native builds: native library provider JARs, `NativeLibLoader`, Panama FFM, zig cross-linking, JVM release packaging, Android APKs without Gradle, cross-platform resources and `ServiceLoader` |
 | [`re-scale-hooks`](plugins/re-scale-hooks) | [re-scale](https://github.com/kubuszok/re-scale) 0.2.0 | Any repository: a guard hook that denies shell `grep`/`find`/`sed`, bare `sbt`, `rm`, `kill` and destructive git, asks before unknown git and GitHub state changes, and auto-approves everything else; project rules in `.rescale/claude-hooks.yaml`. Hooks are Claude Code only |
 | [`re-scale-porting`](plugins/re-scale-porting) | [re-scale](https://github.com/kubuszok/re-scale) 0.2.0 | Porting a library to Scala 3 with the re-scale CLI: conversion guides (Java, Dart, Ruby), shortcut and stub scans, file-header metadata, migration / audit / issue tracking, the implement-audit loop. Includes agents (Claude Code only); use with `re-scale-hooks` |
 | [`metals`](plugins/metals) | [Metals](https://scalameta.org/metals/) 1.6.9 | Running Metals headless for coding agents: hooks install `metals`/`metals-mcp` with Coursier at session start, each worktree/subagent session gets its own `metals-mcp` stdio server (one Metals instance per workspace directory), a SessionEnd hook shuts it down; skills make the agent use Metals MCP tools for lookups and compile errors. Includes hooks and an MCP server (Claude Code / Codex) |
-| [`sbt`](plugins/sbt) | [sbt](https://www.scala-sbt.org/) 2.1.x | Using sbt through its server from agents: sbt 2.x client-server by default (`sbt shutdown` to end), sbt 1.x via `sbt --client`; a SessionEnd hook shuts the workspace's server down so worktrees/subagents do not leak sbt JVMs; skills cover the lifecycle and known-issue workarounds. Includes hooks (Claude Code / Codex) |
+| [`sbt`](plugins/sbt) | [sbt](https://www.scala-sbt.org/) 2.1.2 (also 1.x) | Using sbt through its server from agents: a guard refuses bare/batch `sbt`, multi-argument `--client` calls, pattern kills, wiping shared caches and starting a server when memory is short; SessionStart reports orphaned servers of removed worktrees; SubagentStop and SessionEnd shut down the servers a subagent or session started, so worktrees/subagents do not leak sbt JVMs; skills cover the server model for sbt 1.x and 2.x and sbt 2 caching, worktree, JDK and Metals gotchas. Includes hooks (Claude Code / Codex) |
 
 The skills describe the library version shown above. They also tell the agent to check the version in your build
 and to consult the documentation of that version when it differs.
@@ -125,7 +125,9 @@ skills/<library>                  # symlink to plugins/<library>/skills - the pl
 plugins/<library>/
   .claude-plugin/plugin.json
   .cursor-plugin/plugin.json
+  README.md
   skills/<library>-<topic>/SKILL.md
+  hooks/, agents/, .mcp.json      # only in plugins that ship hooks, agents or an MCP server
 ```
 
 Skills use the open [Agent Skills](https://agentskills.io/specification) format, with only portable frontmatter.
