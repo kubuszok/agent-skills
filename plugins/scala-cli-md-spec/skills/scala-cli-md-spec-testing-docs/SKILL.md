@@ -29,7 +29,7 @@ scala3-directives-parser (the same one Scala CLI uses), so quoting in directives
 
 ## Setup
 
-The artifact is compiled with Scala 3.9+ and requires **JVM 26+**, so the runner script must declare both:
+The artifact is compiled with Scala 3.9+ and targets Java 17 bytecode, so it requires only **JVM 17+** at runtime; the runner script must declare at least:
 
 ```scala
 // scripts/test-snippets.scala
