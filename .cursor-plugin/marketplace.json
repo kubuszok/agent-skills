@@ -19,6 +19,11 @@
       "description": "Skills for using Kindlings: type class derivation for circe, jsoniter-scala, cats, avro, pureconfig, tapir, yaml, xml, scalacheck and more, plus di, mock, optics and parser modules."
     },
     {
+      "name": "scala-cli-md-spec",
+      "source": "./plugins/scala-cli-md-spec",
+      "description": "Skills for testing the Scala CLI snippets embedded in markdown documentation with scala-cli-md-spec: test-snippets.scala setup (Scala 3.9+, JVM 26+, com.kubuszok::scala-cli-md-spec), snippet rules (//> using, expected output/error/compile error, multi-file, --test-only/--list-only/--compile-only) and custom Runner plugins (template interpolation, version injection via --extra, ignores)."
+    },
+    {
       "name": "sbt-kubuszok",
       "source": "./plugins/sbt-kubuszok",
       "description": "Skills for adopting the sbt-kubuszok sbt plugin: what it already configures (git versioning, Maven Central publishing, ci-release, scalafmt), build layout with projectType/Aliases/DevProperties, GitHub Actions CI and release workflows, and troubleshooting failed publishes."

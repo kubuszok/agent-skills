@@ -1,0 +1,20 @@
+{
+  "name": "scala-cli-md-spec",
+  "version": "0.3.0",
+  "description": "Skills for testing Scala CLI snippets embedded in markdown documentation with scala-cli-md-spec (com.kubuszok::scala-cli-md-spec): test-snippets.scala setup, snippet rules, and custom Runner plugins.",
+  "author": {
+    "name": "Mateusz Kubuszok",
+    "url": "https://github.com/kubuszok"
+  },
+  "homepage": "https://github.com/kubuszok/scala-cli-md-spec",
+  "repository": "https://github.com/kubuszok/agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "scala",
+    "scala-cli",
+    "documentation",
+    "snippets",
+    "testing",
+    "scala-cli-md-spec"
+  ]
+}
