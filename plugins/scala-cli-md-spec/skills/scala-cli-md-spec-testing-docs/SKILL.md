@@ -63,8 +63,8 @@ Exit code is 0 when all run snippets succeed; the summary line is `All snippets 
 ## Snippet rules (what makes a block a test)
 
 - Only ```` ```scala ```` / ```` ```java ```` blocks are considered. A block **without any `//> using` directive**
-  is treated as pseudocode and **ignored** (reported as `was ignored (pseudocode)`); blocks containing
-  `libraryDependencies` are treated as sbt examples and ignored too.
+  is treated as pseudocode and **ignored**; blocks containing `libraryDependencies` are treated as sbt examples and
+  ignored too. Ignored snippets are not printed during the run - they appear in the end-of-run summary (see below).
 - `// expected output:` followed by `// ...` comment lines: snippet must exit 0 and its **stdout** must contain each line.
 - `// expected error:` followed by comment lines: snippet must fail at runtime and its **stderr** must contain each line.
 - `// expected compile error:` followed by comment lines: snippet must fail to **compile** with an error containing each line.
@@ -79,8 +79,10 @@ Exit code is 0 when all run snippets succeed; the summary line is `All snippets 
   runs per platform.
 - Snippets are identified as `file.md#Section[ordinal]` (or `file.md[ordinal]` without a section); `--test-only`
   takes a glob where `*` matches anything (quote it in the shell).
-- Ignored snippets do not consume progress numbers: `Snippet N/M` and `Progress: x%` count only snippets that will
-  actually be executed.
+- Ignored snippets are not counted towards the total and are not displayed during the run or in `--list-only`:
+  `Snippet N/M` and `Progress: x%` count only snippets that will actually be executed. At the very end the tool
+  prints `Snippets: X found, Y to run, Z ignored` plus the list of ignored snippets (name, location, reason), so it
+  is possible to tell "recognized as a snippet but ignored" apart from "not recognized as a snippet at all".
 
 ## Gotchas
 
@@ -89,5 +91,4 @@ Exit code is 0 when all run snippets succeed; the summary line is `All snippets 
   or mark it `// compile-only`.
 - Docs templates like `{{ chimney_version() }}` are NOT interpolated by the library itself - a custom Runner must do
   it (see the `scala-cli-md-spec-custom-runners` skill); otherwise the literal `{{ ... }}` ends up in the snippet.
-- Progress percentage can sit at 0% for a long time when many snippets are ignored up front - that is expected.
 - Snippets run with the Scala CLI version installed on PATH; pass extra flags via `extraScalaCliArgs` in a custom Runner.
