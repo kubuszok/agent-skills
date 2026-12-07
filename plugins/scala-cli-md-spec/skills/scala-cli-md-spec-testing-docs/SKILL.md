@@ -60,20 +60,37 @@ coursier launch com.kubuszok:scala-cli-md-spec_3:0.3.0 -M com.kubuszok.scalaclim
 Exit code is 0 when all run snippets succeed; the summary line is `All snippets run succesfully!` (sic) or
 `Results: N succeed, M ignored, ...`.
 
+When the docs describe a library that is being developed in the same repo, publish its artifacts locally first
+(e.g. `sbt publish-local-for-tests` / `sbt publishLocal`), note the generated version, and pass it to the runner
+via `--extra "<lib>-version=<version>"` (the custom Runner maps it onto the `{{ <lib>_version() }}` macro - see the
+sibling skill). Typical local workflow: `--list-only` first to see what would run, then `--test-only 'file.md#Section*'`
+(quote the glob) to run a subset, then the full run.
+
 ## Snippet rules (what makes a block a test)
 
 - Only ```` ```scala ```` / ```` ```java ```` blocks are considered. A block **without any `//> using` directive**
   is treated as pseudocode and **ignored**; blocks containing `libraryDependencies` are treated as sbt examples and
   ignored too. Ignored snippets are not printed during the run - they appear in the end-of-run summary (see below).
 - `// expected output:` followed by `// ...` comment lines: snippet must exit 0 and its **stdout** must contain each line.
+  A snippet with several `println`s can have several `// expected output:` blocks - they concatenate in order and are
+  matched against the whole stdout, so add one per `println` or to none of them (all-or-none).
+  Skip `// expected output:` for non-deterministic output (ScalaCheck), error text that may change between library
+  versions, complex internal objects, or version-dependent comments in rendered output.
 - `// expected error:` followed by comment lines: snippet must fail at runtime and its **stderr** must contain each line.
 - `// expected compile error:` followed by comment lines: snippet must fail to **compile** with an error containing each line.
 - `// compile-only` comment: snippet is only compiled (`scala-cli compile`), never run - use for snippets with external
   side effects (databases, APIs) or heavy deps.
 - Multi-file snippets: pieces marked `// file: someName.scala - part of Example name` are grouped by the part name
-  into one directory and run together. `//> using` is not required for grouped pieces. If any file ends with
-  `.test.scala` (or path contains `src/test/`, or there is a `//> using target.scope test` / `test.*` directive),
-  the group is run with `scala-cli test` instead of `run` - the way to demo macros (compile scope) in tests.
+  into one directory and run together. `//> using` is not required for grouped pieces. Pieces with the **same
+  `// file:` name within the same markdown section are concatenated into that one file** - use a distinct path per
+  file of a group. If any file ends with `.test.scala` (or path contains `src/test/`, or there is a
+  `//> using target.scope test` / `test.*` directive), the group is run with `scala-cli test` instead of `run` -
+  the way to demo macros (compile scope) in tests.
+- Fenced blocks nested inside admonitions (`!!!`/`???`) or lists are indented in the markdown - they are still
+  extracted as snippets (keep the 4-space indentation so the admonition renders).
+- Any Scala CLI directive works in snippets, e.g. `//> using target.scala 2.13.18` (cross-build layout),
+  `//> using options -Xsource:3`, `//> using plugin com.example::plugin:1.0`, `//> using test.dep ...`,
+  `//> using repository <url>`.
 - Java blocks need `// file: Foo.java - part of ...` to be placed in a `.java` file.
 - Cross-compilation: `//> using scala 3.9.0 3.10.1` runs the snippet once per version; `//> using platform scala-js`
   runs per platform.

@@ -66,6 +66,13 @@ private val replacePatterns = (cfgExtra + (raw"chimney_version\(\)" -> chimneyVe
 
 (The flattened keys use dots for nested maps and `[i]` for list items, e.g. `libraries.scala_js`.)
 
+Keep the docs-config pins (`scala.*`, `libraries.*` in `zensical.toml [project.extra]`, or `extra:` in `mkdocs.yml`)
+in sync with the versions the build actually uses - the snippets are compiled against them. After migrating the docs
+from mkdocs to zensical, the variables live in `zensical.toml [project.extra]`; the runner reads them from there
+(the TOML keys are strings, unlike YAML 1.1 where `2_13` parses as int - if the site templates use
+`{{ scala.2_13 }}`, Jinja looks up the integer key 213, so expose int aliases for digit-leading keys, as the
+consumers' docs/main.py does).
+
 Other typical adjustments, all done in the suite-level `adjusted` AFTER deciding `howToRun` (so that ignored/pseudocode
 snippets are not accidentally turned into runnable ones): prepend a default `//> using scala <default>` to snippets
 that have no scala directive; add `//> using repository <snapshots-repo>`; prepend extra `//> using dep` lines.
