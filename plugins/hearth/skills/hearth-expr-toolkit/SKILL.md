@@ -166,6 +166,11 @@ ValDefs.createVar[Int](Expr(0), "acc").use { case (get, set) =>    // var: gette
 Also `createLazy`, `createDef`; combine several with `map2`/`parMap2`/`traverse` before `.use`. For reusable or
 recursive helper defs use `ValDefsCache` (`hearth-def-caching`).
 
+Every `Expr.splice` copies the whole tree into the generated code, so an expression referenced repeatedly (e.g.
+once per field of a product, like `productElement(i)` on an inline argument) is duplicated per use and can push a
+single macro expansion over the JVM's 64 KB per-method limit ("Method too large"). Bind it once with
+`ValDefs.createVal(expr, "name").use { ref => ... }` and splice `ref` at each use instead.
+
 ## Expression operations
 
 | API | Result | Notes |

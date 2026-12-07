@@ -93,6 +93,7 @@ if (resultN.isRight) Right(new A(result0.value.asInstanceOf[F0], ...)) else resu
 | local `lazy val` in per-call code | local `def`, or a `lazy val` of the instance |
 | schema, regex, alias list or key `Set` built per call | `lazy val` of the instance, or compute it in the macro |
 | a dispatch lambda spliced into two or three places | bind it once and refer to it |
+| the same input `Expr` spliced once per field (e.g. `productElement(i)` on an inline argument) | `ValDefs.createVal` the input once, then splice the val per field |
 
 ## Don't repeat it
 
