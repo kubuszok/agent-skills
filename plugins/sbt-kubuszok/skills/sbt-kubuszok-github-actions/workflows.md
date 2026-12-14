@@ -27,8 +27,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # .scalafmt.conf `project.git = true` needs git
-      - uses: coursier/cache-action@v9
-      - uses: coursier/setup-action@v3.1.0
+      - uses: kubuszok/github-actions/setup-scala@main   # coursier + JVM + apps, Maven Central mirror first
         with:
           apps: scalafmt:3.11.5   # pin to the `version` in .scalafmt.conf (see "Pin tool versions" below)
       - run: scalafmt --check
@@ -50,8 +49,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: coursier/cache-action@v9
-      - uses: coursier/setup-action@v3.1.0
+      - uses: kubuszok/github-actions/setup-scala@main   # coursier + JVM + apps, Maven Central mirror first
         with:
           jvm: ${{ matrix.jvm }}
           apps: sbt
@@ -95,13 +93,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0          # required: version and release/snapshot decision come from git tags
-      - uses: coursier/cache-action@v9
       - name: Import GPG key for signing the release
         uses: crazy-max/ghaction-import-gpg@v7
         with:
           gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
           passphrase: ${{ secrets.GPG_PASSPHRASE }}
-      - uses: coursier/setup-action@v3.1.0
+      - uses: kubuszok/github-actions/setup-scala@main   # coursier + JVM + apps, Maven Central mirror first
         with:
           jvm: 'temurin:1.17.0.15'   # 'temurin:1.11.0.28' is fine for sbt 1.x builds targeting JDK 11
           apps: sbt
@@ -118,21 +115,60 @@ If ci.yml installs extra native libraries, install them here as well.
 
 ## Variants
 
+### Setup step and Maven Central mirror (every job)
+
+`repo1.maven.org` rate-limits GitHub runners (`HTTP 429`, sometimes asking to wait for hours). Every template job
+sets up its tools with one step,
+[`kubuszok/github-actions/setup-scala`](https://github.com/kubuszok/github-actions/tree/main/setup-scala), right
+after `actions/checkout`. It installs coursier, a JVM (`jvm:`) and coursier apps (`apps:`, `sbt scala-cli` by
+default), caches coursier/sbt/ivy downloads (`cache: false` to opt out) and makes, for the rest of the job:
+
+- the app installs (`cs install`) try the mirror before the `central` named in the apps' descriptors;
+- `cs`, scala-cli and Mill use `COURSIER_REPOSITORIES=ivy2Local|<mirror>|central`;
+- the sbt launcher bootstrap use `~/.sbt/repositories` (local, mirror, `maven-central`);
+- every sbt 1.x/2.x build **and meta-build** resolve through a global setting that puts the mirror in
+  Maven Central's place in `externalResolvers` and `sbtResolvers` and moves repo1 to the end of the chain (so
+  SNAPSHOT and Google/Sonatype-only lookups never go through repo1's 429s first);
+- scala-cli skip its "newer version available" lookups, which always go to repo1.
+
+The mirror is [Google's Cloud Storage copy of Maven Central](https://storage-download.googleapis.com/maven-central/index.html).
+It syncs a few times a day, so a file it does not have yet (an artifact released minutes ago) comes from repo1.
+Nothing in the repository changes: builds keep their resolvers (snapshots, Android, local) and local builds
+are unaffected. Rules:
+
+- Use `setup-scala` instead of `coursier/setup-action` + `coursier/cache-action`. Calling `coursier/setup-action`
+  directly loses the mirror for its app installs: `cs install` resolves apps from their descriptors' `central` and
+  ignores `COURSIER_REPOSITORIES` (`Error downloading io.get-coursier.sbt:sbt-runner:latest.stable` when repo1
+  rate-limits). In a repo with a composite setup action (`./.github/actions/setup-scala`), call it there.
+- A job that gets Java and sbt elsewhere (`actions/setup-java` + `sbt/setup-sbt`, e.g. the dependency-graph
+  workflow) runs
+  [`kubuszok/github-actions/maven-central-mirror`](https://github.com/kubuszok/github-actions/tree/main/maven-central-mirror)
+  right after `actions/checkout` instead: the same configuration, without installing anything.
+- Do not add `resolvers += "..." at mirror` to `build.sbt` for this: sbt orders user resolvers **after** Maven
+  Central, so the mirror would only be used when repo1 lacks a file. Do not use `COURSIER_MIRRORS`,
+  `coursier/setup-action`'s `mirrors:` or `sbt.override.build.repos` either: they replace repo1 instead of keeping it
+  as a fallback.
+- A step-level `env: COURSIER_REPOSITORIES: ...` overrides the job-wide value; drop it (the action keeps
+  `ivy2Local` first, which `publishLocal`-then-test jobs need) or include the mirror.
+- Documentation snippet jobs (scala-cli-md-spec runners) need nothing else: scala-cli picks the configuration up
+  from the environment. Do not edit snippets or the runner.
+- `sbt scripted` tests start sbt with their own global base, so they do not see the global setting.
+
 ### Pin tool versions and cache every setup step
 
-`coursier/setup-action` resolves an unpinned app (`apps: scalafmt`, `apps: scala-cli`) to `latest.stable` /
+`setup-scala` (through `coursier/setup-action`) resolves an unpinned app (`apps: scalafmt`, `apps: scala-cli`) to `latest.stable` /
 `latest.release`, which fetches fresh version metadata from Maven Central in every job, cache or not. GitHub runners
 share IPs, so busy repos get `HTTP 429` ("Error downloading ... latest.stable") in setup steps before any build runs.
 
 - Pin tools whose version you know: `apps: scalafmt:<version from .scalafmt.conf>`, `apps: scala-cli:<version>`.
   The `sbt` launcher can stay unpinned (it reads `project/build.properties`), but only in cached jobs.
-- Put `coursier/cache-action@v9` before `coursier/setup-action` in **every** job, including the formatting job and
-  small script jobs, and before `sbt/setup-sbt` in the dependency-graph workflow.
-- A 429 that still happens is transient: re-run the failed job.
+- Keep `setup-scala`'s cache on (the default) in **every** job, including the formatting job and small script jobs;
+  put `coursier/cache-action@v9` before `sbt/setup-sbt` in the dependency-graph workflow.
+- A 429 that still happens with the mirror in place is transient: re-run the failed job.
 
 ### sbt 2: run sbt in the foreground
 
-Add after `coursier/setup-action` (in every workflow, or once in a composite setup action):
+Add after `setup-scala` (in every workflow, or once in a composite setup action):
 
 ```yaml
       - name: Make `sbt` run in the foreground (sbt 2 thin client starts a background server)

@@ -6,7 +6,9 @@ description: >-
   coverage) and release.yml (`sbt ci-release` publishing SNAPSHOTs from master and releases from git tags to Maven
   Central, GPG import with crazy-max/ghaction-import-gpg, SONATYPE_USERNAME / SONATYPE_PASSWORD, GPG_PRIVATE_KEY /
   GPG_PASSPHRASE secrets, fetch-depth: 0, PR snapshots guarded to trusted authors via author_association), testing a
-  change from a PR snapshot in another repo, the tag-based release procedure, Scala Steward / Dependabot interplay.
+  change from a PR snapshot in another repo, the tag-based release procedure, Scala Steward / Dependabot interplay,
+  the kubuszok/github-actions setup-scala step (coursier, JVM, sbt, scala-cli; Google's Maven Central mirror first,
+  repo1 as fallback) against HTTP 429 rate limits.
   Use when creating or editing .github/workflows in a repo whose project/plugins.sbt has sbt-kubuszok, when a
   snapshot/release publish job fails, or before tagging a release.
 license: Apache-2.0
@@ -47,7 +49,7 @@ plugin's own workflows. Build setup (aliases, `projectType`) is in `sbt-kubuszok
 5. **Run `sbt ci-release`, nothing else.** It already does `+publishSigned` (every cross axis), plus `sonaRelease`
    on a tag. Hand-written `publishSigned ; sonaRelease` lists miss `+`, modules or the release step. In older repos,
    a green tag run published nothing because the alias never called `sonaRelease`.
-6. **Pin the JDK** in `coursier/setup-action` (`jvm: 'temurin:1.17.0.15'`). Its default moves (to 25 at the time of
+6. **Pin the JDK** in `setup-scala` (`jvm: 'temurin:1.17.0.15'`). Its default moves (to 25 at the time of
    writing), and Scala 2.13.16 cannot read JDK 25 class files. sbt 2 needs JDK 17+. sbt 1.x builds may release on 11.
 7. **Pass several sbt commands as one argument** (`sbt "a ; b"`). sbt 2 joins separate program arguments into one
    line, and `sbt a b` fails with `Expected ';'` (or `Expected '/'`, depending on the commands).
@@ -65,6 +67,15 @@ plugin's own workflows. Build setup (aliases, `projectType`) is in `sbt-kubuszok
    here. Format the whole repo in the adoption PR.
 9. **Do not use `cancel-in-progress` in release.yml.** Cancelling a publish halfway leaves a partial snapshot or
    staging upload. CI may use it.
+12. **Set up tools with `kubuszok/github-actions/setup-scala`, in every job.** Right after `actions/checkout`:
+    `- uses: kubuszok/github-actions/setup-scala@main` with `jvm:` and `apps:` (default `sbt scala-cli`). It
+    installs coursier, the JVM and the apps and caches downloads, all resolving from Google's Maven Central mirror
+    first with repo1 as the fallback: repo1.maven.org rate-limits GitHub runners (`HTTP 429`). It also points cs,
+    scala-cli, the sbt launcher and every sbt build and meta-build at the mirror. Do not call
+    `coursier/setup-action` directly (its app installs ignore the mirror) or hand-roll the mirror with
+    `resolvers +=` (sbt puts user resolvers after Central) or `COURSIER_MIRRORS` (no fallback). Jobs using
+    `sbt/setup-sbt` run `kubuszok/github-actions/maven-central-mirror@main` instead. Details in
+    [workflows.md](workflows.md), "Setup step and Maven Central mirror".
 
 ## Required secrets
 
@@ -166,9 +177,11 @@ Also ignore hand-pinned `-SNAPSHOT` dependencies of your own libraries.
     are hand-written. Run `sbt +publishLocal` before tagging.
 - **Release does not wait for CI.** Snapshots of a red commit still get published. If that matters, gate it (variant
   in workflows.md).
-- **429s in setup steps** (`Error downloading ... latest.stable` while installing scalafmt/scala-cli/sbt) come from
-  unpinned, uncached `coursier/setup-action` apps: pin the tool versions and cache every job (workflows.md, "Pin tool
-  versions").
+- **429s while downloading dependencies** (`Error downloading ...`, `HTTP 429`, `Too Many Requests` from
+  `repo1.maven.org`, in setup steps or in `update`): the job does not set up its tools with `setup-scala` (rule 12),
+  calls `coursier/setup-action` directly (`Error downloading io.get-coursier.sbt:sbt-runner:latest.stable`: app
+  installs ignore `COURSIER_REPOSITORIES`), or a step-level `env: COURSIER_REPOSITORIES` overrides the mirror. Also
+  pin unpinned apps, which otherwise fetch `latest.stable` metadata every run (workflows.md, "Pin tool versions").
 - **Transient Central errors** on snapshot upload (`HTTP response code: 429`, `Connection is closed`) are rate limits.
   Re-run the job; they are not configuration errors.
 - **Nested sbt builds** (for example a build plugin in `my-build/` with its own `project/`) need their own

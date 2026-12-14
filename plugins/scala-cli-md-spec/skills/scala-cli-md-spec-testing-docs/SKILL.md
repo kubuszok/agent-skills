@@ -8,8 +8,9 @@ description: >-
   required, `// expected output:` / `// expected error:` / `// expected compile error:` markers,
   `// compile-only`, multi-file `// file: name - part of example` snippets, .test.scala test scope,
   cross-compilation with `//> using scala 3.9.0 3.10.1`) and the CLI flags --test-only, --list-only,
-  --compile-only, --extra. Use when adding doc-snippet testing to a Scala project's docs, when a
-  documentation snippet fails the test run, or when looking for why a snippet was ignored.
+  --compile-only, --extra, and running it on CI (Maven Central mirror via COURSIER_REPOSITORIES, not
+  `//> using repository` in snippets; HTTP 429 from repo1.maven.org). Use when adding doc-snippet testing to a Scala project's docs, when a documentation
+  snippet fails the test run, or when looking for why a snippet was ignored.
 license: Apache-2.0
 metadata:
   library: scala-cli-md-spec
@@ -65,6 +66,27 @@ When the docs describe a library that is being developed in the same repo, publi
 via `--extra "<lib>-version=<version>"` (the custom Runner maps it onto the `{{ <lib>_version() }}` macro - see the
 sibling skill). Typical local workflow: `--list-only` first to see what would run, then `--test-only 'file.md#Section*'`
 (quote the glob) to run a subset, then the full run.
+
+## Running on CI
+
+Every snippet is a separate `scala-cli` process that resolves its dependencies (and the Scala compiler) with
+Coursier, so a docs job makes many requests to Maven Central, and `repo1.maven.org` rate-limits GitHub runners
+(`429 Too Many Requests`). Configure repositories **through the environment of the docs job**, never in the
+snippets or in the runner: scala-cli and Coursier read it in every process the runner starts, and the snippets
+stay copy-pasteable for readers.
+
+- In kubuszok repos, and anywhere else it fits, set the job up with `kubuszok/github-actions/setup-scala@main`
+  right after `actions/checkout` (<https://github.com/kubuszok/github-actions/tree/main/setup-scala>), e.g. with
+  `apps: scala-cli:<version> sbt`. It installs coursier, the JVM, scala-cli and sbt from Google's Maven Central
+  mirror first and sets `COURSIER_REPOSITORIES=ivy2Local|https://maven-central.storage-download.googleapis.com/maven2|central`
+  (mirror first, repo1 as fallback) and a scala-cli config that turns off the "newer version available" lookups,
+  which always go to repo1. It also covers the `sbt publishLocal` step before the run. Installing scala-cli with
+  `coursier/setup-action` directly would resolve it from repo1: app installs ignore `COURSIER_REPOSITORIES`.
+- By hand: `env: COURSIER_REPOSITORIES: "ivy2Local|<mirror>|central"` on the job (repositories are `|`-separated;
+  `ivy2Local` and `central` are Coursier's names for `~/.ivy2/local` and repo1). Keep `ivy2Local` first when
+  snippets use a locally published version of the library, and do not override the variable again on a step.
+- `//> using repository` in a snippet is for repositories its readers need too (a snapshot repository, a private
+  one), not for CI transport.
 
 ## Snippet rules (what makes a block a test)
 

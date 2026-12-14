@@ -92,6 +92,12 @@ Rules that keep it that way:
   1–2 GB entry, a repository has 10 GB, and eviction is least-recently-used — one run pushed the
   12 MB generated-port entry out and the next job failed on `fail-on-cache-miss`. Before adding ANY
   cache, check `gh api repos/<owner>/<repo>/actions/cache/usage` and the size of what it would save.
+  Uncached jobs resolve everything again, so `repo1.maven.org` rate-limits them (`429 Too Many
+  Requests`, sometimes for hours). The `setup-scala` action therefore runs
+  [`kubuszok/github-actions/setup-scala`](https://github.com/kubuszok/github-actions/tree/main/setup-scala)
+  (with `cache: false`) to install coursier and sbt: Google's mirror of Maven Central first, repo1 as
+  fallback, for the sbt install, cs, the sbt launcher and every sbt build and meta-build. Fix a 429
+  there, not with a dependency cache.
 - Native toolchain tasks (`nativeConfig`, discovered clang paths): machine-specific outputs poisoned
   other operating systems once; they are `Def.uncached`, and the remote cache is namespaced per OS.
 - Scaladoc with the remote cache on: sbt 2 replays a cached *failure*, and scaladoc crashes

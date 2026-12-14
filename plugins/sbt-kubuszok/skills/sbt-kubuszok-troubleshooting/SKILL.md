@@ -6,7 +6,8 @@ description: >-
   supplied: gpg_private_key", "gpg: signing failed: No secret key", "Refusing to publish releasable version ... depends
   on SNAPSHOT modules", "Expected ';'", "failed to connect to server", test-interface (strict) eviction, "Scala version mismatch ... allowMismatchScala", "Build not configured to use
   exactly 1 platform", "No tests to run" on sbt 2, scaladoc errors and OutOfMemoryError only in the release job,
-  modules silently not published, wrong SNAPSHOT versions (<sha>-SNAPSHOT), scalafmt check failures, allowUnsafeScalaLibUpgrade.
+  modules silently not published, wrong SNAPSHOT versions (<sha>-SNAPSHOT), scalafmt check failures, allowUnsafeScalaLibUpgrade,
+  HTTP 429 from repo1.maven.org while resolving (Maven Central mirror).
   Use when a CI or "Sonatype Release" GitHub Actions run fails in a repo whose project/plugins.sbt has sbt-kubuszok,
   or when the first release after adopting the plugin goes wrong.
 license: Apache-2.0
@@ -166,6 +167,20 @@ on 2.13)
 **`HTTP response code: 429`** or `Connection is closed` while uploading snapshots
 - Cause: transient Central rate limiting.
 - Fix: re-run the job. No configuration change is needed.
+
+**`429 Too Many Requests` / `Error downloading ...` from `repo1.maven.org`** while *resolving* (setup steps,
+`update`, the sbt launcher's `getting org.scala-sbt sbt ...`, scala-cli)
+- Cause: GitHub runners share IPs and repo1 rate-limits them, sometimes asking to wait for hours. Coursier retries
+  the 429 instead of moving on, so the job stalls or fails.
+- Fix: set the job's tools up with `kubuszok/github-actions/setup-scala@main` right after `actions/checkout`
+  (or in its composite setup action) instead of `coursier/setup-action` + `coursier/cache-action`. It installs
+  coursier, the JVM and the apps, and Google's mirror of Maven Central is then tried first with repo1 as the fallback
+  for the app installs, coursier, scala-cli, the sbt launcher and sbt builds and meta-builds. Calling
+  `coursier/setup-action` directly is what produces `Error downloading io.get-coursier.sbt:sbt-runner:latest.stable`
+  / `not found: https://repo1.maven.org/...`: `cs install` resolves apps from their descriptors' `central` and
+  ignores `COURSIER_REPOSITORIES`. Jobs using `sbt/setup-sbt` run `kubuszok/github-actions/maven-central-mirror@main`
+  instead. Check also that no step sets its own `COURSIER_REPOSITORIES`. See "Setup step and Maven Central mirror"
+  in `sbt-kubuszok-github-actions`.
 
 ## Run is green but the result is wrong
 
