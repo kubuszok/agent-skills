@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: sbt-kubuszok
-  library-version: "0.2.6"
+  library-version: "0.2.7"
 ---
 
 # Troubleshooting sbt-kubuszok builds and publishing
@@ -22,9 +22,9 @@ This catalogue was collected from the first CI and publish runs of 13 repositori
 entry gives the symptom, the cause and the fix. For the correct setup from scratch, see `sbt-kubuszok-setup` and
 `sbt-kubuszok-github-actions`.
 
-Version: written for sbt-kubuszok **0.2.6**. Check `project/plugins.sbt`. Behaviour referenced here lives in
-<https://github.com/kubuszok/sbt-kubuszok/tree/0.2.6/src/main/scala>. Several entries below are fixed by upgrading
-from 0.2.4 to 0.2.6 and deleting the workaround.
+Version: written for sbt-kubuszok **0.2.7**. Check `project/plugins.sbt`. Behaviour referenced here lives in
+<https://github.com/kubuszok/sbt-kubuszok/tree/0.2.7/src/main/scala>. Several entries below are fixed by upgrading
+from 0.2.4 to 0.2.7 and deleting the workaround.
 
 First, work out which job failed. The `build` job of ci.yml runs `sbt ci-<platform>-<scala>`. The **Sonatype
 Release** job runs `sbt ci-release`, which also runs Scaladoc, packaging, signing and upload for every cell, so it
@@ -37,7 +37,7 @@ can fail when CI was green. Read the log with `gh run view <id> --log-failed`.
 - Cause: the sbt version and the sbt-kubuszok version do not match. This typically happens when a Scala Steward PR
   bumped `sbt.version` to 2.1.x while sbt-kubuszok stayed on 0.2.3, whose bundled sbt-pgp breaks on sbt 2.1. It also
   happens when the build re-adds a bundled plugin at another version in `plugins.sbt`.
-- Fix: use sbt 2.1.x with 0.2.4+ (0.2.6), sbt 2.0.x with 0.2.3, or sbt ≥ 1.11 with 0.2.6. Bump both in one commit. Remove
+- Fix: use sbt 2.1.x with 0.2.4+ (0.2.7), sbt 2.0.x with 0.2.3, or sbt ≥ 1.11 with 0.2.7. Bump both in one commit. Remove
   bundled plugins from `plugins.sbt`.
 
 **`Build not configured to use exactly 1 platform, ide.platform must be jvm, js, or native`** (or the `ide.scala`
@@ -86,9 +86,12 @@ variant: `Unsupported ide.scala=... in dev.properties, it must be 2.13 or 3`)
 - Fix: upgrade to 0.2.6, whose `Aliases` emit `<id>/testFull` on sbt 2, and delete `fullTests`-style rewriting.
 
 **`FileNotFoundException: .../scoverage-data/scoverage.measurements.*`** in JVM `ci-*` on sbt 2 with `fork := true`
-- Cause: the forked test JVM writes coverage measurements into a directory that does not exist yet.
-- Fix: create `crossTarget.value / "scoverage-data"` in a `Test / compile` hook for forked modules, or do not fork
-  those tests.
+- Cause: sbt-scoverage ≤ 2.4.4 (sbt-kubuszok ≤ 0.2.6) keeps coverage data in `crossTarget/scoverage-data`, which a
+  cached sbt 2 `compile` does not restore, so the forked test JVM writes into a directory that does not exist.
+- Fix: upgrade to 0.2.7 (sbt-scoverage 2.4.5 keeps the data in the class directory on sbt 2) and delete any hook
+  that creates `scoverage-data`. On sbt 2, reports then live under `<classes>/scoverage-report` (for an aggregate,
+  the root project's `target/out/jvm/scala-<ver>/<root>/classes/scoverage-report/scoverage.xml`), so update
+  Codecov upload paths. On 0.2.6: create `crossTarget.value / "scoverage-data"` in a `Test / compile` hook.
 
 **IDE imports Scala 3 although `ide.scala = 2.13`**, or an NPE / `MatchError: null` from a custom `dev.properties` key
 - Cause: sbt-kubuszok ≤ 0.2.4 ignored `ide.scala` when both 2.13 and 3 were built, and `dev.props.getProperty`
@@ -97,19 +100,19 @@ variant: `Unsupported ide.scala=... in dev.properties, it must be 2.13 or 3`)
 
 **`Test runner interrupted by fatal signal 6`** on macOS x86_64 (`macos-15-intel`) only, a different set of
 suites each run; locally `[ScalaNative GC|Warning] ... Unhandled signal 11 triggered when accessing memory address`
-- Cause: Scala Native 0.5.12, bundled by sbt-kubuszok 0.2.6. On x86_64 its safepoint trampoline could clobber
+- Cause: Scala Native 0.5.12, bundled by sbt-kubuszok ≤ 0.2.6. On x86_64 its safepoint trampoline could clobber
   registers and the GC could miss roots in callee-saved registers, so multithreaded programs (e.g. Cats Effect 3.7's
   runtime) read garbage objects and abort. Seen in kubuszok/re-scale; arm64 and Linux were unaffected.
-- Fix: Scala Native 0.5.13. Until sbt-kubuszok bundles it, add to `project/plugins.sbt`, after sbt-kubuszok:
-  `addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.13")`. Don't switch the GC or turn the optimizer
-  off instead: commix crashes too, and those only hide it.
+- Fix: upgrade to 0.2.7, which bundles Scala Native 0.5.13, and delete any separate `sbt-scala-native` line. On
+  0.2.6, add `addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.13")` after sbt-kubuszok. Don't switch the
+  GC or turn the optimizer off instead: commix crashes too, and those only hide it.
 
 **`found version conflict(s) in library dependencies ... org.scala-native:test-interface_native0.5_3:0.5.12 (strict) is selected over 0.5.8`**
 on a Scala Native project
 - Cause: Scala Native artifacts use the `strict` version scheme. A test library that exports an older
-  `test-interface` transitively conflicts with the bundled Scala Native (0.5.12, or 0.5.13 when added as above): munit ≤ 1.3.0 (1.3.1+ scopes it to
+  `test-interface` transitively conflicts with the bundled Scala Native (0.5.13 in 0.2.7, 0.5.12 in 0.2.6): munit ≤ 1.3.0 (1.3.1+ scopes it to
   `test`), scalacheck 1.19.
-- Fix: munit ≥ 1.3.1 (≥ 1.3.3 matches 0.5.12). For other libraries, relax eviction on the Native platform only:
+- Fix: munit ≥ 1.3.1, which scopes `test-interface` to `test`. For other libraries, relax eviction on the Native platform only:
   `MatrixAction.ForPlatforms(VirtualAxis.native).Configure(_.settings(evictionErrorLevel := sbt.util.Level.Warn))`
   passed to `someVariations` (as kubuszok/pipez does).
 

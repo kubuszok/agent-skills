@@ -1,4 +1,4 @@
-# build.sbt templates for sbt-kubuszok 0.2.6
+# build.sbt templates for sbt-kubuszok 0.2.7
 
 These templates are distilled from kubuszok repositories (scala-sax-parser and kindlings on sbt 2.1, hearth on
 sbt 1.13). Replace `my-lib`, the modules and the versions with your own.
@@ -19,7 +19,7 @@ import kubuszok.sbt.KubuszokPlugin.autoImport.*
 //     val scala3 = "3.3.8"
 //     val scalas = List(scala213, scala3)
 //     val platforms = List(VirtualAxis.jvm, VirtualAxis.js, VirtualAxis.native)
-//     val munit = "1.3.6" // >= 1.3.1 on Scala Native 0.5.12, see sbt-kubuszok-troubleshooting
+//     val munit = "1.3.6" // >= 1.3.1 on Scala Native 0.5.13, see sbt-kubuszok-troubleshooting
 //   }
 
 val dev = new DevProperties(
@@ -161,8 +161,8 @@ lazy val natives = project
   .settings(publishSettings)
   .settings(
     projectType := ProjectType.JarOnly,
-    crossPaths := false,        // not set by JarOnly in 0.2.6
-    autoScalaLibrary := false,  // not set by JarOnly in 0.2.6
+    crossPaths := false,        // not set by JarOnly in 0.2.7
+    autoScalaLibrary := false,  // not set by JarOnly in 0.2.7
     Compile / doc / sources := Seq.empty // empty but present javadoc JAR (Central requires one)
   )
 ```
