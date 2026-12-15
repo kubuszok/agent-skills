@@ -4,11 +4,11 @@ description: >-
   Diagnosing failed builds and failed snapshot/release publishing in projects using the sbt-kubuszok sbt plugin:
   IncompatiblePluginsException / NoClassDefFoundError IvyActions$ after an sbt bump, "Input required and not
   supplied: gpg_private_key", "gpg: signing failed: No secret key", "Refusing to publish releasable version ... depends
-  on SNAPSHOT modules", "Expected ';'", "failed to connect to server", test-interface (strict) eviction, "Scala version mismatch ... allowMismatchScala", "Build not configured to use
+  on SNAPSHOT modules", "Expected ';'", "failed to connect to server", "Test runner interrupted by fatal signal 6" (macOS x86_64), test-interface (strict) eviction, "Scala version mismatch ... allowMismatchScala", "Build not configured to use
   exactly 1 platform", "No tests to run" on sbt 2, scaladoc errors and OutOfMemoryError only in the release job,
-  modules silently not published, wrong SNAPSHOT versions (<sha>-SNAPSHOT), scalafmt check failures, allowUnsafeScalaLibUpgrade,
-  HTTP 429 from repo1.maven.org while resolving (Maven Central mirror).
-  Use when a CI or "Sonatype Release" GitHub Actions run fails in a repo whose project/plugins.sbt has sbt-kubuszok,
+  modules not published, wrong SNAPSHOT versions (<sha>-SNAPSHOT), scalafmt check failures, allowUnsafeScalaLibUpgrade,
+  HTTP 429 from repo1.maven.org (Maven Central mirror).
+  Use when a CI or "Sonatype Release" run fails in a repo whose project/plugins.sbt has sbt-kubuszok,
   or when the first release after adopting the plugin goes wrong.
 license: Apache-2.0
 metadata:
@@ -95,10 +95,19 @@ variant: `Unsupported ide.scala=... in dev.properties, it must be 2.13 or 3`)
   returns `null` for a missing key.
 - Fix: upgrade to 0.2.6 and read custom keys with `dev.prop("key")` (an `Option`).
 
+**`Test runner interrupted by fatal signal 6`** on macOS x86_64 (`macos-15-intel`) only, a different set of
+suites each run; locally `[ScalaNative GC|Warning] ... Unhandled signal 11 triggered when accessing memory address`
+- Cause: Scala Native 0.5.12, bundled by sbt-kubuszok 0.2.6. On x86_64 its safepoint trampoline could clobber
+  registers and the GC could miss roots in callee-saved registers, so multithreaded programs (e.g. Cats Effect 3.7's
+  runtime) read garbage objects and abort. Seen in kubuszok/re-scale; arm64 and Linux were unaffected.
+- Fix: Scala Native 0.5.13. Until sbt-kubuszok bundles it, add to `project/plugins.sbt`, after sbt-kubuszok:
+  `addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.13")`. Don't switch the GC or turn the optimizer
+  off instead: commix crashes too, and those only hide it.
+
 **`found version conflict(s) in library dependencies ... org.scala-native:test-interface_native0.5_3:0.5.12 (strict) is selected over 0.5.8`**
 on a Scala Native project
 - Cause: Scala Native artifacts use the `strict` version scheme. A test library that exports an older
-  `test-interface` transitively conflicts with the bundled Scala Native 0.5.12: munit ≤ 1.3.0 (1.3.1+ scopes it to
+  `test-interface` transitively conflicts with the bundled Scala Native (0.5.12, or 0.5.13 when added as above): munit ≤ 1.3.0 (1.3.1+ scopes it to
   `test`), scalacheck 1.19.
 - Fix: munit ≥ 1.3.1 (≥ 1.3.3 matches 0.5.12). For other libraries, relax eviction on the Native platform only:
   `MatrixAction.ForPlatforms(VirtualAxis.native).Configure(_.settings(evictionErrorLevel := sbt.util.Level.Warn))`
