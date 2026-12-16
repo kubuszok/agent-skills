@@ -177,6 +177,9 @@ enumm.parMatchOn[MIO, String](ctx[A].value, cases) {
     import matched.{Underlying as Child, value as childExpr}
     deriveRecursively[Child](using ctx[A].nest(childExpr)) // UseImplicit picks Bird's instance, leaves are derived
   case Enum.Matched.Group(_, _) => MIO.fail(...) // only after cases.groupWhere
+}.flatMap {
+  case Right(matchExpr) => MIO.pure(Rule.matched(matchExpr))
+  case Left(reason)     => MIO.fail(MyError.UnsupportedSum(Type[A].prettyPrint, reason))
 }
 ```
 
