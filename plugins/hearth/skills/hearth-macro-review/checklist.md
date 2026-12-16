@@ -201,7 +201,10 @@ only to type class derivation. This checklist extends Hearth's
   - (c) `implicit val tc: TC[A] = TC.derived[A]` does not resolve to itself, which compiles to `null` or a cycle.
   - (d) Recursion inside the derivation goes through the cache, not through implicit search.
   - (e) Summoned instances are cached as `lazy val`s.
-- **Verify:** A test for each of (a) to (e).
+  - (f) An instance of a sealed trait nested in the derived one handles all its subtypes: it is looked up by summoning
+    only, and the nested trait is expanded only when there is none (`enumm.cases.expandWhere`, since 0.4.7). Encoders,
+    decoders and schemas use the same cases.
+- **Verify:** A test for each of (a) to (f).
 
 **C10. Generic contexts.**
 - **Check:** Derivation inside a generic method (`def f[A: TC]`), with abstract type members, path-dependent types,
