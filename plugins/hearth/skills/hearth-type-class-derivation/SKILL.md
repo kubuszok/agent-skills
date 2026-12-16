@@ -159,6 +159,38 @@ object UseImplicit extends ShowRule("use implicit when available") {
 
 Why: `Map <: Iterable` (map before collection); `String` and `Option` also match `IsCollection` (built-in and option before collection); Scala 3 named tuples are opaque types (any arity) that `IsValueType`'s opaque-type provider may unwrap; `CaseClass.parse` rejects singletons. Details: `hearth-standard-extensions`, `hearth-case-classes-and-enums`.
 
+## Nested sealed traits: summon their instance, expand only when there is none (since Hearth 0.4.7)
+
+`sealed trait Bird extends Animal` may have its own `Show[Bird]`. Deriving `Show[Animal]` leaf by leaf silently ignores
+it; a user expects it to handle **every** `Bird`. Decide it once, as a value, before generating anything:
+
+```scala
+// the same lookup as in UseImplicit: ONLY summoning, with your own automatic derivation ignored
+def hasInstance(tpe: ??): Boolean = {
+  import tpe.Underlying as T
+  ShowOf[T].summonExprIgnoring(ignored*).toOption.isDefined
+}
+val cases = enumm.cases.expandWhere(nested => !hasInstance(nested.Underlying.as_??))
+
+enumm.parMatchOn[MIO, String](ctx[A].value, cases) {
+  case Enum.Matched.Subtype(_, matched) =>      // a kept nested trait, or a leaf
+    import matched.{Underlying as Child, value as childExpr}
+    deriveRecursively[Child](using ctx[A].nest(childExpr)) // UseImplicit picks Bird's instance, leaves are derived
+  case Enum.Matched.Group(_, _) => MIO.fail(...) // only after cases.groupWhere
+}
+```
+
+- The predicate must be **summoning only**. "Can my full derivation handle `Bird`?" is always yes, so nothing would be
+  expanded; not ignoring your own `derived` has the same effect.
+- Use the same policy, and `cases.toList`, in the decoder and the schema (they have no value to match on). When users
+  provide `Encoder[Bird]` without `Decoder[Bird]`, the encoder writes `"Bird"` while the decoder expects `"Parrot"`:
+  document it or report it.
+- Expanding changes the **names** that a wire format contains (`Bird` -> `Parrot`): in an existing library it is a format
+  change. Without `expandWhere`, `enumm.cases` has one case per direct child and recursion gives a nested `match`.
+- If some users want the leaves' names even when `Bird` has an instance, a configuration flag is just another predicate
+  (`_ => true`, i.e. `expandAll`).
+- User-provided overrides for types given explicitly (not found by summoning): `cases.withCasesFor(types)`.
+
 ## A user instance that needs a derived dependency (since Hearth 0.4.6)
 
 `implicit def enc[A](implicit a: Encoder[A]): Encoder[Page[A]]` is not found by `summonImplicit[Encoder[Page[Item]]]`
@@ -183,6 +215,7 @@ imports there, or make the derived instance safe to pick up once more.
 
 ## Gotchas
 
+- **The instance of a nested sealed trait is ignored when the outer type is derived** -> the macro flattened the hierarchy (`exhaustiveChildren`, or recursion over `directChildren` without asking) -> `cases.expandWhere`, see above.
 - **Compiler hangs / OOM / "diverging implicit" while deriving** -> plain `summonImplicit` found your own `derived` (or the parent library's auto-derivation) -> `summonExprIgnoring(ignored*)`.
 - **Runtime `NullPointerException` or StackOverflowError from `implicit val x: TC[A] = TC.derived[A]`** -> self type not skipped in the use-implicit rule.
 - **`Macro 'X' timed out after 2000ms`** -> default timeout; raise it via `runToExprOrFail(timeout = ...)` and make it configurable. To verify your setting is read, set it to `1ms` once.

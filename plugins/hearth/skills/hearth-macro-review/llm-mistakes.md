@@ -34,6 +34,9 @@ pass happy-path tests. Each entry gives the symptom, the cause, and what the cor
    - **Symptom:** users cannot override the encoding of a field type.
    - **Correct:** the "use an implicit when available" rule runs first, before the built-in, value-type and
      collection rules.
+   - **Same symptom for a nested sealed trait:** the hierarchy was flattened to its leaves without asking whether the
+     nested trait has an instance. Summon it first (ignoring your own derivation), expand only when there is none:
+     `enumm.cases.expandWhere` (since 0.4.7, see `hearth-type-class-derivation`).
 
 ## Rule ordering and type categories
 
