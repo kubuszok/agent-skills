@@ -162,7 +162,12 @@ Why: `Map <: Iterable` (map before collection); `String` and `Option` also match
 ## Nested sealed traits: summon their instance, expand only when there is none (since Hearth 0.4.7)
 
 `sealed trait Bird extends Animal` may have its own `Show[Bird]`. Deriving `Show[Animal]` leaf by leaf silently ignores
-it; a user expects it to handle **every** `Bird`. Decide it once, as a value, before generating anything:
+it; a user expects it to handle **every** `Bird`.
+
+If the output does not depend on how the subtypes are nested (`Show`, `Eq`, `Hash`), the simple
+`enumm.parMatchOn(value)(handle)` is enough: `Bird` is one child, and a recursive `handle` starts with the use-implicit
+rule. When the leaves have to look like direct children (names in JSON, schemas), or a decoder has to agree with the
+encoder, decide it once, as a value, before generating anything:
 
 ```scala
 // the same lookup as in UseImplicit: ONLY summoning, with your own automatic derivation ignored
