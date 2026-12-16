@@ -132,7 +132,7 @@ Enum.parse[A].toEither match {
   - pick the result type after all the cases are handled -> `matchCases(cases)`,
   - support several subtypes with the same simple name, or a non-abstract sealed class as the matched type (`MatchError`s in the simplified version).
 
-  Do not use `cases` by default: with unchanged `enumm.cases` the `match` is the same, with more code around it.
+  Do not reach for `cases` by default: with unconfigured `enumm.cases` an ordinary hierarchy gets the same `match`, with more code around it.
 - **`Enum.Cases`** (since 0.4.7): `enumm.cases` is the split into cases as a value, which needs no expression to match on. `enumm.casesInOrder(ChildrenOrder.ByName)` is the same in a build-independent order.
   - `.expandWhere(nested => Boolean)` / `.expandAll`: replace nested sealed types with their children, recursively. In type class derivation expand those **without** a summonable instance - see `hearth-type-class-derivation`.
   - `.withCasesFor(types)`: own cases for explicitly given types (user's overrides); whatever they cover is removed, the narrower ones are matched first.
