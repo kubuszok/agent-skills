@@ -123,7 +123,17 @@ Enum.parse[A].toEither match {
   read from a class file - no need to touch its constants first), `scala.Enumeration` (its non-private `val`s; not
   `var`s) and (Scala 3) union types whose members are distinguishable at runtime (or have a user-provided `scala.reflect.TypeTest`, see below). `matchOn` is the fail-fast variant; `parMatchOn` aggregates errors from all children.
 - `enumm.directChildren: ListMap[String, ??<:[A]]` (immediate subtypes; nested sealed traits appear as one child) is keyed by the subtype's **simple** name: same-named subtypes from different scopes collapse into one entry, and the key format changes to the full name in 0.5.0 - do not rely on it. `Type[A].directChildrenList` (`Option[List[(String, ??<:[A])]]`, since 0.4.1) keeps every child; `Type[A].directChildrenInOrder(ChildrenOrder.DeclarationWhenAvailable | ChildrenOrder.ByName)` gives a stable order. Derive discriminator names yourself (e.g. from the child type's name) instead of from the map keys. `enumm.exhaustiveChildren: Option[NonEmptyMap[String, ??<:[A]]]` (flattened leaves).
-- **Nested sealed types, overrides, several subtypes in one case** (since 0.4.7): `enumm.cases` is the split into cases as a value, which needs no expression to match on. `enumm.casesInOrder(ChildrenOrder.ByName)` is the same in a build-independent order.
+- **Which `matchOn`?** Start with `parMatchOn(value)(handle)`, the simplified version: one `case` per direct child, different code for each, nothing to configure. A nested sealed trait is one child; a recursive `handle` uses its instance or generates a nested `match`. Switch to `parMatchOn(value, cases)(handle)` (since 0.4.7) when the macro has to:
+  - write the subtypes of nested sealed traits as if they were direct children -> `cases.expandAll`,
+  - the same, but use the instance of a nested trait if one can be summoned -> `cases.expandWhere(nested => !hasInstance(nested))`,
+  - apply code provided by users for chosen types, also intermediate ones -> `cases.withCasesFor(types)`,
+  - generate one piece of code for several subtypes -> `cases.groupWhere(...)`,
+  - make the same decisions in a decoder/schema/generator, without a value -> `cases.toList`,
+  - pick the result type after all the cases are handled -> `matchCases(cases)`,
+  - support several subtypes with the same simple name, or a non-abstract sealed class as the matched type (`MatchError`s in the simplified version).
+
+  Do not use `cases` by default: with unchanged `enumm.cases` the `match` is the same, with more code around it.
+- **`Enum.Cases`** (since 0.4.7): `enumm.cases` is the split into cases as a value, which needs no expression to match on. `enumm.casesInOrder(ChildrenOrder.ByName)` is the same in a build-independent order.
   - `.expandWhere(nested => Boolean)` / `.expandAll`: replace nested sealed types with their children, recursively. In type class derivation expand those **without** a summonable instance - see `hearth-type-class-derivation`.
   - `.withCasesFor(types)`: own cases for explicitly given types (user's overrides); whatever they cover is removed, the narrower ones are matched first.
   - `.groupWhere(subtype => Option[String])`: subtypes with the same group name share one case.
