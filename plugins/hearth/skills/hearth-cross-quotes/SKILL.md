@@ -86,7 +86,7 @@ Expr.quote {
 }
 ```
 
-Do not write `implicit val evA: Type[A] = Type.of[A]` for such an abstract `A` - there is nothing to materialize it from. On Scala 2 these local params are "free types" that do not cross into a **separately expanded** quote: if `mapBody` itself does `Expr.quote { ... }` mentioning `A`, Scala 2 fails with "free type variable A". Keep quotes that mention local type params inline in the splice body (helpers may do non-quoting work), or use the erased approach from `hearth-hkt-derivation`.
+Do not write `implicit val evA: Type[A] = Type.of[A]` for such an abstract `A` - there is nothing to materialize it from. Pass it at the call site, as above: helpers then use `Type[A]` as for any other type, also in their own quotes. For a higher-kinded one (`def traverse[G[_], A, B]`) pass `Type.Ctor1.of[G]` (Scala 2: since Hearth 0.4.7, for a `G` without bounds taking 1 or 2 type arguments). See `hearth-hkt-derivation`.
 
 ## Scala 3 `Quotes` scoping
 

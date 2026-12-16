@@ -4,9 +4,9 @@ description: >-
   Hearth polymorphic (higher-kinded, F[_] / kind * -> *) type class derivation in Scala 2.13 / Scala 3 macros -
   Functor, Foldable, Traverse, Contravariant, Applicative, ConsK, tagless-final algebras Alg[_[_]]. Covers
   Type.Ctor1.of[F] entry points (Scala 2 implicit c.WeakTypeTag[F[Any]]), Type.CtorK1, Type.decompose1 + summoning
-  TC[G] for an unknown field constructor, the erased F[Any] / Any => Any approach, two-probe field classification
-  (F[Int] vs F[String]), local type parameters inside Expr.splice, witness-type factories, and Scala 2 "free type
-  variable" errors. Use when deriving a type class whose parameter is a type constructor.
+  TC[G] for an unknown field constructor, generating method bodies for their real type parameters (map[A, B],
+  traverse[G[_], A, B]) instead of erasing them to F[Any], two-probe field classification, local type parameters inside
+  Expr.splice, witness-type factories, and Scala 2 "free type variable" errors. Use when deriving a type class whose parameter is a type constructor.
 license: Apache-2.0
 metadata:
   library: hearth
@@ -75,17 +75,31 @@ Type.decompose1(using fieldType) match {           // List[Int] -> (Ctor1 of Lis
 
 ## Generating the methods
 
-Two working approaches:
-
-1. **Local type params in splices** (Cross Quotes supports them on both versions): generate `def map[A, B](fa: F[A])(f: A => B): F[B] = Expr.splice { body[F, A, B](Expr.quote(fa), Expr.quote(f))(Type.of[A], Type.of[B]) }` - pass `Type.of[A]` **at the call site**. On Scala 2 these are free types: any `Expr.quote` mentioning `A`/`B` must stay inline in that splice (a quote inside a helper method expands separately -> "free type variable A").
-2. **Erased approach** (most robust, needed for the factory pattern): build the body for `F[Any]` / `Any => Any` and cast at the boundary - safe because of JVM erasure:
+Generate the body for the method's **own type parameters** and pass `Type.of[A]` (and `Type.Ctor1.of[G]` for a `G[_]`) **at the call site** in the splice:
 
 ```scala
 Expr.quote {
-  FunctorFactories.functorInstance[F] { (fa: F[W1], f: W1 => W2) =>
-    Expr.splice(mapBody[F, W1, W2](Expr.quote(fa), Expr.quote(f))(Type.of[W1], Type.of[W2]))
+  def map$macro[A, B](fa: F[A], f: A => B): F[B] = Expr.splice {
+    mapBody[F, A, B](FCtor, Expr.quote(fa), Expr.quote(f))(Type.of[A], Type.of[B])
   }
+  FunctorFactories.functorInstance[F]((fa: F[W1], f: W1 => W2) => map$macro[W1, W2](fa, f))
 }
+// the helper is ordinary shared code: all types are real, no cast to Any
+def mapBody[F[_], A, B](FCtor: Type.Ctor1[F], fa: Expr[F[A]], f: Expr[A => B])(implicit A: Type[A], B: Type[B]): Expr[F[B]]
+
+// Traverse (G[_] on Scala 2 since Hearth 0.4.7, for unbounded G taking 1 or 2 type arguments):
+def traverse$macro[G[_], A, B](fa: F[A], f: A => G[B], G: Applicative[G]): G[F[B]] = Expr.splice {
+  traverseBody[F, G, A, B](FCtor, Type.Ctor1.of[G], Expr.quote(fa), Expr.quote(f), Expr.quote(G))(Type.of[A], Type.of[B])
+}
+```
+
+To find what to do with a field, compare its type in `F[A]` with the same field in `F[B]`: equal -> copy, `A`/`B` -> `f(x)`, `G[X]`/`G[Y]` -> summon `TC[G]` and recurse. Look the `TC[G]` instances up **before** the quote (with marker types in place of `A`, `B`) and bind them to vals around the instance: `A` and `B` do not exist there.
+
+**Do not build the body for `F[Any]` or marker types.** Scala 2 rejects `case x: IntOnly` (`case class IntOnly(n: Int) extends F[Int]`) for a value of `F[Any]` or `F[W1]` ("pattern type is incompatible with expected type"), and accepts it for `F[A]`. Use erasure only for a shape that cannot be typed, at its boundary.
+
+The factory is optional. It exists so that there is one class in the runtime library instead of an anonymous class per derived type; the local `def` is compiled to a method:
+
+```scala
 // runtime (MiMa-checked) code:
 object FunctorFactories {
   sealed trait W1; sealed trait W2    // never instantiated, only labels
@@ -95,17 +109,20 @@ object FunctorFactories {
 }
 ```
 
-Rules for witness types: keep `Type.Ctor1[F]` available as an implicit (Scala 2 substitutes `F` in lambda parameter types only then); use `W1`/`W2` only as **type arguments** (`F[W1]`, `W1 => W2`), never as a direct lambda parameter type (Scala 3 emits a `checkcast` to `W1` -> `ClassCastException`) - use `Any` for raw values (`pure(a)`, fold accumulators); for an extra `G[_]` (traverse) use `type AnyF[X] = Any` (kind-correct), e.g. `Applicative[AnyF]`.
+Use `W1`/`W2` only as **type arguments** (`F[W1]`, `W1 => W2`), never as a direct lambda parameter type (Scala 3 emits a `checkcast` to `W1` -> `ClassCastException`) - use `Any` for raw values in the factory's signature.
+
+Recursion (`F[A]` in a field of `F[A]`): call the derived instance through a local `var self: TC[F]`. A quote inside a splice cannot refer to a local method with type parameters (Scala 3 compiler: "unresolved symbols: type A"). Keep the instance serializable: on Scala 2 a local method and a lambda calling each other capture the enclosing class.
 
 When rebuilding a case class with transformed fields, keep each field's own type (`.asInstanceOf[Field]` inside a helper with `Field: Type`): constructor arguments are type-checked (see `hearth-case-classes-and-enums`). Composed type classes (Applicative = pure + map + ap, Alternative = Applicative + SemigroupK) are cheapest when each method body is derived directly (several cached defs, `hearth-def-caching`) rather than delegating to derived parent instances at runtime.
 
 ## Gotchas
 
-- **Scala 2 `free type variable A`** -> a helper's own `Expr.quote` references local type params of a method inside an outer quote -> keep that quote inline in the splice, or use the erased approach.
-- **Scala 2 `not found: type F`** in generated lambdas -> no implicit `Type.Ctor1[F]` in scope where the quote is written.
+- **Scala 2 `free type variable A`** -> a type of a local type param ended up in the result without going through the helper's `Type[A]` -> pass `Type.of[A]` at the call site in the splice and use that `Type[A]` in the helper.
+- **Scala 2 `G does not take type parameters`**, or `Type.Ctor1.of[G]: G is a type parameter of ...` for a `G[_]` of a method inside of `Expr.quote` -> needs Hearth 0.4.7 (and a `G` without bounds).
+- **Scala 2 `not found: type F`** in generated lambdas -> no implicit `Type.Ctor1[F]` in scope where the quote is written. Before Hearth 0.4.7 an `implicit val F: Type.Ctor1[F]` of an outer method was not found from a quote in a nested one: make it a parameter, or upgrade.
 - **`ClassCastException ... W1`** (Scala 3) -> witness type used as a direct lambda parameter type -> use `Any` there.
 - **`.asInstanceOf` is not fully erased**: the outer class is checked at runtime (`validated.asInstanceOf[Either[E, A]]` throws), only type arguments are erased.
-- **`Applicative[Any]` kind mismatch on Scala 3** -> use `type AnyF[X] = Any`.
+- **`Applicative[Any]` kind mismatch on Scala 3** -> in the factory's signature use `type AnyF[X] = Any`.
 - **`Type.Ctor1.of[F]: F is a type parameter of ..., so the type constructor it stands for is unknown here`** (Scala 2) -> the bundle method lacks `implicit ft: c.WeakTypeTag[F[Any]]`.
 - **Kind-projector / type lambdas** (`Either[String, *]`) cannot be passed as `F` to `Type.Ctor1.of` on Scala 2 -> build them with `Type.Ctor2.of[Either].setA[String]`.
 - **Building `[F[_]] =>> T[F]` from a type** (e.g. to summon `FunctorK[[F[_]] =>> EitherT[F, E, A]]` for a member type): since Hearth 0.4.6 use `UntypedType.lambdaOver(body, List(Type.Ctor1.of[Marker].asUntyped))` - apply the type to a marker constructor, then abstract over the marker (a proper type marker gives a `*` parameter). Returns `Either[String, UntypedType]`; get a typed constructor with `Type.CtorK1/Ctor1/CtorN.fromUntyped`, and use `applyTypeArgs` to put it in a type class. Do not hand-write `TypeLambda`/`polyType` per Scala version. Lambdas now print `[F[_]] =>> Body` on both versions.
