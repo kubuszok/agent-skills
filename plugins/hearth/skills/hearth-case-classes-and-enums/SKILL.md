@@ -132,7 +132,7 @@ Enum.parse[A].toEither match {
   - pick the result type after all the cases are handled -> `matchCases(cases)`,
   - support several subtypes with the same simple name, or a non-abstract sealed class as the matched type (`MatchError`s in the simplified version).
 
-  Stay with `matchOn(value)` for a type applied to a placeholder (`F[Any]` standing for any `F[A]` in `Functor`-like macros): `cases` drop the subtypes impossible for the placeholder (`IntOnly extends F[Int]`), a `MatchError` for real values.
+  In macros for type classes of `F[_]` use `cases` on `F[A]` with the method's real type parameter `A` (see `hearth-hkt-derivation`), not on a placeholder like `F[Any]` or a marker type: subtypes impossible for the placeholder (`IntOnly extends F[Int]`) have no case, and Scala 2 rejects such patterns anyway.
 
   Do not reach for `cases` by default: with unconfigured `enumm.cases` an ordinary hierarchy gets the same `match`, with more code around it.
 - **`Enum.Cases`** (since 0.4.7): `enumm.cases` is the split into cases as a value, which needs no expression to match on. `enumm.casesInOrder(ChildrenOrder.ByName)` is the same in a build-independent order.
