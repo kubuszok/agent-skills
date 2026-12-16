@@ -132,12 +132,14 @@ Enum.parse[A].toEither match {
   - pick the result type after all the cases are handled -> `matchCases(cases)`,
   - support several subtypes with the same simple name, or a non-abstract sealed class as the matched type (`MatchError`s in the simplified version).
 
+  Stay with `matchOn(value)` for a type applied to a placeholder (`F[Any]` standing for any `F[A]` in `Functor`-like macros): `cases` drop the subtypes impossible for the placeholder (`IntOnly extends F[Int]`), a `MatchError` for real values.
+
   Do not reach for `cases` by default: with unconfigured `enumm.cases` an ordinary hierarchy gets the same `match`, with more code around it.
 - **`Enum.Cases`** (since 0.4.7): `enumm.cases` is the split into cases as a value, which needs no expression to match on. `enumm.casesInOrder(ChildrenOrder.ByName)` is the same in a build-independent order.
   - `.expandWhere(nested => Boolean)` / `.expandAll`: replace nested sealed types with their children, recursively. In type class derivation expand those **without** a summonable instance - see `hearth-type-class-derivation`.
   - `.withCasesFor(types)`: own cases for explicitly given types (user's overrides); whatever they cover is removed, the narrower ones are matched first.
   - `.groupWhere(subtype => Option[String])`: subtypes with the same group name share one case.
-  - `.toList` (`Enum.Case[A]`: `name`, `subtypes`; in the order of children, also for unions), `.caseOf[B]`. A child that is also a subtype of another case (`case class X() extends Root with Nested`) is not listed on its own unless passed to `withCasesFor`.
+  - `.toList` (`Enum.Case[A]`: `name`, `subtypes`; in the order of children, also for unions), `.caseOf[B]`, `.unsupportedReason` (why there would be no `match`, for decoders/schemas). A child that is also a subtype of another case (`case class X() extends Root with Nested`) is not listed on its own unless passed to `withCasesFor`.
   - `enumm.parMatchOn(value, cases) { case Enum.Matched.Subtype(c, matched) => ...; case g @ Enum.Matched.Group(c, value) => ... }`. A group's value is an `Expr[A]`; use `g.valueAs[B]` (`Some` if all subtypes are `B`) or `g.valueAsUnion` (Scala 3 only, `None` on Scala 2). Separate names for alternatives are not possible in Scala.
   - `enumm.parMatchCases(cases)(handle)`: only the `MatchCase`s, when the type of the `match` depends on all results.
   - `(par)matchOn(value, cases)` returns `F[Either[String, Expr[B]]]` and `(par)matchCases` `F[Either[String, NonEmptyVector[MatchCase[R]]]]`. `Left` is the reason why there is no `match`; Hearth neither reports nor throws it, pass it to your own error (`MIO.fail(...)`).
