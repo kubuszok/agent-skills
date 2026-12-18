@@ -135,6 +135,11 @@ Behaviour changes (code that compiled may stop compiling, on purpose):
   for a field type supply its schema.
 - derivation policy: the opt-in marker is referenced by the derived code - no `-Wunused` warning for its import, and
   `hearth.kindlings.*.policy` must stay in fat JARs.
+- all modules: an encoder / `Show` / `Eq` / `Diff` / `Cogen` / ... of a case class with a `private val` (or
+  `protected`, or `private[scope]` outside `scope`) constructor field derived outside the class and its companion
+  object no longer compiles (0.4.1 read the field with `productElement`). Move the instance into the companion object.
+- cats: `Eq`/`Order`/`PartialOrder`/`Hash` of a case class with a collection field whose elements have no instance
+  (`case class Tree(children: List[Tree])`) compare/hash every element (0.4.0 compared only the first).
 
 ## 0.4.0 -> 0.4.1 (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
 

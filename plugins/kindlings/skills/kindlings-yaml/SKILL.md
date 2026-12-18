@@ -177,7 +177,8 @@ case class User(
   `Parameter of a class must be a scalar value`, as scala-yaml (0.4.0: first value / key ignored).
 - Since 0.4.1, as scala-yaml: collections, maps and `Option`s of derived types are derived in place (no element
   instance needed) and fail with scala-yaml's messages (`Could't construct scala.collection.immutable.List from ...`);
-  `private val` constructor fields are written and read; default value expressions are evaluated only when the field is
+  `private val` constructor fields are written and read (after 0.4.1 only when the encoder is derived in the class or
+  its companion object); default value expressions are evaluated only when the field is
   absent, on each such decode; a `~` (null) or non-scalar key in a `Map[String, V]` is rejected (quote it: `"~"`);
   `String` keys with non-printable characters are escaped. scala-yaml itself cannot derive value classes and its
   recursive `derives YamlCodec` never finishes initializing; Kindlings handles both.

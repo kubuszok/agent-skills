@@ -144,6 +144,9 @@ derivation policy instead (`kindlings-derivation-policy`).
   `ClassCastException` at runtime (Bi*/Functor/Foldable/Traverse) or did not compile (`Empty`).
 - `private val` constructor fields are shown / compared / combined (since 0.4.1, as kittens); 0.4.0 ignored them in
   `Show`/`Eq`/`Order`/`Hash` and failed to derive `Semigroup`/`Monoid`/`Functor`/`Traverse` & co. for such classes.
+  After 0.4.1 only when derived in the class or its companion object (elsewhere a compile error naming the field).
+- After 0.4.1 `Eq`/`Order`/`PartialOrder`/`Hash` compare a collection field element by element when its elements have
+  no instance (`case class Tree(children: List[Tree])`); 0.4.0 compared only a `List`'s first element.
 - Scala 3: a Java enum's `Order` follows the constants' declaration order (since 0.4.1; before, constants referred to
   in the compiled code came first, so it could change between builds).
 - Not ported: kittens `cats.sequence` / `lift` / `replicateH` (shapeless HList utilities), `MkIterable`.

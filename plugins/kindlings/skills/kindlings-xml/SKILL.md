@@ -219,7 +219,8 @@ Unknown extra child elements are ignored; the root element's own name is not che
 - **0.4.0 only (fixed in 0.4.1, breaking)**: `withEnumAsStrings` had no effect; `@xmlWrapper` / `@xmlUnwrapped`
   were ignored (remove them to keep the `<field><item>..` format); `@xmlAttribute` on a non-text field wrote its
   `toString`; `withNoDiscriminator` and nested sealed traits wrote output that did not decode; fields next to
-  `@xmlContent` were dropped; `private val` constructor fields were not written.
+  `@xmlContent` were dropped; `private val` constructor fields were not written (after 0.4.1 they are written when the
+  encoder is derived in the class or its companion object, elsewhere a compile error).
 - **New compile errors since 0.4.1** (each names the field): `@xmlAttribute needs a single text value, X is not one` -
   remove the annotation (child element) or provide an `XmlEncoder`/`XmlDecoder`; `next to @xmlContent the other fields
   have to be attributes`; `@xmlUnwrapped needs a collection or a map`; `enumAsStrings is enabled but X has cases that
