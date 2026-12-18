@@ -48,7 +48,7 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 - Scala 3 only: references to immutable local `val`s outside the tree are replaced by their right-hand side (so the
   non-`inline` arguments of an `inline def` are evaluable). Scala 2 cannot read them.
 - Java enum values and other Java static fields (`java.math.RoundingMode.FLOOR`, `java.io.File.separator`), also
-  qualified and nested in other expressions - e.g. an annotation argument read with `decodedConstructorArguments`.
+  qualified and nested in other expressions - e.g. an annotation argument read with `Annotations.parse(ann)` and `valueOrDefault`.
 
 ## What it refuses (and the messages)
 

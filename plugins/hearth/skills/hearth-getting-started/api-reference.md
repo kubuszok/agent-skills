@@ -64,7 +64,8 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `method.fold(onInstance, onTypes, onValues)` / `foldF[F](...)` | `Either[String, Expr_??]` / `F[Either[String, Expr_??]]` (needs `DirectStyle[F]`) |
 | `Method.OnInstance` -> `ApplyTypes` -> `ApplyValues` -> `Result[R]#build()` | builder chain |
 | `param.name` / `index` / `tpe` / `hasDefault` / `defaultValue` / `annotations` / `isByName` / `isVararg` / `isImplicit` | |
-| `Annotations.decodedConstructorArguments(ann)` | `Option[List[Either[String, Any]]]` |
+| `Annotations.parse(ann)` / `parsed.argument[A](name)` / `arg.valueOrDefault` | `Either[String, ParsedAnnotation]` / `Either[String, ParsedAnnotationArgument[A]]` / `Either[String, A]` |
+| `Annotations.decodedConstructorArguments(ann)` | `Option[List[Either[String, Any]]]` (by position, prefer `parse`) |
 
 ## Environment
 

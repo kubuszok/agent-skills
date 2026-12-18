@@ -4,7 +4,7 @@ description: >-
   Hearth data-type introspection and construction for Scala 2.13 / Scala 3 macros - CaseClass.parse,
   caseFieldValuesAt, construct / parConstruct, primaryConstructor and the Method builder chain (Method.fold, default
   values, Arguments), copyMethod, annotations on fields (annotationsOfType,
-  Annotations.decodedConstructorArguments), SingletonValue (case objects, parameterless Scala 3 enum cases, Java
+  Annotations.parse with argument by parameter name and valueOrDefault), SingletonValue (case objects, parameterless Scala 3 enum cases, Java
   enum values), Enum.parse with matchOn / parMatchOn (sealed traits, Scala 3 enums, Java enums, Enumeration, union
   types with TypeTest), NamedTuple, JavaBean. Use when a macro reads fields of case classes (encoders, Show, Eq),
   constructs them (decoders), or dispatches on subtypes; also for "the type test for E.A cannot be checked at
@@ -41,7 +41,7 @@ def showCaseClass[A: Ctx]: MIO[Rule.Applicability[Expr[String]]] =
   }
 ```
 
-- `caseFieldValuesAt(expr, visibility = AtCallSite)` returns only fields accessible at the expansion site (pass `Everywhere` / `Anywhere` to change). Keys are declared names on both Scala versions.
+- `caseFieldValuesAt(expr, visibility = AtCallSite)` returns only fields accessible at the expansion site (pass `Everywhere` / `Anywhere` to change). Keys are declared names on both Scala versions. A field it leaves out (`private val b`) means the type cannot be derived here: fail with an error naming the field - never read it with `Anywhere` or `productElement(i)` (both get around its visibility, and the encoder would then disagree with the decoder, which cannot pass it either).
 - `cc.caseFields: List[Method]`, `cc.primaryConstructor: Method`, `cc.nonPrimaryConstructors`; `param.tpe`, `param.index`, `param.hasDefault`, `param.defaultValue: Option[Method]`, `param.annotations`, `param.isByName`, `param.isVararg` come from `cc.primaryConstructor.totalParameters.flatten`.
 - Zero-field case classes are valid (`caseFieldValuesAt` is empty) - handle them.
 
@@ -89,15 +89,24 @@ Arguments are type-checked: an `Expr[Any]` for an `Int` field is rejected - keep
 
 ## Annotations on fields and types
 
+Read arguments by **parameter name** with `Annotations.parse` (since 0.4.7) - never by position: positions change with named arguments and defaults.
+
 ```scala
-// final class fieldName(val name: String) extends scala.annotation.StaticAnnotation
-val renamed: Option[String] = param.annotationsOfType[fieldName].headOption
-  .flatMap(Annotations.decodedConstructorArguments(_))
-  .flatMap(_.headOption.flatMap(_.toOption))
-  .collect { case s: String => s }
+// final class fieldName(val name: String, val ignoreCase: Boolean = false) extends scala.annotation.StaticAnnotation
+param.annotationsOfType[fieldName].headOption.map(Annotations.parse(_)) match {
+  case Some(Right(parsed)) =>
+    val name: Either[String, String] = parsed.argument[String]("name").flatMap(_.valueOrDefault)
+    val ignoreCase: Either[String, Boolean] = parsed.argument[Boolean]("ignoreCase").flatMap(_.valueOrDefault)
+  case Some(Left(error)) => // not a constructor call (e.g. a Java annotation)
+  case None              => // no @fieldName
+}
 ```
 
-`Type[A].annotations`, `Type[A].typeAnnotations` (annotated types like `Int @ann`), `hasAnnotationOfType[Ann]`. `decodedConstructorArguments(ann): Option[List[Either[String, Any]]]` evaluates each argument with `semiEval` (literals, objects, constructor/method calls on the classpath). It gives `Left(reason)` per argument it cannot evaluate - including references to classes/objects of the module being compiled - and `None` if the annotation is not a constructor call. `Annotations.constructorArguments(ann)` gives the unevaluated `Expr_??`s.
+`Annotations.parse(ann): Either[String, ParsedAnnotation]` gives `tpe` (the exact annotation type, also when matched by a supertype via `annotationsOfType[Base]`), `isOfType[Ann]`, `constructor` and `arguments: ListMap[String, Existential[ParsedAnnotationArgument]]` - one per constructor parameter, in declaration order, written or not. `parsed.argument[A](name)` is `Left` if there is no such parameter or its type is not a subtype of `A`. Per argument: `valueExpr` (as written, `None` if left to the default), `defaultExpr`, `valueOrDefaultExpr`, and evaluated with `semiEval`: `value` / `default: Either[String, Option[A]]`, `valueOrDefault: Either[String, A]` (`Left` with the reason, e.g. a reference to a class of the module being compiled - surface it as a derivation error, don't drop it). Varargs are `Seq[A]`. Generic annotations and secondary constructors work.
+
+**Use `valueOrDefault`, not `value`**, unless you are on Scala 3 only: the Scala 2 compiler loses information (and warns about each such annotation). On 2.13.16 a named argument that is not a literal, and every argument of a 2nd parameter list, come back as left to their default; on 2.13.17+ an omitted argument holds the default's value, so it looks written. Scala 3 keeps everything.
+
+`Type[A].annotations`, `Type[A].typeAnnotations` (annotated types like `Int @ann`), `hasAnnotationOfType[Ann]`. The lower-level `Annotations.constructorArguments(ann)` / `decodedConstructorArguments(ann)` return the arguments as they appear in the tree (on Scala 3 including default-getter calls), by position - prefer `parse`.
 
 ## Singletons
 

@@ -51,7 +51,7 @@ DestructuredExpr.extractLambda(selector) match {
 - Context-function DSLs (`Ctx ?=> A => B`): `DestructuredExpr.skipContextualWrappers(node)` peels the contextual lambda / binding block (no-op on Scala 2).
 - Block DSLs: `ValDefinition`/`LocalReference` share the same `LocalBinding` instance - compare with `eq`, never by name; `binding.isExternal` for vals defined outside the parsed block; `node.findReferences(bindings)` searches the whole tree; `lambda.unusedParams`.
 - Recover a precisely typed expression: `node.toUntypedExpr.asTyped[node.tpe.Underlying].as_??` (after `import node.tpe.Underlying`).
-- Annotation arguments: `Annotations.constructorArguments(ann)` / `decodedConstructorArguments(ann)`.
+- Annotation arguments: `Annotations.parse(ann)` reads them by parameter name, defaults included (see `hearth-case-classes-and-enums`); `Annotations.constructorArguments(ann)` gives the raw tree arguments by position.
 
 ## Marker DSLs (`.each`, `.at(i)`, `.when[T]`)
 
