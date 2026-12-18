@@ -187,6 +187,13 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   set `withRoundingMode(...)` or `@avroScalePrecision(p, s, mode)`. Migrating from avro4s 4's implicit `RoundingMode`:
   `AvroConfig.default.withRoundingMode(mode)`.
 - **"Not in union" encoding below a field `@avroNamespace`** - fixed in 0.4.1.
+- **Both an `AvroEncoder[F]` and an `AvroDecoder[F]` for a field type** (two `given`s, or `derives AvroEncoder,
+  AvroDecoder`) - after 0.4.1 the field's schema is the encoder's (else the decoder's); 0.4.1 ignored them on Scala 3
+  and derived `F`, which could fail with `ClassCastException`.
+- **Annotation arguments** must be computable at compile time (literals, `final val` literals, `val`s of modules
+  compiled earlier); after 0.4.1 they may be named and in any order (`@avroScalePrecision(scale = 2, precision = 10)`),
+  and an argument that cannot be read is a compile error (0.4.1 ignored the annotation). Scala 2 loses a named
+  argument that is not a literal (compiler warning): write it by position.
 - **Schema differs between writer and reader** - encoder and decoder derived with different `AvroConfig`s or
   annotations; derive both with the same config.
 - **`BigDecimal` written as a string** - Kindlings default; set `withDecimalConfig` or `@avroScalePrecision`.
