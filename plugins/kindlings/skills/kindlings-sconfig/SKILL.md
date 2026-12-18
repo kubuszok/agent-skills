@@ -133,7 +133,7 @@ Since 0.4.1 (PureConfig's behaviour, as in `kindlings-pureconfig`):
   instances implement both. A custom **plain** `Option` reader/writer is used as is (empty value written, key required).
 - Case objects / parameterless case classes are read only from objects and honour `allowUnknownKeys = false` (also as
   sealed subtypes under `withStrictDecoding`).
-- `private val` constructor fields are written (0.4.0 left them out).
+- `private val` constructor fields are written (0.4.0 left them out). After 0.4.1: only when the instance is derived inside the class or its companion object; elsewhere a compile error naming the field.
 
 ## sconfig vs pureconfig module
 

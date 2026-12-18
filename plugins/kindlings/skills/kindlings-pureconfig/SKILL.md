@@ -150,7 +150,7 @@ Since 0.4.1 (as upstream):
 - Case objects / parameterless case classes are read only from objects and honour `allowUnknownKeys = false` (also as
   sealed subtypes under `withStrictDecoding`: extra keys next to the discriminator are `UnknownKey`s).
 - Default values are evaluated only when the key is missing.
-- `private val` constructor fields are written (0.4.0 left them out).
+- `private val` constructor fields are written (0.4.0 left them out). After 0.4.1: only when the instance is derived inside the class or its companion object; elsewhere a compile error naming the field.
 
 ## Differences from PureConfig
 

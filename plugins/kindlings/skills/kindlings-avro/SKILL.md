@@ -159,7 +159,8 @@ trait's `@avroNamespace` is inherited by subtypes without their own; `@avroName`
 and an annotated type argument renames generic records; `@avroFixed` on `String` fields and value classes (padded);
 `@avroDoc` on value classes; `Utf8` / `CharSequence` fields; lenient decoder inputs (but a `String` no longer decodes
 from e.g. an `Integer` via `toString`); `scala.Enumeration` symbols in id order (0.4.0 on Scala 2: by name);
-timestamps outside the long range throw `ArithmeticException`; `private val` constructor fields are encoded.
+timestamps outside the long range throw `ArithmeticException`; `private val` constructor fields are encoded (after
+0.4.1 only when the encoder is derived in the class or its companion object; elsewhere a compile error).
 
 On Scala 2, ENUM symbols and subtype order follow names (Scala 2 class files keep no declaration order); on Scala 3
 the declaration order.
