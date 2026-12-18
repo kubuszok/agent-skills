@@ -122,6 +122,20 @@ codes.
 
 circe-derivation: no semantic changes beyond the Scala 2 subtype order.
 
+## 0.4.1 -> next release (unreleased, on Kindlings master)
+
+Behaviour changes (code that compiled may stop compiling, on purpose):
+
+- all modules: an annotation argument the macro cannot evaluate (a plain `val` of the module being compiled) is a
+  compile error, `The arguments of @X(...) could not be evaluated at compile time` (0.4.1 silently ignored the
+  annotation). Use a literal or a `final val` literal. Arguments are read by parameter name, so named arguments in any
+  order and defaults work.
+- all modules, Scala 3: an ambiguous search for the user's instance is a compile error, `The implicit search for X is
+  ambiguous` (0.4.1 derived `X` and ignored the user's instances). Keep one instance. avro: an encoder plus a decoder
+  for a field type supply its schema.
+- derivation policy: the opt-in marker is referenced by the derived code - no `-Wunused` warning for its import, and
+  `hearth.kindlings.*.policy` must stay in fat JARs.
+
 ## 0.4.0 -> 0.4.1 (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
 
 Behaviour changes:

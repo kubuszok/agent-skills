@@ -96,6 +96,10 @@ class there instead (`Encoder[List[User]]`, `asJson`).
 | diff | `diffDerivation` | `hearth.kindlings.diffderivation.policy.allowDerivationForDiffDerivation` |
 | fast-show-pretty | `fastShowPrettyDerivation` | `hearth.kindlings.fastshowpretty.policy.allowDerivationForFastShowPretty` |
 
+After 0.4.1 the code derived with a marker refers to it, so `-Wunused` (imports, locals, privates) no longer reports
+the import or a local/private `given`; drop `val _ = allowDerivationFor...` workarounds. Such code needs the
+`hearth.kindlings.*.policy` package at runtime (do not strip it from a fat JAR). 0.4.1: the marker was reported unused.
+
 `import hearth.kindlings.circederivation.policy._` works as well. The markers are plain `implicit val`s, so Scala 3
 `import ...policy.*` brings them in. `di`, `mock`, `optics` and `parser` are not type-class derivation and have no
 policy.
