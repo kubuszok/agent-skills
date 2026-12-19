@@ -184,6 +184,12 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   hand-write the decoder for that type.
 - A field instance given by a user `implicit def` is evaluated once per derived encoder/decoder, not per call (after
   0.4.0).
+- **Scala 2.13 compiler crash `key not found: value sch`** (0.4.1, fixed after 0.4.1) - a field's type has a user's
+  generic instance (`implicit def enc[A](implicit e: AvroEncoder[A]): AvroEncoder[Page[A]]`, decoders and
+  `AvroSchemaFor` too) whose `AvroEncoder[Item]` must be derived. On 0.4.1 put an explicitly typed `implicit val` for
+  `Item` in scope. After 0.4.1 the derivation completes the user's instance with ones it derives itself, on both
+  Scala versions; the field's schema is the user instance's schema. A companion's `implicit val enc =
+  AvroEncoder.derived[X]` without a type keeps working on 2.13.
 - **`ArithmeticException: Rounding necessary`** (since 0.4.1) - a `BigDecimal` has more decimal places than the scale;
   set `withRoundingMode(...)` or `@avroScalePrecision(p, s, mode)`. Migrating from avro4s 4's implicit `RoundingMode`:
   `AvroConfig.default.withRoundingMode(mode)`.

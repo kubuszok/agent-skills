@@ -226,6 +226,11 @@ Look for repeated implicit searches and rules evaluated for the same type many t
   0.4.0 for circe and jsoniter (dependencies that are type arguments of the field type are derived and passed). On
   0.4.0, for other modules, or for uncovered shapes (another type class such as `Encoder.AsObject[A]`, types that are
   not type arguments), put the nested instance in scope as a value first.
+- **`Error while emitting ...: key not found: value sch` / `key not found: lazy value ...`** (avro, Scala 2.13, 0.4.1;
+  fixed after 0.4.1) - a field's type has a user's generic instance (`implicit def enc[A](implicit e: AvroEncoder[A]):
+  AvroEncoder[Page[A]]`, also decoders and `AvroSchemaFor`) whose dependency (`AvroEncoder[Item]`) has no instance in
+  scope. On 0.4.1 put `implicit val item: AvroEncoder[Item] = AvroEncoder.derived[Item]` in scope. After 0.4.1 avro
+  completes such instances with instances it derives (on both Scala versions), as circe and jsoniter do.
 - **"MIO timeout is already set" through a library's own auto-derivation entry point** (e.g. `inline implicit def
   auto[A]: Exported[Encoder[A]] = Exported(KindlingsEncoder.derived[A])`) found while Kindlings searches a field
   instance - 0.4.0 treated the failure as "not found" and derived structurally; fixed by the Hearth version in the next
