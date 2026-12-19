@@ -205,6 +205,9 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   type's schema (an error for a wrapped record/enum/fixed/union; 0.4.1 dropped it); `AvroIO.fromDataFile` fails on
   timestamp/time units differing between writer and reader; decode errors are `AvroFieldDecodingException` (an
   `AvroTypeException`) with the field path, e.g. `Customer.address.street.name: Cannot decode null as STRING`.
+- **A field with a default hides bad data** - a value that cannot be decoded decodes to the default (as avro4s);
+  after 0.4.1 `AvroConfig.withDefaultsOnlyForMissingFields` uses the default only for a missing field and fails
+  (`AvroFieldDecodingException` naming the field) on an undecodable value.
 - **Schema differs between writer and reader** - encoder and decoder derived with different `AvroConfig`s or
   annotations; derive both with the same config.
 - **`BigDecimal` written as a string** - Kindlings default; set `withDecimalConfig` or `@avroScalePrecision`.
