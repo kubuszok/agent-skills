@@ -127,7 +127,8 @@ configurable indentation and the ADT type ascription; it does not need cats.
 - **Output too long for logs**: it is always multi-line; there is no width-based folding.
 - **`render` without a config**: there is no default argument - pass `RenderConfig.Default`.
 - **`private val` constructor fields missing** (0.4.0) - rendered like other fields since 0.4.1, as a case class
-  `toString` shows them.
+  `toString` shows them. After 0.4.1 only when derived in the class or its companion object (elsewhere a compile
+  error naming the field).
 
 ## Debugging, timeouts, policy
 

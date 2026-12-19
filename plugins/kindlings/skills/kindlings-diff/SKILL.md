@@ -129,7 +129,8 @@ fields. Cats collections (`NonEmptyList`, ...) work with `kindlings-cats-integra
   element names still contained ANSI codes under `RenderConfig.plain`, and nested entries of sequences/maps/sets were
   not indented under their `+`/`-` marker (both fixed in 0.4.1).
 - **Values differing only in a `private val` constructor field reported identical** (0.4.0) - such fields are compared
-  since 0.4.1 (as difflicious / diffx).
+  since 0.4.1 (as difflicious / diffx); after 0.4.1 only when the `Diff` is derived in the class or its companion
+  object (elsewhere a compile error naming the field).
 - **`Diff.derived` inferred as `Nothing`/`Any`** (error "type parameter was inferred as ..."): pass the type explicitly.
 
 ## Debugging, timeouts, policy

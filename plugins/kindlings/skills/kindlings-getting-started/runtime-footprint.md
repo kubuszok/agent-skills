@@ -40,7 +40,7 @@ filtering it out.
 | `hearth.kindlings.macros.compiletime` | `kindlings-macro-commons` (whole artifact) |
 | `hearth.kindlings.jsonschemaconfigs` | `kindlings-json-schema-config-macro-providers` (whole artifact) |
 | `META-INF/services/hearth.*` | macro extensions, loaded by the compiler via `ServiceLoader` |
-| `hearth.kindlings.*.debug`, `hearth.kindlings.*.policy` | tiny marker implicits. Remove them only if no code refers to the marker values, e.g. a `val` that exists to keep `-Wunused` quiet |
+| `hearth.kindlings.*.debug`, `hearth.kindlings.*.policy` | tiny marker implicits. Remove them only if no code refers to the marker values, e.g. a `val` that exists to keep `-Wunused` quiet. After 0.4.1 code derived with an opt-in `policy` marker refers to it at runtime: keep `*.policy` |
 
 The refined, iron, neotype and newtype integrations are entirely compile-time code. `kindlings-cats-integration` has a
 small runtime part: `hearth.kindlings.catsintegration.internal.runtime`.

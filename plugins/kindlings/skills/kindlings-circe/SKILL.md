@@ -232,7 +232,8 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
   implicit macro (yours or a library's) threw while Kindlings searched for `X`; the message contains the exception.
   Kindlings stops instead of silently deriving `X` structurally. Fix the crashing macro or provide `X` as a value.
 - **`private val` constructor fields** are encoded and decoded like other fields (as circe-generic); 0.4.0 left them
-  out of the JSON.
+  out of the JSON. After 0.4.1 the encoder must be derived in the class or its companion object (elsewhere a compile
+  error naming the field) - a difference from circe-generic.
 - **Generic types on Scala 3**: `case class Box[A](a: A) derives KindlingsEncoder` asks for `KindlingsEncoder[A]` for
   each type argument; built-in types are handled (fixed bug #206 encoded `String` as an array of chars in older
   versions). To reuse plain circe instances for `A`, write

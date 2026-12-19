@@ -122,6 +122,28 @@ codes.
 
 circe-derivation: no semantic changes beyond the Scala 2 subtype order.
 
+## 0.4.1 -> next release (unreleased, on Kindlings master)
+
+Behaviour changes (code that compiled may stop compiling, on purpose):
+
+- all modules: an annotation argument the macro cannot evaluate (a plain `val` of the module being compiled) is a
+  compile error, `The arguments of @X(...) could not be evaluated at compile time` (0.4.1 silently ignored the
+  annotation). Use a literal or a `final val` literal. Arguments are read by parameter name, so named arguments in any
+  order and defaults work.
+- all modules, Scala 3: an ambiguous search for the user's instance is a compile error, `The implicit search for X is
+  ambiguous` (0.4.1 derived `X` and ignored the user's instances). Keep one instance. avro: an encoder plus a decoder
+  for a field type supply its schema.
+- avro: map entries are written in the Scala map's iteration order (bytes of multi-entry maps change; readers are not
+  affected); decode errors are `AvroFieldDecodingException` (still an `AvroTypeException`) whose message starts with
+  the field path; a nested type's given `AvroSchemaFor` is used for its records (fields by name).
+- derivation policy: the opt-in marker is referenced by the derived code - no `-Wunused` warning for its import, and
+  `hearth.kindlings.*.policy` must stay in fat JARs.
+- all modules: an encoder / `Show` / `Eq` / `Diff` / `Cogen` / ... of a case class with a `private val` (or
+  `protected`, or `private[scope]` outside `scope`) constructor field derived outside the class and its companion
+  object no longer compiles (0.4.1 read the field with `productElement`). Move the instance into the companion object.
+- cats: `Eq`/`Order`/`PartialOrder`/`Hash` of a case class with a collection field whose elements have no instance
+  (`case class Tree(children: List[Tree])`) compare/hash every element (0.4.0 compared only the first).
+
 ## 0.4.0 -> 0.4.1 (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
 
 Behaviour changes:
