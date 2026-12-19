@@ -215,8 +215,9 @@ to structural derivation. Scala 3 only: on Scala 2 the silent search reports suc
 the exception where the tree is used). For the error message use `candidateMacroFailure: Option[String]` (since 0.4.7):
 the exception and its message without the stack trace that `reason` includes.
 
-An implicit the macro only summons (e.g. a marker allowing derivation) is **not a use to Scala 3's `-Wunused`**: the
-import / local `given` / private `given` providing it is reported as unused, failing `-Werror` builds. Reference the
+An implicit the macro only summons (e.g. a marker allowing derivation) is **not a use to `-Wunused`**: a local or private
+`implicit val`/`given` providing it is reported as unused on both Scala 2 and 3, and an import of it on Scala 3 (Scala 2
+counts the macro's search as a use of an import), failing `-Werror` builds. Reference the
 found expression from the generated code: `Expr.quote { val _ = Expr.splice(marker); Expr.splice(result) }`.
 
 Exclusion is top-level only in the compiler: the search for a found candidate's own implicit parameters (`Encoder[A]`
