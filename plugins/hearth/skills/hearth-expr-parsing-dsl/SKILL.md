@@ -51,7 +51,7 @@ DestructuredExpr.extractLambda(selector) match {
 - Context-function DSLs (`Ctx ?=> A => B`): `DestructuredExpr.skipContextualWrappers(node)` peels the contextual lambda / binding block (no-op on Scala 2).
 - Block DSLs: `ValDefinition`/`LocalReference` share the same `LocalBinding` instance - compare with `eq`, never by name; `binding.isExternal` for vals defined outside the parsed block; `node.findReferences(bindings)` searches the whole tree; `lambda.unusedParams`.
 - Recover a precisely typed expression: `node.toUntypedExpr.asTyped[node.tpe.Underlying].as_??` (after `import node.tpe.Underlying`).
-- Annotation arguments: `Annotations.constructorArguments(ann)` / `decodedConstructorArguments(ann)`.
+- Annotation arguments: `Annotations.parse(ann)` reads them by parameter name, defaults included (see `hearth-case-classes-and-enums`); `Annotations.constructorArguments(ann)` gives the raw tree arguments by position.
 
 ## Marker DSLs (`.each`, `.at(i)`, `.when[T]`)
 
@@ -132,7 +132,9 @@ methods, refinements on mixins passed to `parseWithMixins`.
 
 On Scala 2 the macro call may sit in a `val`/`lazy val`/`def` without a type ascription (`lazy val x = wire[X]`): that
 definition is being typed during the expansion, so its `Enclosure.Value.tpe` is `Any` and it is left out of the
-enclosing class's `members`. In a self-typed trait (`this: Provider =>`) `members` include the self-type's members
+enclosing class's `members`. On Scala 3 the same happens inside a transparent inline macro, e.g.
+`val errors = compileErrors(...)`: `tpe` is `Any` (Hearth 0.4.6 and older crash there with `CyclicReference:
+Recursive value errors needs type` - walk the owner chain yourself or upgrade). In a self-typed trait (`this: Provider =>`) `members` include the self-type's members
 with `isDeclared = false` and the trait's own with `isDeclared = true`, on both versions.
 
 Members wired from each other on Scala 2 (`lazy val a = wire[A]; lazy val b = wire[B]` with `B(a: A)`), since Hearth

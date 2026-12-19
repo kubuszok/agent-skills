@@ -48,13 +48,13 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 - Scala 3 only: references to immutable local `val`s outside the tree are replaced by their right-hand side (so the
   non-`inline` arguments of an `inline def` are evaluable). Scala 2 cannot read them.
 - Java enum values and other Java static fields (`java.math.RoundingMode.FLOOR`, `java.io.File.separator`), also
-  qualified and nested in other expressions - e.g. an annotation argument read with `decodedConstructorArguments`.
+  qualified and nested in other expressions - e.g. an annotation argument read with `Annotations.parse(ann)` and `valueOrDefault`.
 
 ## What it refuses (and the messages)
 
 | Message (prefix) | Cause |
 |---|---|
-| `Cannot semi-evaluate <name>: <Class> is compiled together with the code expanding the macro, so it cannot be loaded at compile time` | class/object from the module where the macro expands (also when stale class files exist, so clean and incremental builds agree) |
+| `Cannot semi-evaluate <name>: <Class> is compiled together with the code expanding the macro, so it cannot be loaded at compile time` | class/object from the module where the macro expands (also when stale class files exist, so clean and incremental builds agree). A `final val` without a type ascription (`final val pattern = "^[a-z]+$"`) has a literal type and is evaluated from it - `Module.pattern` and `ValueOf[Module.pattern.type]` (e.g. refined's `MatchesRegex[Module.pattern.type]`) - on Scala 2 always, on Scala 3 since 0.4.7; `final val pattern: String = ...` is still refused |
 | `Cannot semi-evaluate <name>: it is a var, and its value at compile time is not its value at runtime` | `var` member |
 | `Cannot semi-evaluate a lambda whose body uses an if` (`a match`, `a while loop`, `a try`, `a return`, `an assignment`, `a class definition`, `a local definition`) | unsafe lambda body |
 | `Cannot semi-evaluate statement: ...` / `Cannot semi-evaluate expression: ...` | `def`, `lazy val`, class, `match`, `if` ... outside lambdas, or any unsupported tree |

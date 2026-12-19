@@ -128,6 +128,9 @@ The full items, with how to verify each one, are in [checklist.md](checklist.md)
 - Types with a private constructor (smart constructors) are not built directly: no `visibility = Anywhere` in
   `construct`, no `Mirror.ProductOf.fromProduct` (Scala 3 lets it bypass private constructors); `None` from
   `construct` becomes an error or a call of the smart constructor.
+- Fields that are not accessible where the macro expands (`private val` constructor parameters) are not read
+  through `caseFieldValuesAt(..., Anywhere)` nor `productElement(i)`: the derivation fails with an error naming the
+  field.
 - Implicits:
   - a failed implicit search whose candidate macro threw (`SummoningResult#isCandidateMacroFailure`, Hearth 0.4.6+,
     Scala 3) fails the derivation instead of falling back to structural derivation;

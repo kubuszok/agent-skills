@@ -4,7 +4,7 @@ description: >-
   Hearth data-type introspection and construction for Scala 2.13 / Scala 3 macros - CaseClass.parse,
   caseFieldValuesAt, construct / parConstruct, primaryConstructor and the Method builder chain (Method.fold, default
   values, Arguments), copyMethod, annotations on fields (annotationsOfType,
-  Annotations.decodedConstructorArguments), SingletonValue (case objects, parameterless Scala 3 enum cases, Java
+  Annotations.parse with argument by parameter name and valueOrDefault), SingletonValue (case objects, parameterless Scala 3 enum cases, Java
   enum values), Enum.parse with matchOn / parMatchOn (sealed traits, Scala 3 enums, Java enums, Enumeration, union
   types with TypeTest), NamedTuple, JavaBean. Use when a macro reads fields of case classes (encoders, Show, Eq),
   constructs them (decoders), or dispatches on subtypes; also for "the type test for E.A cannot be checked at
@@ -41,7 +41,7 @@ def showCaseClass[A: Ctx]: MIO[Rule.Applicability[Expr[String]]] =
   }
 ```
 
-- `caseFieldValuesAt(expr, visibility = AtCallSite)` returns only fields accessible at the expansion site (pass `Everywhere` / `Anywhere` to change). Keys are declared names on both Scala versions.
+- `caseFieldValuesAt(expr, visibility = AtCallSite)` returns only fields accessible at the expansion site (pass `Everywhere` / `Anywhere` to change). Keys are declared names on both Scala versions. A field it leaves out (`private val b`) means the type cannot be derived here: fail with an error naming the field - never read it with `Anywhere` or `productElement(i)` (both get around its visibility, and the encoder would then disagree with the decoder, which cannot pass it either).
 - `cc.caseFields: List[Method]`, `cc.primaryConstructor: Method`, `cc.nonPrimaryConstructors`; `param.tpe`, `param.index`, `param.hasDefault`, `param.defaultValue: Option[Method]`, `param.annotations`, `param.isByName`, `param.isVararg` come from `cc.primaryConstructor.totalParameters.flatten`.
 - Zero-field case classes are valid (`caseFieldValuesAt` is empty) - handle them.
 
@@ -89,15 +89,24 @@ Arguments are type-checked: an `Expr[Any]` for an `Int` field is rejected - keep
 
 ## Annotations on fields and types
 
+Read arguments by **parameter name** with `Annotations.parse` (since 0.4.7) - never by position: positions change with named arguments and defaults.
+
 ```scala
-// final class fieldName(val name: String) extends scala.annotation.StaticAnnotation
-val renamed: Option[String] = param.annotationsOfType[fieldName].headOption
-  .flatMap(Annotations.decodedConstructorArguments(_))
-  .flatMap(_.headOption.flatMap(_.toOption))
-  .collect { case s: String => s }
+// final class fieldName(val name: String, val ignoreCase: Boolean = false) extends scala.annotation.StaticAnnotation
+param.annotationsOfType[fieldName].headOption.map(Annotations.parse(_)) match {
+  case Some(Right(parsed)) =>
+    val name: Either[String, String] = parsed.argument[String]("name").flatMap(_.valueOrDefault)
+    val ignoreCase: Either[String, Boolean] = parsed.argument[Boolean]("ignoreCase").flatMap(_.valueOrDefault)
+  case Some(Left(error)) => // not a constructor call (e.g. a Java annotation)
+  case None              => // no @fieldName
+}
 ```
 
-`Type[A].annotations`, `Type[A].typeAnnotations` (annotated types like `Int @ann`), `hasAnnotationOfType[Ann]`. `decodedConstructorArguments(ann): Option[List[Either[String, Any]]]` evaluates each argument with `semiEval` (literals, objects, constructor/method calls on the classpath). It gives `Left(reason)` per argument it cannot evaluate - including references to classes/objects of the module being compiled - and `None` if the annotation is not a constructor call. `Annotations.constructorArguments(ann)` gives the unevaluated `Expr_??`s.
+`Annotations.parse(ann): Either[String, ParsedAnnotation]` gives `tpe` (the exact annotation type, also when matched by a supertype via `annotationsOfType[Base]`), `isOfType[Ann]`, `constructor` and `arguments: ListMap[String, Existential[ParsedAnnotationArgument]]` - one per constructor parameter, in declaration order, written or not. `parsed.argument[A](name)` is `Left` if there is no such parameter or its type is not a subtype of `A`. Per argument: `valueExpr` (as written, `None` if left to the default), `defaultExpr`, `valueOrDefaultExpr`, and evaluated with `semiEval`: `value` / `default: Either[String, Option[A]]`, `valueOrDefault: Either[String, A]` (`Left` with the reason, e.g. a reference to a class of the module being compiled - surface it as a derivation error, don't drop it). Varargs are `Seq[A]`. Generic annotations and secondary constructors work.
+
+**Use `valueOrDefault`, not `value`**, unless you are on Scala 3 only: the Scala 2 compiler loses information (and warns about each such annotation). On 2.13.16 a named argument that is not a literal, and every argument of a 2nd parameter list, come back as left to their default; on 2.13.17+ an omitted argument holds the default's value, so it looks written. Scala 3 keeps everything.
+
+`Type[A].annotations`, `Type[A].typeAnnotations` (annotated types like `Int @ann`), `hasAnnotationOfType[Ann]`. The lower-level `Annotations.constructorArguments(ann)` / `decodedConstructorArguments(ann)` return the arguments as they appear in the tree (on Scala 3 including default-getter calls), by position - prefer `parse`.
 
 ## Singletons
 
@@ -123,6 +132,28 @@ Enum.parse[A].toEither match {
   read from a class file - no need to touch its constants first), `scala.Enumeration` (its non-private `val`s; not
   `var`s) and (Scala 3) union types whose members are distinguishable at runtime (or have a user-provided `scala.reflect.TypeTest`, see below). `matchOn` is the fail-fast variant; `parMatchOn` aggregates errors from all children.
 - `enumm.directChildren: ListMap[String, ??<:[A]]` (immediate subtypes; nested sealed traits appear as one child) is keyed by the subtype's **simple** name: same-named subtypes from different scopes collapse into one entry, and the key format changes to the full name in 0.5.0 - do not rely on it. `Type[A].directChildrenList` (`Option[List[(String, ??<:[A])]]`, since 0.4.1) keeps every child; `Type[A].directChildrenInOrder(ChildrenOrder.DeclarationWhenAvailable | ChildrenOrder.ByName)` gives a stable order. Derive discriminator names yourself (e.g. from the child type's name) instead of from the map keys. `enumm.exhaustiveChildren: Option[NonEmptyMap[String, ??<:[A]]]` (flattened leaves).
+- **Which `matchOn`?** Start with `parMatchOn(value)(handle)`, the simplified version: one `case` per direct child, different code for each, nothing to configure. A nested sealed trait is one child; a recursive `handle` uses its instance or generates a nested `match`. Switch to `parMatchOn(value, cases)(handle)` (since 0.4.7) when the macro has to:
+  - write the subtypes of nested sealed traits as if they were direct children -> `cases.expandAll`,
+  - the same, but use the instance of a nested trait if one can be summoned -> `cases.expandWhere(nested => !hasInstance(nested))`,
+  - apply code provided by users for chosen types, also intermediate ones -> `cases.withCasesFor(types)`,
+  - generate one piece of code for several subtypes -> `cases.groupWhere(...)`,
+  - make the same decisions in a decoder/schema/generator, without a value -> `cases.toList`,
+  - pick the result type after all the cases are handled -> `matchCases(cases)`,
+  - support several subtypes with the same simple name, or a non-abstract sealed class as the matched type (`MatchError`s in the simplified version).
+
+  In macros for type classes of `F[_]` use `cases` on `F[A]` with the method's real type parameter `A` (see `hearth-hkt-derivation`), not on a placeholder like `F[Any]` or a marker type: subtypes impossible for the placeholder (`IntOnly extends F[Int]`) have no case, and Scala 2 rejects such patterns anyway.
+
+  Do not reach for `cases` by default: with unconfigured `enumm.cases` an ordinary hierarchy gets the same `match`, with more code around it.
+- **`Enum.Cases`** (since 0.4.7): `enumm.cases` is the split into cases as a value, which needs no expression to match on. `enumm.casesInOrder(ChildrenOrder.ByName)` is the same in a build-independent order.
+  - `.expandWhere(nested => Boolean)` / `.expandAll`: replace nested sealed types with their children, recursively. In type class derivation expand those **without** a summonable instance - see `hearth-type-class-derivation`.
+  - `.withCasesFor(types)`: own cases for explicitly given types (user's overrides); whatever they cover is removed, the narrower ones are matched first.
+  - `.groupWhere(subtype => Option[String])`: subtypes with the same group name share one case.
+  - `.toList` (`Enum.Case[A]`: `name`, `subtypes`; in the order of children, also for unions), `.caseOf[B]`, `.unsupportedReason` (why there would be no `match`, for decoders/schemas). A child that is also a subtype of another case (`case class X() extends Root with Nested`) is not listed on its own unless passed to `withCasesFor`.
+  - `enumm.parMatchOn(value, cases) { case Enum.Matched.Subtype(c, matched) => ...; case g @ Enum.Matched.Group(c, value) => ... }`. A group's value is an `Expr[A]`; use `g.valueAs[B]` (`Some` if all subtypes are `B`) or `g.valueAsUnion` (Scala 3 only, `None` on Scala 2). Separate names for alternatives are not possible in Scala.
+  - `enumm.parMatchCases(cases)(handle)`: only the `MatchCase`s, when the type of the `match` depends on all results.
+  - `(par)matchOn(value, cases)` returns `F[Either[String, Expr[B]]]` and `(par)matchCases` `F[Either[String, NonEmptyVector[MatchCase[R]]]]`. `Left` is the reason why there is no `match`; Hearth neither reports nor throws it, pass it to your own error (`MIO.fail(...)`).
+  - It contains every subtype, also the same-named ones. Prefer it over flattening by hand with `directChildren`/`exhaustiveChildren`.
+  - **Non-abstract `sealed class`**: its own instances are none of its children. By default that is the `Left` above. With `cases.withRemainders(tpe => Enum.RemainderPolicy.Handle)` the handler gets them as `Matched.Subtype(c, v)` with `c.isRemainder`: use the routine for classes that are not sealed (`CaseClass.parse`, `JavaBean.parse`), never the full recursive derivation (still a sealed type - endless). Decide per type: `Handle` if that routine supports it, otherwise `Fail`; `Skip` (a `MatchError` at runtime) only when the user of your macro asked for it.
 - For decoders, build the child from its name: iterate the children, use `SingletonValue.unapply` for singletons and the case-class path for the rest, and emit a `match` on the discriminator string: one `MatchCase.eqValue(Expr(name))` per child plus a final `MatchCase.typeMatch[String]()` arm that reports the unknown discriminator (`MatchCase.matchOn` adds no default arm, so without it an unknown value is a runtime `MatchError`).
 - Unions whose members a class test cannot distinguish (`List[Int] | List[String]`) are accepted only with a user-provided `scala.reflect.TypeTest` per member; `Type[A].unionRefusalReason` tells the user which ones (use it in the error). On Scala 2 `isUnionType` is always `false`.
 
@@ -148,7 +179,8 @@ parameters (`type R[A] = (A, Option[R[A]])`).
 - **Scala 2 `not found: value param` / `value field`** -> `Field` from `import param.tpe.Underlying as Field` used inside `Expr.quote`. Move that quote into a method with a real type parameter: `def wrap[F: Type](e: Expr[F]): Expr[...] = Expr.quote(...)`.
 - **"Upcasting can only be done to type proved to be super type!"** -> `expr.upcast[B]` only widens; narrow with `.asInstanceOf[B]` inside `Expr.quote` (needs `Type[B]`).
 - **`MIO[Option[Expr[A]]]` ignored** -> `construct` returns `None` for an inaccessible constructor; turn it into a readable error (private constructor, private subtype).
-- **Two subtypes with the same simple name collapse into one** (e.g. `Outer.Green` and a top-level `Green`) -> `directChildren` keys by simple name -> use `directChildrenList` and build unambiguous names.
+- **Two subtypes with the same simple name collapse into one** (e.g. `Outer.Green` and a top-level `Green`) -> `directChildren` keys by simple name -> use `enumm.cases` with `matchOn(value, cases)` (since 0.4.7) or `directChildrenList`, and build unambiguous names. `matchOn(value)` without `cases` misses the other subtype (`MatchError`) until 0.5.0.
+- **`MatchError` for an instance of a non-abstract `sealed class`** -> `exhaustiveChildren` lists only its children -> `matchOn(value, enumm.cases.expandAll)`, which does not ignore it.
 - **Sealed trait with no children** -> `Enum.parse` is `Incompatible` ("has no direct children"); report it instead of generating an empty match.
 - **Child types of generic sealed traits** -> Hearth reapplies the parent's type arguments to children; do not reconstruct child types by name.
 - **Before Hearth 0.4.4, Scala 3 enum cases from `directChildren` summoned `Mirror.Sum`/had no `ValueOf`** (kubuszok/hearth#395) - upgrade if you summon `Mirror`/`ValueOf` for children.

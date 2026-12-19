@@ -109,13 +109,14 @@ def deriveTypeClass[A: Type]: Expr[Show[A]] = {
 - `runToExprOrFail` is the program's `main`: call it **exactly once per expansion**, at the top. Compose inner `MIO`s with `flatMap`/`MIO.scoped`; calling it again inside the same expansion throws `HearthAssertionError: ... MIO timeout is already set` (runs of other expansions the compiler starts meanwhile, e.g. a summoned macro-derived implicit, are isolated and fine). Its `timeout` defaults to **2 seconds** - large ADTs on a loaded CI exceed it (`Macro 'X' timed out after 2000ms`). Pass a larger default and let users override it via your own setting namespace:
 
 ```scala
+// -Xmacro-settings:myLib.timeout=30s (Data#asFiniteDuration since 0.4.7: "30s", "500 millis", "2 minutes", ...)
 private def macroTimeout: scala.concurrent.duration.FiniteDuration =
-  Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("timeoutSeconds"))
-    .flatMap(_.asInt).map(scala.concurrent.duration.FiniteDuration(_, "s"))
+  Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("timeout"))
+    .flatMap(_.asFiniteDuration)
     .getOrElse(scala.concurrent.duration.FiniteDuration(30, "s"))
 ```
 
-- `Environment.typedSettings` is `Either[String, Data]`: every `-Xmacro-settings` entry of **every** library is parsed into one tree, and any conflict (a key given twice, `a=1` with `a.b=2`) makes it `Left`, so `.toOption` silently drops your settings - consider logging the `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` you parse yourself.
+- `Environment.typedSettings` is `Either[String, Data]`: every `-Xmacro-settings` entry of **every** library is parsed into one tree, and any conflict (a key given twice, `a=1` with `a.b=2`) makes it `Left`, so `.toOption` silently drops your settings - consider logging the `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` - read a duration with `asFiniteDuration` (since 0.4.7), which parses what `scala.concurrent.duration.Duration` does (a bare number has no unit, so it is `None`).
 - Logging switch: an import-based marker plus a scalac option (`-Xmacro-settings:myLib.logDerivation=true`):
 
 ```scala
@@ -159,6 +160,46 @@ object UseImplicit extends ShowRule("use implicit when available") {
 
 Why: `Map <: Iterable` (map before collection); `String` and `Option` also match `IsCollection` (built-in and option before collection); Scala 3 named tuples are opaque types (any arity) that `IsValueType`'s opaque-type provider may unwrap; `CaseClass.parse` rejects singletons. Details: `hearth-standard-extensions`, `hearth-case-classes-and-enums`.
 
+## Nested sealed traits: summon their instance, expand only when there is none (since Hearth 0.4.7)
+
+`sealed trait Bird extends Animal` may have its own `Show[Bird]`. Deriving `Show[Animal]` leaf by leaf silently ignores
+it; a user expects it to handle **every** `Bird`.
+
+If the output does not depend on how the subtypes are nested (`Show`, `Eq`, `Hash`), the simple
+`enumm.parMatchOn(value)(handle)` is enough: `Bird` is one child, and a recursive `handle` starts with the use-implicit
+rule. When the leaves have to look like direct children (names in JSON, schemas), or a decoder has to agree with the
+encoder, decide it once, as a value, before generating anything:
+
+```scala
+// the same lookup as in UseImplicit: ONLY summoning, with your own automatic derivation ignored
+def hasInstance(tpe: ??): Boolean = {
+  import tpe.Underlying as T
+  ShowOf[T].summonExprIgnoring(ignored*).toOption.isDefined
+}
+val cases = enumm.cases.expandWhere(nested => !hasInstance(nested.Underlying.as_??))
+
+enumm.parMatchOn[MIO, String](ctx[A].value, cases) {
+  case Enum.Matched.Subtype(_, matched) =>      // a kept nested trait, or a leaf
+    import matched.{Underlying as Child, value as childExpr}
+    deriveRecursively[Child](using ctx[A].nest(childExpr)) // UseImplicit picks Bird's instance, leaves are derived
+  case Enum.Matched.Group(_, _) => MIO.fail(...) // only after cases.groupWhere
+}.flatMap {
+  case Right(matchExpr) => MIO.pure(Rule.matched(matchExpr))
+  case Left(reason)     => MIO.fail(MyError.UnsupportedSum(Type[A].prettyPrint, reason))
+}
+```
+
+- The predicate must be **summoning only**. "Can my full derivation handle `Bird`?" is always yes, so nothing would be
+  expanded; not ignoring your own `derived` has the same effect.
+- Use the same policy, and `cases.toList`, in the decoder and the schema (they have no value to match on). When users
+  provide `Encoder[Bird]` without `Decoder[Bird]`, the encoder writes `"Bird"` while the decoder expects `"Parrot"`:
+  document it or report it.
+- Expanding changes the **names** that a wire format contains (`Bird` -> `Parrot`): in an existing library it is a format
+  change. Without `expandWhere`, `enumm.cases` has one case per direct child and recursion gives a nested `match`.
+- If some users want the leaves' names even when `Bird` has an instance, a configuration flag is just another predicate
+  (`_ => true`, i.e. `expandAll`).
+- User-provided overrides for types given explicitly (not found by summoning): `cases.withCasesFor(types)`.
+
 ## A user instance that needs a derived dependency (since Hearth 0.4.6)
 
 `implicit def enc[A](implicit a: Encoder[A]): Encoder[Page[A]]` is not found by `summonImplicit[Encoder[Page[Item]]]`
@@ -171,7 +212,13 @@ block that defines them and summons again where the code ends up. Scala 3 restri
 Failed searches carry `SummoningResult#reason: Option[String]` (lazy; the compiler's explanation) and
 `isCandidateMacroFailure`: a candidate whose macro *threw* - fail the derivation with that reason instead of falling back
 to structural derivation. Scala 3 only: on Scala 2 the silent search reports such a candidate as `Found` (scalac reports
-the exception where the tree is used).
+the exception where the tree is used). For the error message use `candidateMacroFailure: Option[String]` (since 0.4.7):
+the exception and its message without the stack trace that `reason` includes.
+
+An implicit the macro only summons (e.g. a marker allowing derivation) is **not a use to `-Wunused`**: a local or private
+`implicit val`/`given` providing it is reported as unused on both Scala 2 and 3, and an import of it on Scala 3 (Scala 2
+counts the macro's search as a use of an import), failing `-Werror` builds. Reference the
+found expression from the generated code: `Expr.quote { val _ = Expr.splice(marker); Expr.splice(result) }`.
 
 Exclusion is top-level only in the compiler: the search for a found candidate's own implicit parameters (`Encoder[A]`
 inside a user's `Page.enc[A]`) does not ignore anything, so an *imported* auto-derivation (`import X.derived`) can be
@@ -183,6 +230,7 @@ imports there, or make the derived instance safe to pick up once more.
 
 ## Gotchas
 
+- **The instance of a nested sealed trait is ignored when the outer type is derived** -> the macro flattened the hierarchy (`exhaustiveChildren`, or recursion over `directChildren` without asking) -> `cases.expandWhere`, see above.
 - **Compiler hangs / OOM / "diverging implicit" while deriving** -> plain `summonImplicit` found your own `derived` (or the parent library's auto-derivation) -> `summonExprIgnoring(ignored*)`.
 - **Runtime `NullPointerException` or StackOverflowError from `implicit val x: TC[A] = TC.derived[A]`** -> self type not skipped in the use-implicit rule.
 - **`Macro 'X' timed out after 2000ms`** -> default timeout; raise it via `runToExprOrFail(timeout = ...)` and make it configurable. To verify your setting is read, set it to `1ms` once.

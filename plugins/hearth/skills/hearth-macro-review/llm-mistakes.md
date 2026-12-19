@@ -34,6 +34,9 @@ pass happy-path tests. Each entry gives the symptom, the cause, and what the cor
    - **Symptom:** users cannot override the encoding of a field type.
    - **Correct:** the "use an implicit when available" rule runs first, before the built-in, value-type and
      collection rules.
+   - **Same symptom for a nested sealed trait:** the hierarchy was flattened to its leaves without asking whether the
+     nested trait has an instance. Summon it first (ignoring your own derivation), expand only when there is none:
+     `enumm.cases.expandWhere` (since 0.4.7, see `hearth-type-class-derivation`).
 
 ## Rule ordering and type categories
 
@@ -117,7 +120,10 @@ pass happy-path tests. Each entry gives the symptom, the cause, and what the cor
     `Expr[Any]` where a constructor expects concrete argument types.
 30. **Comparing `Type`s with `==` or a backticked pattern.** Use `=:=` (or `<:<`). Structural equality of type
     representations is not type equality.
-31. **Witness types used as lambda parameter types in erased HKT derivation (Scala 3).** These produce a
+31. **Method bodies of `F[_]` type classes built for `F[Any]` or marker types.** Scala 2 then rejects the pattern of a
+    subtype like `case class IntOnly(n: Int) extends F[Int]`. Build them for the method's own type parameters, see
+    `hearth-hkt-derivation`. Marker types are for the signatures of factories, and there
+    **not as lambda parameter types (Scala 3)**: these produce a
     `checkcast` to the witness type at runtime and a `ClassCastException`. Keep witness types out of the parameter
     types of generated lambdas.
 

@@ -104,7 +104,8 @@ interleaving (`def f[A](a: A)[B](b: B)`) adds more `NeedsTypes`/`NeedsValues` st
 
 **Visibility.** `Accessible` is what the *generated code* needs: `Everywhere` (public only), `AtCallSite` (reachable
 from the expansion site, incl. `private[pkg]` - the safe default for emitted calls), `Anywhere` (no filter - for
-listing). Class-view methods (`caseFieldValuesAt`, `construct`, `constructWithSetters`) take it as `visibility`.
+listing only: the expressions built for the members it admits get around their visibility, never put them in
+generated code). Class-view methods (`caseFieldValuesAt`, `construct`, `constructWithSetters`) take it as `visibility`.
 `AtCallSite` follows Scala's access rules: `private`/`protected` are reachable anywhere inside the owner (methods,
 vals, nested classes/objects) and its companion, `private[X]`/`protected[X]` inside `X` (a package with subpackages,
 or a class/object with its companion). Stricter than the compiler on purpose: `protected` is *not* reachable from a

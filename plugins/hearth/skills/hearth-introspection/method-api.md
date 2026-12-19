@@ -54,7 +54,7 @@ static/object methods start without `OnInstance`.
 | Kind | `isConstructor`, `isVal` (also stable abstract accessors and inherited constructor vals), `isVar`, `isLazy`, `isDef`, `isImplicit` |
 | Origin | `isDeclared`, `isInherited`, `isSynthetic`, `isCaseField` (not for singletons), `isConstructorArgument` |
 | Modifiers | `isFinal`, `isAbstract`, `isOverride` (`Object` members: `true` on Scala 2, `false` on Scala 3) |
-| Visibility | `isPrivate` / `isProtected` (unqualified only), `privateWithin` / `protectedWithin` (`Some("pkg")` for `private[pkg]`), `isAvailable(Everywhere \| AtCallSite \| Anywhere)` |
+| Visibility | `isPrivate` / `isProtected` (unqualified only), `privateWithin` / `protectedWithin` (`Some("pkg")` for `private[pkg]`), `visibilityString` (since 0.4.7: `"private[pkg]"` etc. as written, or `"public"`), `isAvailable(Everywhere \| AtCallSite \| Anywhere)`. Since 0.4.7 a non-public case field reports its declared visibility also on Scala 2 (before, that of the public synthetic `b$access$1`), and `private[SomeObject]` is `Some("SomeObject")` also on Scala 3 (before, `SomeObject$`) |
 | Annotations | `annotations: List[Expr_??]`, `annotationsOfType[Ann]: List[Expr[Ann]]`, `hasAnnotationOfType[Ann]` (`<:<` matching) |
 
 ## Accessors
