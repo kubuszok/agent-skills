@@ -122,6 +122,7 @@ scalacOptions ++= Seq(
 | seconds | `30s`, `30second`, `30seconds` | seconds |
 | milliseconds | `5000ms`, `5000millis`, `5000milliseconds` | milliseconds |
 | minutes | `1m`, `1minute`, `5minutes` | minutes |
+| (after 0.4.1) anything `scala.concurrent.duration.Duration` parses | `1.5s`, `500 millis`, `2 minutes`, `1h` | as written |
 
 - In 0.4.0 a bare integer is parsed as seconds (Hearth parses `30` as a number). Users reported bare integers being
   ignored with 0.3.x; the explicit `30s` form works everywhere.
