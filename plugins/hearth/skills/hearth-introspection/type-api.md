@@ -38,7 +38,7 @@ A companion object's type (`Type[Foo.type].methods`) lists the generated case-cl
 | Group | Methods |
 |---|---|
 | Built-ins | `isPrimitive` (incl. `Unit`), `isArray`, `isIArray` (Scala 3), `isJvmBuiltIn` (primitives, `String`, arrays, `java.lang.*`), `isInJavaLangPackage`, `isTypeSystemSpecial` (`Any`, `AnyRef`, `AnyVal`, `Null`, `Nothing`) |
-| Shapes | `isTuple` (also `*:` on Scala 3), `isNamedTuple` (Scala 3.7+), `isFunction` (also classes extending `FunctionN`), `isContextFunction` (Scala 3), `isUnionType` (Scala 3), `isOpaqueType` |
+| Shapes | `isProperType` (since 0.4.7: `false` for type constructors like `List` or `F[_]` and wildcards - check it before summoning `TC[X]` for an `X` from `typeArguments`), `isTuple` (also `*:` on Scala 3), `isNamedTuple` (Scala 3.7+), `isFunction` (also classes extending `FunctionN`), `isContextFunction` (Scala 3), `isUnionType` (Scala 3), `isOpaqueType` |
 | Classes | `isClass`, `notJvmBuiltInClass`, `isPlainOldJavaObject` (non-abstract, non-sealed, non-enum class - case classes too), `isJavaBean` / `isJavaBean(visibility)` (POJO, not an object, accessible nullary constructor) |
 | Modifiers | `isAbstract`, `isFinal`, `isTrait`, `isSealed`, `isObject`, `isVal` (singleton type of a value, e.g. parameterless enum case) |
 | Case/enums | `isCase`, `isCaseClass`, `isCaseObject`, `isCaseVal`, `isJavaEnum`, `isJavaEnumValue`, `isEnumeration` (`scala.Enumeration` values) |

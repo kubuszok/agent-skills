@@ -109,13 +109,14 @@ def deriveTypeClass[A: Type]: Expr[Show[A]] = {
 - `runToExprOrFail` is the program's `main`: call it **exactly once per expansion**, at the top. Compose inner `MIO`s with `flatMap`/`MIO.scoped`; calling it again inside the same expansion throws `HearthAssertionError: ... MIO timeout is already set` (runs of other expansions the compiler starts meanwhile, e.g. a summoned macro-derived implicit, are isolated and fine). Its `timeout` defaults to **2 seconds** - large ADTs on a loaded CI exceed it (`Macro 'X' timed out after 2000ms`). Pass a larger default and let users override it via your own setting namespace:
 
 ```scala
+// -Xmacro-settings:myLib.timeout=30s (Data#asFiniteDuration since 0.4.7: "30s", "500 millis", "2 minutes", ...)
 private def macroTimeout: scala.concurrent.duration.FiniteDuration =
-  Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("timeoutSeconds"))
-    .flatMap(_.asInt).map(scala.concurrent.duration.FiniteDuration(_, "s"))
+  Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("timeout"))
+    .flatMap(_.asFiniteDuration)
     .getOrElse(scala.concurrent.duration.FiniteDuration(30, "s"))
 ```
 
-- `Environment.typedSettings` is `Either[String, Data]`: every `-Xmacro-settings` entry of **every** library is parsed into one tree, and any conflict (a key given twice, `a=1` with `a.b=2`) makes it `Left`, so `.toOption` silently drops your settings - consider logging the `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` you parse yourself.
+- `Environment.typedSettings` is `Either[String, Data]`: every `-Xmacro-settings` entry of **every** library is parsed into one tree, and any conflict (a key given twice, `a=1` with `a.b=2`) makes it `Left`, so `.toOption` silently drops your settings - consider logging the `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` - read a duration with `asFiniteDuration` (since 0.4.7), which parses what `scala.concurrent.duration.Duration` does (a bare number has no unit, so it is `None`).
 - Logging switch: an import-based marker plus a scalac option (`-Xmacro-settings:myLib.logDerivation=true`):
 
 ```scala
@@ -211,7 +212,12 @@ block that defines them and summons again where the code ends up. Scala 3 restri
 Failed searches carry `SummoningResult#reason: Option[String]` (lazy; the compiler's explanation) and
 `isCandidateMacroFailure`: a candidate whose macro *threw* - fail the derivation with that reason instead of falling back
 to structural derivation. Scala 3 only: on Scala 2 the silent search reports such a candidate as `Found` (scalac reports
-the exception where the tree is used).
+the exception where the tree is used). For the error message use `candidateMacroFailure: Option[String]` (since 0.4.7):
+the exception and its message without the stack trace that `reason` includes.
+
+An implicit the macro only summons (e.g. a marker allowing derivation) is **not a use to Scala 3's `-Wunused`**: the
+import / local `given` / private `given` providing it is reported as unused, failing `-Werror` builds. Reference the
+found expression from the generated code: `Expr.quote { val _ = Expr.splice(marker); Expr.splice(result) }`.
 
 Exclusion is top-level only in the compiler: the search for a found candidate's own implicit parameters (`Encoder[A]`
 inside a user's `Page.enc[A]`) does not ignore anything, so an *imported* auto-derivation (`import X.derived`) can be
