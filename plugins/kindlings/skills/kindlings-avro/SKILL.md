@@ -198,6 +198,13 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
 - **`null` or absent field without a default** - after 0.4.1 an `AvroTypeException: Cannot decode null as ...`; 0.4.1
   threw a `NullPointerException` for enums, fixed values and UUIDs, and decoded `null` as `0` for millisecond
   timestamps and literal types.
+- **After 0.4.1:** maps are written in the Scala map's order (golden bytes of maps change; use a `ListMap` or
+  `SortedMap` to choose it); a nested type's given `AvroSchemaFor` (or `AvroDecoder`) without an `AvroEncoder` is
+  honoured by the encoder - records built with that schema, fields put by name (0.4.1 swapped fields silently and
+  failed with `UnresolvedUnionException` under `Option`); `@avroProp` on a value class goes on a copy of the wrapped
+  type's schema (an error for a wrapped record/enum/fixed/union; 0.4.1 dropped it); `AvroIO.fromDataFile` fails on
+  timestamp/time units differing between writer and reader; decode errors are `AvroFieldDecodingException` (an
+  `AvroTypeException`) with the field path, e.g. `Customer.address.street.name: Cannot decode null as STRING`.
 - **Schema differs between writer and reader** - encoder and decoder derived with different `AvroConfig`s or
   annotations; derive both with the same config.
 - **`BigDecimal` written as a string** - Kindlings default; set `withDecimalConfig` or `@avroScalePrecision`.
