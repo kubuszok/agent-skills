@@ -153,9 +153,9 @@ Behaviour changes:
   by circe, pureconfig, sconfig, xml (encoders), fast-show-pretty, cats (`Show`/`Eq`/`Order`/`Hash`; `Semigroup`,
   `Monoid`, `Functor`, `Traverse` & co. now derive) and diff; avro and yaml write them too (as avro4s / scala-yaml).
   jsoniter / ubjson: still a compile error, as jsoniter-scala.
-- circe / jsoniter: a field whose type has a user generic instance (`implicit def enc[A: Encoder]: Encoder[Page[A]]`)
-  needing a derived dependency now uses that instance (0.4.0 silently derived the field structurally) - the JSON of
-  such fields changes. A crashing implicit macro candidate is now an error (`The implicit search for X failed because
+- circe / jsoniter / avro: a field whose type has a user generic instance (`implicit def enc[A: Encoder]: Encoder[Page[A]]`)
+  needing a derived dependency now uses that instance (0.4.0 silently derived the field structurally) - the JSON or
+  the Avro schema of such fields changes (avro: the user's schema instead of a derived record `Page__Item`). A crashing implicit macro candidate is now an error (`The implicit search for X failed because
   the macro expansion of a candidate crashed`), not "not found".
 - Scala 3, all modules: Java enum constants always in declaration order (0.4.0: referred-to constants first, so cats
   `Order`, tapir enumerations, generators, Avro ENUMs could change between builds); JDK enums whose constants the module
@@ -210,7 +210,8 @@ Fixed: avro "Method too large" (#308); scalacheck `ClassCastException` for `Eith
 `Functor` for recursive case classes, `ConsK` `ClassCastException`; circe `KindlingsCodecAsObject.derive(enumAsStrings
 = ...)` (Scala 3); untyped `val x = X.derived[A]` under an opt-in policy; tapir `PreferSchemaConfig` hint compiles.
 Also fixed: Scala 2 `Enumeration` `Arbitrary` and > 3-subtype generators; cats-tagless `Kleisli`-like case-class
-algebra fields; avro "Not in union" below a field `@avroNamespace`; Scala 2 `EmptyK` "is never used" warning.
+algebra fields; avro "Not in union" below a field `@avroNamespace`; Scala 2 `EmptyK` "is never used" warning; avro
+decoding the same `GenericRecord` twice (a bytes field read as empty the second time).
 New: `hearth.kindlings.parser.MachineStatus`; `kindlings-di-cats` for Scala Native; yaml `withAccumulatingErrors`,
 `YamlDecodingFailures`, key codecs; avro `withRoundingMode`, `@avroUnionPosition`, `AvroIO.toDataFile`/`fromDataFile`;
 jsoniter-json `JsonCodec.jsonCodec(...)`; pureconfig/sconfig Scala 3 generic tuples; sconfig `WritesMissingKeys`;
