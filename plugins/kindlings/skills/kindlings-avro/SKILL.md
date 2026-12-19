@@ -208,6 +208,14 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
 - **A field with a default hides bad data** - a value that cannot be decoded decodes to the default (as avro4s);
   after 0.4.1 `AvroConfig.withDefaultsOnlyForMissingFields` uses the default only for a missing field and fails
   (`AvroFieldDecodingException` naming the field) on an undecodable value.
+- **After 0.4.1, computed and renamed records:** `@avroField` on a parameterless `def`/`val` of a case class adds an
+  encode-only field after the constructor fields (named/typed like a field; `@fieldName`, `@avroDoc`, `@avroDefault`,
+  `@avroProp`, `@avroAlias` apply; decoders ignore it; it must be accessible where the encoder is derived) - instead
+  of a hand-written "add a field" wrapper (vulcan's `field(name, f)`). `AvroConfig.withRecordName(name)` /
+  `withRecordDoc(doc)` rename/document the record of the instance's own type at runtime (recursive references too;
+  encoded records carry the renamed schema, so unions of it resolve them; one config per instance; sealed-trait roots
+  ignore both, the doc applies to case class/object records). `withTransformTypeNames(f)` renames every derived
+  record/enum/fixed type (not `@avroName` nor `withRecordName`).
 - **Schema differs between writer and reader** - encoder and decoder derived with different `AvroConfig`s or
   annotations; derive both with the same config.
 - **`BigDecimal` written as a string** - Kindlings default; set `withDecimalConfig` or `@avroScalePrecision`.
