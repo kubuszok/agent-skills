@@ -133,6 +133,9 @@ Behaviour changes (code that compiled may stop compiling, on purpose):
 - all modules, Scala 3: an ambiguous search for the user's instance is a compile error, `The implicit search for X is
   ambiguous` (0.4.1 derived `X` and ignored the user's instances). Keep one instance. avro: an encoder plus a decoder
   for a field type supply its schema.
+- avro: map entries are written in the Scala map's iteration order (bytes of multi-entry maps change; readers are not
+  affected); decode errors are `AvroFieldDecodingException` (still an `AvroTypeException`) whose message starts with
+  the field path; a nested type's given `AvroSchemaFor` is used for its records (fields by name).
 - derivation policy: the opt-in marker is referenced by the derived code - no `-Wunused` warning for its import, and
   `hearth.kindlings.*.policy` must stay in fat JARs.
 - all modules: an encoder / `Show` / `Eq` / `Diff` / `Cogen` / ... of a case class with a `private val` (or
