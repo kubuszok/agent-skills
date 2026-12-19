@@ -195,6 +195,9 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   compiled earlier); after 0.4.1 they may be named and in any order (`@avroScalePrecision(scale = 2, precision = 10)`),
   and an argument that cannot be read is a compile error (0.4.1 ignored the annotation). Scala 2 loses a named
   argument that is not a literal (compiler warning): write it by position.
+- **`null` or absent field without a default** - after 0.4.1 an `AvroTypeException: Cannot decode null as ...`; 0.4.1
+  threw a `NullPointerException` for enums, fixed values and UUIDs, and decoded `null` as `0` for millisecond
+  timestamps and literal types.
 - **Schema differs between writer and reader** - encoder and decoder derived with different `AvroConfig`s or
   annotations; derive both with the same config.
 - **`BigDecimal` written as a string** - Kindlings default; set `withDecimalConfig` or `@avroScalePrecision`.
