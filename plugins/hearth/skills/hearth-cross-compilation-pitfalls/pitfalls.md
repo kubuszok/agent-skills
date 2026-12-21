@@ -1,4 +1,4 @@
-# Hearth cross-compilation pitfalls - details (Hearth 0.4.6)
+# Hearth cross-compilation pitfalls - details (Hearth 0.4.7)
 
 Each entry: symptom, platform, cause, fix. Index in [SKILL.md](SKILL.md).
 

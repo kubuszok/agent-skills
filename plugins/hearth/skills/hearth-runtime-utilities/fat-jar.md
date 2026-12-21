@@ -2,7 +2,7 @@
 
 Summary of the FAQ entry "Which parts of Hearth end up in my application at runtime? Can I remove the rest from a fat
 JAR?". That entry was added to Hearth's docs in 0.4.6:
-https://scala-hearth.readthedocs.io/en/0.4.6/faq/#which-parts-of-hearth-end-up-in-my-application-at-runtime-can-i-remove-the-rest-from-a-fat-jar
+https://scala-hearth.readthedocs.io/en/0.4.7/faq/#which-parts-of-hearth-end-up-in-my-application-at-runtime-can-i-remove-the-rest-from-a-fat-jar
 (older versioned docs do not have it). The package layout it describes is the same in 0.4.5.
 
 Libraries built with Hearth depend on it in the normal `Compile` scope, so Hearth is on the runtime classpath and in

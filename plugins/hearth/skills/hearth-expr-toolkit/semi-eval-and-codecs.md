@@ -1,6 +1,6 @@
-# semiEval, semiQuote and codecs - reference (Hearth 0.4.6)
+# semiEval, semiQuote and codecs - reference (Hearth 0.4.7)
 
-Verified against the 0.4.6 sources ([Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), the `SemiEval` objects in [ExprsScala2.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala-2/hearth/typed/ExprsScala2.scala) / [ExprsScala3.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala-3/hearth/typed/ExprsScala3.scala)) and compile-checked with Scala 3.3.7 and 2.13.16.
+Verified against the 0.4.7 sources ([Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), the `SemiEval` objects in [ExprsScala2.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala-2/hearth/typed/ExprsScala2.scala) / [ExprsScala3.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala-3/hearth/typed/ExprsScala3.scala)) and compile-checked with Scala 3.3.7 and 2.13.16.
 
 ## Signatures
 

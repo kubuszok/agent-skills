@@ -12,14 +12,14 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.6"
+  library-version: "0.4.7"
 ---
 
 # Hearth: case classes, enums, singletons, named tuples
 
 Hearth's views over data types. All `parse` methods return `ClassViewResult[V]` (`.toOption`, `.toEither` with the reason) - use the reason as the `Rule.yielded(...)` message.
 
-**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#class (replace `0.4.6`).
+**Version.** Written for Hearth 0.4.7. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#class (replace `0.4.7`).
 
 Imports: `hearth.fp.effect.*`, `hearth.fp.instances.*`, `hearth.fp.syntax.*`; code lives in `trait X { this: MacroCommons => }`.
 
@@ -189,5 +189,5 @@ parameters (`type R[A] = (A, Option[R[A]])`).
 
 ## Reference
 
-- Docs: [Class views](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#class), [Method / calling methods](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#method), [annotations](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#reading-annotation-arguments), [union types](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#union-types-scala-3-only).
+- Docs: [Class views](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#class), [Method / calling methods](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#method), [annotations](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#reading-annotation-arguments), [union types](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#union-types-scala-3-only).
 - Kindlings 0.4.0: [FastShowPretty case class rule](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/rules/FastShowPrettyHandleAsCaseClassRule.scala), [enum rule](https://github.com/kubuszok/kindlings/blob/0.4.0/fast-show-pretty/src/main/scala/hearth/kindlings/fastshowpretty/internal/compiletime/rules/FastShowPrettyHandleAsEnumRule.scala), decoder construction in [circe DecoderMacrosImpl](https://github.com/kubuszok/kindlings/blob/0.4.0/circe-derivation/src/main/scala/hearth/kindlings/circederivation/internal/compiletime/DecoderMacrosImpl.scala), two-value enum comparison in [cats-derivation rules](https://github.com/kubuszok/kindlings/tree/0.4.0/cats-derivation/src/main/scala/hearth/kindlings/catsderivation/internal/compiletime/rules).

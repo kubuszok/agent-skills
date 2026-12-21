@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: hearth
-  library-version: "0.4.6"
+  library-version: "0.4.7"
 ---
 
 # Hearth expression toolkit
@@ -22,7 +22,7 @@ Utilities for building expressions inside a macro and for moving data between th
 the macro computed into code (`Expr(value)`, `semiQuote`), read a value the user wrote back into the macro
 (`expr.value`, `semiEval`), and assemble `match`es, local vals and varargs without knowing the types upfront.
 
-**Version.** Written for Hearth 0.4.6. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#expression-operations (replace `0.4.6`).
+**Version.** Written for Hearth 0.4.7. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#expression-operations (replace `0.4.7`).
 
 All APIs are members of `MacroCommons` (code lives in `trait X { this: MacroCommons => ... }`). Long tables (built-in
 codecs, everything `semiEval` handles, error messages) are in [semi-eval-and-codecs.md](semi-eval-and-codecs.md).
@@ -214,5 +214,5 @@ real type parameter (see `hearth-cross-quotes`).
 
 ## Reference
 
-- Docs: [Expression operations](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#expression-operations), [semiEval](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#exprsemieval), [semiQuote](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#semiquote), [ExprCodec](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#exprcodec), [TypeCodec](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#typecodec), [Existential types](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#existential-types), [VarArgs](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#varargs), [FreshName](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#freshname), [MatchCase](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#matchcase), [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.6/basic-utilities/#valdefs).
-- Sources: [Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), [Existentials.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth/src/main/scala/hearth/typed/Existentials.scala); override examples in [ExprCodecFixturesImpl.scala](https://github.com/kubuszok/hearth/blob/0.4.6/hearth-tests/src/main/scala/hearth/typed/ExprCodecFixturesImpl.scala).
+- Docs: [Expression operations](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#expression-operations), [semiEval](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#exprsemieval), [semiQuote](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#semiquote), [ExprCodec](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#exprcodec), [TypeCodec](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#typecodec), [Existential types](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#existential-types), [VarArgs](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#varargs), [FreshName](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#freshname), [MatchCase](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#matchcase), [ValDefs](https://scala-hearth.readthedocs.io/en/0.4.7/basic-utilities/#valdefs).
+- Sources: [Exprs.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala/hearth/typed/Exprs.scala), [ExprCodecDerivation.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala/hearth/typed/ExprCodecDerivation.scala), [Existentials.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth/src/main/scala/hearth/typed/Existentials.scala); override examples in [ExprCodecFixturesImpl.scala](https://github.com/kubuszok/hearth/blob/0.4.7/hearth-tests/src/main/scala/hearth/typed/ExprCodecFixturesImpl.scala).
