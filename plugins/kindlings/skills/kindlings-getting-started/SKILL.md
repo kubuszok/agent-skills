@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Getting started with Kindlings
@@ -23,14 +23,14 @@ Kindlings re-implements the *derivation layer* of popular Scala libraries with
 Native. You keep using the upstream library (circe's `asJson`, jsoniter's `writeToString`, pureconfig's
 `ConfigSource`, tapir endpoints...) - Kindlings only produces the instances.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/> (swap `0.4.0` for the version in use). Before 0.4.0 several wire formats
+<https://kindlings.readthedocs.io/en/0.4.2/> (swap `0.4.0` for the version in use). Before 0.4.0 several wire formats
 and APIs differed - see the `kindlings-migration` skill.
 
 ## Modules
 
-All artifacts are `"com.kubuszok" %% "<artifact>" % "0.4.0"`; all packages start with `hearth.kindlings.`.
+All artifacts are `"com.kubuszok" %% "<artifact>" % "0.4.2"`; all packages start with `hearth.kindlings.`.
 
 | Artifact | Package | Entry points (type classes) | Replaces | Skill |
 |---|---|---|---|---|
@@ -75,13 +75,13 @@ Each module depends on the upstream *core* library (e.g. `circe-core`, `jsoniter
 
 ```scala
 // sbt, JVM-only project
-libraryDependencies += "com.kubuszok" %% "kindlings-circe-derivation" % "0.4.0"
+libraryDependencies += "com.kubuszok" %% "kindlings-circe-derivation" % "0.4.2"
 // sbt, Scala.js / Scala Native / crossProject
-libraryDependencies += "com.kubuszok" %%% "kindlings-circe-derivation" % "0.4.0"
+libraryDependencies += "com.kubuszok" %%% "kindlings-circe-derivation" % "0.4.2"
 // test-only modules: kindlings-mock always; kindlings-scalacheck-derivation and kindlings-diff-derivation
 // unless production code uses them (e.g. diffs for audit logs)
-libraryDependencies += "com.kubuszok" %%% "kindlings-mock" % "0.4.0" % Test
-libraryDependencies += "com.kubuszok" %%% "kindlings-scalacheck-derivation" % "0.4.0" % Test
+libraryDependencies += "com.kubuszok" %%% "kindlings-mock" % "0.4.2" % Test
+libraryDependencies += "com.kubuszok" %%% "kindlings-scalacheck-derivation" % "0.4.2" % Test
 ```
 
 Depend only on the modules from the table above. `kindlings-derivation-commons`, `kindlings-macro-commons` and
@@ -90,12 +90,12 @@ them yourself. For what is needed at runtime and how to strip the macro code fro
 [runtime-footprint.md](runtime-footprint.md).
 
 ```scala
-// Mill 1.x (Mill 0.11/0.12: `def ivyDeps = Agg(ivy"...")`); use `::0.4.0` (double colon) in Scala.js/Native modules
-def mvnDeps = Seq(mvn"com.kubuszok::kindlings-circe-derivation:0.4.0")
+// Mill 1.x (Mill 0.11/0.12: `def ivyDeps = Agg(ivy"...")`); use `::0.4.2` (double colon) in Scala.js/Native modules
+def mvnDeps = Seq(mvn"com.kubuszok::kindlings-circe-derivation:0.4.2")
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-circe-derivation:0.4.0
+//> using dep com.kubuszok::kindlings-circe-derivation:0.4.2
 ```
 
 ## The shared API shape
@@ -249,5 +249,5 @@ jar is on the compile classpath - no import, no config. See `kindlings-integrati
 - Restricting where derivation may happen: `kindlings-derivation-policy`.
 - refined / Iron / neotype / scala-newtype / cats data types: `kindlings-integrations`.
 
-Docs: <https://kindlings.readthedocs.io/en/0.4.1/> - FAQ: <https://kindlings.readthedocs.io/en/0.4.1/faq/> - source:
+Docs: <https://kindlings.readthedocs.io/en/0.4.2/> - FAQ: <https://kindlings.readthedocs.io/en/0.4.2/faq/> - source:
 <https://github.com/kubuszok/kindlings/tree/0.4.0>.

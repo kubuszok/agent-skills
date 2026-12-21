@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings FastShowPretty (`kindlings-fast-show-pretty`)
@@ -20,18 +20,18 @@ Kindlings' own pretty-printer: renders case classes, sealed traits, enums, colle
 indented, multi-line, Scala-literal-like text (quoted and escaped strings, typed numeric literals). Not a cats
 type class - for `cats.Show` / kittens-style `ShowPretty` see `kindlings-cats`.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/fast-show-pretty/>.
+<https://kindlings.readthedocs.io/en/0.4.2/fast-show-pretty/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-fast-show-pretty" % "0.4.0" // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-fast-show-pretty" % "0.4.2" // %% on JVM-only builds
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-fast-show-pretty:0.4.0
+//> using dep com.kubuszok::kindlings-fast-show-pretty:0.4.2
 ```
 
 No other runtime dependencies. JVM, Scala.js, Scala Native; Scala 2.13 and 3.
@@ -127,7 +127,7 @@ configurable indentation and the ADT type ascription; it does not need cats.
 - **Output too long for logs**: it is always multi-line; there is no width-based folding.
 - **`render` without a config**: there is no default argument - pass `RenderConfig.Default`.
 - **`private val` constructor fields missing** (0.4.0) - rendered like other fields since 0.4.1, as a case class
-  `toString` shows them. After 0.4.1 only when derived in the class or its companion object (elsewhere a compile
+  `toString` shows them. Since 0.4.2 only when derived in the class or its companion object (elsewhere a compile
   error naming the field).
 
 ## Debugging, timeouts, policy
@@ -145,5 +145,5 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`.
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/fast-show-pretty/>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/fast-show-pretty/>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/fast-show-pretty/src/main>

@@ -1,4 +1,4 @@
-# kindlings-jsoniter-json and kindlings-tapir-openapi-jsoniter (Kindlings 0.4.1)
+# kindlings-jsoniter-json and kindlings-tapir-openapi-jsoniter (Kindlings 0.4.2)
 
 Two small companion artifacts for jsoniter-scala users who do not want circe/cats on the classpath. Neither one is a
 derivation macro.
@@ -6,7 +6,7 @@ derivation macro.
 ## kindlings-jsoniter-json: a JSON AST for jsoniter-scala
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-jsoniter-json" % "0.4.0" // JVM / JS / Native
+libraryDependencies += "com.kubuszok" %%% "kindlings-jsoniter-json" % "0.4.2" // JVM / JS / Native
 ```
 
 Only dependency: `jsoniter-scala-core`. Replaces circe's `Json` + jsoniter-scala-circe when you only need a raw JSON
@@ -63,7 +63,7 @@ equality is structural (numbers by text, objects by ordered fields); `toDouble`/
 ## kindlings-tapir-openapi-jsoniter: OpenAPI docs to JSON without circe
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "kindlings-tapir-openapi-jsoniter" % "0.4.0"
+libraryDependencies += "com.kubuszok" %% "kindlings-tapir-openapi-jsoniter" % "0.4.2"
 ```
 
 Hand-written jsoniter codecs for the whole sttp-apispec OpenAPI / JSON Schema model, byte-for-byte compatible with
@@ -95,5 +95,5 @@ def render(doc: sttp.apispec.openapi.OpenAPI): String = writeToString(doc)
 `OpenApiJsoniter.custom(openApi30Flag, anyEncoding)` builds other combinations. Schemas themselves come from tapir; to
 derive them with Kindlings (matching a `JsoniterConfig`), see the `kindlings-tapir-schema` skill.
 
-Docs: https://kindlings.readthedocs.io/en/0.4.1/jsoniter-json/ and
-https://kindlings.readthedocs.io/en/0.4.1/tapir-openapi-jsoniter/
+Docs: https://kindlings.readthedocs.io/en/0.4.2/jsoniter-json/ and
+https://kindlings.readthedocs.io/en/0.4.2/tapir-openapi-jsoniter/

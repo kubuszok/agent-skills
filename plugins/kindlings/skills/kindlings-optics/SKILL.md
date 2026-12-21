@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings Optics (`kindlings-optics`)
@@ -22,18 +22,18 @@ metadata:
 It is an independent reimplementation of the [quicklens](https://github.com/softwaremill/quicklens) DSL (same names),
 with no reflection and no dependency on quicklens.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/optics/>.
+<https://kindlings.readthedocs.io/en/0.4.2/optics/>.
 
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-optics" % "0.4.0"
+libraryDependencies += "com.kubuszok" %%% "kindlings-optics" % "0.4.2"
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-optics:0.4.0
+//> using dep com.kubuszok::kindlings-optics:0.4.2
 ```
 
 Scala 2.13 and 3; JVM, Scala.js, Scala Native. There is **no** `kindlings-optics-cats` artifact: cats collections work
@@ -124,7 +124,7 @@ Add `kindlings-cats-integration` (no extra import) and `.each` works over `NonEm
 `NonEmptyChain`, `Chain` and `NonEmptyMap` values:
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-cats-integration" % "0.4.0"
+libraryDependencies += "com.kubuszok" %%% "kindlings-cats-integration" % "0.4.2"
 ```
 
 Any custom container works once it has a Hearth `IsCollection`/`IsMap` provider on the classpath; there is no
@@ -175,6 +175,6 @@ the generated code. No derivation timeout or derivation policy applies. For gene
 
 ## Links
 
-- Guide: <https://kindlings.readthedocs.io/en/0.4.1/optics/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#optics>
+- Guide: <https://kindlings.readthedocs.io/en/0.4.2/optics/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#optics>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/optics>

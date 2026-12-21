@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings XML derivation (`kindlings-xml-derivation`)
@@ -21,18 +21,18 @@ metadata:
 Kindlings' own XML type classes (no upstream library to replace): `XmlEncoder[A]` produces a `scala.xml.Elem`,
 `XmlDecoder[A]` reads one into `Either[XmlDecodingError, A]`. Fields map to child elements, attributes or text content.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/xml-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/xml-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-xml-derivation" % "0.4.0" // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-xml-derivation" % "0.4.2" // %% on JVM-only builds
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-xml-derivation:0.4.0
+//> using dep com.kubuszok::kindlings-xml-derivation:0.4.2
 ```
 
 `org.scala-lang.modules::scala-xml` (2.5.0) and `com.kubuszok::scala-sax-parser` (0.1.1, used for parsing strings on
@@ -219,7 +219,7 @@ Unknown extra child elements are ignored; the root element's own name is not che
 - **0.4.0 only (fixed in 0.4.1, breaking)**: `withEnumAsStrings` had no effect; `@xmlWrapper` / `@xmlUnwrapped`
   were ignored (remove them to keep the `<field><item>..` format); `@xmlAttribute` on a non-text field wrote its
   `toString`; `withNoDiscriminator` and nested sealed traits wrote output that did not decode; fields next to
-  `@xmlContent` were dropped; `private val` constructor fields were not written (after 0.4.1 they are written when the
+  `@xmlContent` were dropped; `private val` constructor fields were not written (since 0.4.2 they are written when the
   encoder is derived in the class or its companion object, elsewhere a compile error).
 - **New compile errors since 0.4.1** (each names the field): `@xmlAttribute needs a single text value, X is not one` -
   remove the annotation (child element) or provide an `XmlEncoder`/`XmlDecoder`; `next to @xmlContent the other fields
@@ -247,6 +247,6 @@ cats collections).
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/xml-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#xml-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/xml-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#xml-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/xml-derivation/src/main>

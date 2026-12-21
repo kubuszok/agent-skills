@@ -122,7 +122,7 @@ codes.
 
 circe-derivation: no semantic changes beyond the Scala 2 subtype order.
 
-## 0.4.1 -> next release (unreleased, on Kindlings master)
+## 0.4.1 -> 0.4.2 (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
 
 Behaviour changes (code that compiled may stop compiling, on purpose):
 
@@ -143,6 +143,19 @@ Behaviour changes (code that compiled may stop compiling, on purpose):
   object no longer compiles (0.4.1 read the field with `productElement`). Move the instance into the companion object.
 - cats: `Eq`/`Order`/`PartialOrder`/`Hash` of a case class with a collection field whose elements have no instance
   (`case class Tree(children: List[Tree])`) compare/hash every element (0.4.0 compared only the first).
+- all modules: a `sealed class` that is neither `abstract` nor a case class is a compile error for encoders, `Show`,
+  `Eq`, ... (its own instances were a `MatchError`). Make it `abstract` or provide an instance. jsoniter / ubjson: an
+  error only when it is nested in another sealed type.
+- circe, xml, jsoniter, ubjson, tapir: a nested `sealed case class` is a subtype of its own. circe / xml, Scala 3:
+  subtypes impossible for the type arguments (`case class GStr() extends G[String]` for `G[Int]`) are not read.
+- jsoniter / ubjson: subtypes sharing a simple name are a `Duplicated discriminator` compile error (one was silently
+  dropped); use `@named` or `adtLeafClassNameMapper`.
+- tapir: the schema of `kindlings-jsoniter-json`'s `Json` is `Schema.any` (was a `oneOf` that no value matched).
+- diff: a snapshot renders a collection with `toString`, not as `::`.
+
+New: pureconfig / sconfig `Map[K, V]` with non-`String` keys (#416). Fixed: sealed traits with hundreds of subtypes
+(#409). Requires Hearth 0.4.7, which on Scala 2 no longer brings `scala-reflect` transitively: if your own macros need
+it, add `"org.scala-lang" % "scala-reflect" % scalaVersion.value % Provided`.
 
 ## 0.4.0 -> 0.4.1 (binary compatible, MiMa-checked against 0.4.0; recompile to get the changes)
 

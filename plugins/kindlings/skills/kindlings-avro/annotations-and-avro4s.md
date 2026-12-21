@@ -1,4 +1,4 @@
-# kindlings-avro: annotations and avro4s mapping (Kindlings 0.4.1)
+# kindlings-avro: annotations and avro4s mapping (Kindlings 0.4.2)
 
 All annotations: `import hearth.kindlings.avroderivation.annotations._`.
 
@@ -52,4 +52,4 @@ enumeration object), `Either` -> UNION, `Option` -> UNION(null, T), `Array[Byte]
 recursive types, generic record names `Name__A_B`. Extra: Scala 3 named tuples, union types, literal types, opaque
 types; refined/iron/neotype/newtype via Kindlings integration modules.
 
-Source of truth: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#avro-derivation
+Source of truth: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#avro-derivation

@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings Diff (`kindlings-diff-derivation`)
@@ -19,18 +19,18 @@ metadata:
 Kindlings' own type class `Diff[A]`: compares two values structurally and returns a `DiffResult` tree (field-by-field
 for case classes, Myers shortest-edit-script for sequences, line → word → char for strings) that `DiffRenderer` prints.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/diff-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/diff-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-diff-derivation" % "0.4.0" % Test // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-diff-derivation" % "0.4.2" % Test // %% on JVM-only builds
 ```
 
 ```scala
-//> using test.dep com.kubuszok::kindlings-diff-derivation:0.4.0
+//> using test.dep com.kubuszok::kindlings-diff-derivation:0.4.2
 ```
 
 No other runtime dependencies. JVM, Scala.js, Scala Native; Scala 2.13 and 3.
@@ -129,7 +129,7 @@ fields. Cats collections (`NonEmptyList`, ...) work with `kindlings-cats-integra
   element names still contained ANSI codes under `RenderConfig.plain`, and nested entries of sequences/maps/sets were
   not indented under their `+`/`-` marker (both fixed in 0.4.1).
 - **Values differing only in a `private val` constructor field reported identical** (0.4.0) - such fields are compared
-  since 0.4.1 (as difflicious / diffx); after 0.4.1 only when the `Diff` is derived in the class or its companion
+  since 0.4.1 (as difflicious / diffx); since 0.4.2 only when the `Diff` is derived in the class or its companion
   object (elsewhere a compile error naming the field).
 - **`Diff.derived` inferred as `Nothing`/`Any`** (error "type parameter was inferred as ..."): pass the type explicitly.
 
@@ -145,6 +145,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`.
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/diff-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#diff-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/diff-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#diff-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/diff-derivation/src/main>

@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Testing code that uses Kindlings-derived instances
@@ -21,7 +21,7 @@ metadata:
 What to test when codecs, generators and other instances are derived by Kindlings, and how: golden tests, round-trip
 properties, readable failures, differential tests during a migration, compile-time tests, CI settings.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
 <https://kindlings.readthedocs.io/en/latest/testing/>. Module details live in other skills: `kindlings-scalacheck`
 (Arbitrary/Shrink/Cogen), `kindlings-diff` (Diff API), `kindlings-migration` (upstream differences),
@@ -33,14 +33,14 @@ Version: written for Kindlings 0.4.1. Check the version in the user's build (`bu
 libraryDependencies ++= Seq(
   "org.scalameta" %% "munit"                           % "1.3.6" % Test,
   "org.scalameta" %% "munit-scalacheck"                % "1.3.1" % Test,
-  "com.kubuszok"  %% "kindlings-scalacheck-derivation" % "0.4.0" % Test, // %%% on Scala.js / Native
-  "com.kubuszok"  %% "kindlings-diff-derivation"       % "0.4.0" % Test
+  "com.kubuszok"  %% "kindlings-scalacheck-derivation" % "0.4.2" % Test, // %%% on Scala.js / Native
+  "com.kubuszok"  %% "kindlings-diff-derivation"       % "0.4.2" % Test
 )
 ```
 
 ```scala
-//> using test.dep com.kubuszok::kindlings-scalacheck-derivation:0.4.0
-//> using test.dep com.kubuszok::kindlings-diff-derivation:0.4.0
+//> using test.dep com.kubuszok::kindlings-scalacheck-derivation:0.4.2
+//> using test.dep com.kubuszok::kindlings-diff-derivation:0.4.2
 ```
 
 ScalaTest instead: `org.scalatest::scalatest:3.2.19` + `org.scalatestplus::scalacheck-1-18:3.2.19.0` (works with the
@@ -269,5 +269,5 @@ Test sources derive a lot at once (`Arbitrary`, `Shrink`, `Diff` for the whole m
 
 - User guide: <https://kindlings.readthedocs.io/en/latest/testing/>
 - Golden/round-trip background: FAQ "Why not separate automatic and semi-automatic derivation?"
-  <https://kindlings.readthedocs.io/en/0.4.1/faq/>
-- Feature parity (expected differences from upstream): <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/>
+  <https://kindlings.readthedocs.io/en/0.4.2/faq/>
+- Feature parity (expected differences from upstream): <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/>

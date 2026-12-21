@@ -12,7 +12,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings UBJSON derivation (`kindlings-ubjson-derivation`)
@@ -21,18 +21,18 @@ A self-contained [UBJSON](https://ubjson.org/) library: a streaming `UBJsonWrite
 derivation of `UBJsonValueCodec[A]`. Encoding rules and config mirror jsoniter-scala's `CodecMakerConfig` (and
 `kindlings-jsoniter`), applied to typed binary values. No upstream library is replaced.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/ubjson-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/ubjson-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-ubjson-derivation" % "0.4.0" // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-ubjson-derivation" % "0.4.2" // %% on JVM-only builds
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-ubjson-derivation:0.4.0
+//> using dep com.kubuszok::kindlings-ubjson-derivation:0.4.2
 ```
 
 No other runtime dependency. JVM, Scala.js, Scala Native; Scala 2.13 and 3.
@@ -167,6 +167,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`, `ki
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/ubjson-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#ubjson-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/ubjson-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#ubjson-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/ubjson-derivation/src/main>

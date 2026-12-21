@@ -2,7 +2,7 @@
 
 ```scala
 // sbt - JVM and Scala.js in 0.4.0; also Scala Native since 0.4.1
-libraryDependencies += "com.kubuszok" %%% "kindlings-di-cats" % "0.4.0"
+libraryDependencies += "com.kubuszok" %%% "kindlings-di-cats" % "0.4.2"
 ```
 
 ```scala

@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings ScalaCheck derivation (`kindlings-scalacheck-derivation`)
@@ -21,21 +21,21 @@ metadata:
 Compile-time derivation of `org.scalacheck.Arbitrary`, `Cogen` and `Shrink` for case classes, sealed traits, Scala 3
 enums, Java enums and more, with one API on Scala 2.13 and 3. No configuration class and no annotations.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/scalacheck-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/scalacheck-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-scalacheck-derivation" % "0.4.0" % Test // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-scalacheck-derivation" % "0.4.2" % Test // %% on JVM-only builds
 ```
 
 ```scala
-//> using test.dep com.kubuszok::kindlings-scalacheck-derivation:0.4.0
+//> using test.dep com.kubuszok::kindlings-scalacheck-derivation:0.4.2
 ```
 
-`org.scalacheck::scalacheck` (1.20.0 at Kindlings 0.4.1) comes in transitively; ScalaCheck's own instances (whatever
+`org.scalacheck::scalacheck` (1.20.0 at Kindlings 0.4.2) comes in transitively; ScalaCheck's own instances (whatever
 version is on the classpath) are used for primitives, `String`, `java.time.*`, durations, `UUID`, ...
 
 ## Usage
@@ -163,6 +163,6 @@ cats collections).
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/scalacheck-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#scalacheck-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/scalacheck-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#scalacheck-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/scalacheck-derivation/src/main>

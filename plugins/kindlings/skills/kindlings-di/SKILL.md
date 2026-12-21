@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings DI (`kindlings-di`, `kindlings-di-cats`)
@@ -22,20 +22,20 @@ Compile-time dependency injection: `wire[A]` and friends look at the enclosing l
 plain constructor calls (no reflection, no runtime container). `kindlings-di-cats` adds `DICats.wireResource`, which
 composes Cats-Effect `Resource`s into one `Resource[F, A]`.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/di/> and <https://kindlings.readthedocs.io/en/0.4.1/di-cats/>.
+<https://kindlings.readthedocs.io/en/0.4.2/di/> and <https://kindlings.readthedocs.io/en/0.4.2/di-cats/>.
 
 ## Dependencies
 
 ```scala
 // sbt (use %% on JVM-only projects)
-libraryDependencies += "com.kubuszok" %%% "kindlings-di"      % "0.4.0"
-libraryDependencies += "com.kubuszok" %%% "kindlings-di-cats" % "0.4.0" // optional, Resource wiring
+libraryDependencies += "com.kubuszok" %%% "kindlings-di"      % "0.4.2"
+libraryDependencies += "com.kubuszok" %%% "kindlings-di-cats" % "0.4.2" // optional, Resource wiring
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-di:0.4.0
+//> using dep com.kubuszok::kindlings-di:0.4.2
 ```
 
 - `kindlings-di`: Scala 2.13 and 3, JVM, Scala.js, Scala Native. Pulls in `com.softwaremill.common::tagging`
@@ -268,8 +268,8 @@ scalacOptions += "-Xmacro-settings:di.logWiring=tree"
 
 ## Links
 
-- DI guide: <https://kindlings.readthedocs.io/en/0.4.1/di/>
-- di-cats guide: <https://kindlings.readthedocs.io/en/0.4.1/di-cats/>
-- Debugging: <https://kindlings.readthedocs.io/en/0.4.1/debugging/>
+- DI guide: <https://kindlings.readthedocs.io/en/0.4.2/di/>
+- di-cats guide: <https://kindlings.readthedocs.io/en/0.4.2/di-cats/>
+- Debugging: <https://kindlings.readthedocs.io/en/0.4.2/debugging/>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/di> and
   <https://github.com/kubuszok/kindlings/tree/0.4.0/di-cats>

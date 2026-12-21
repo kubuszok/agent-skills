@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings circe derivation
@@ -22,9 +22,9 @@ Derives circe `Encoder` / `Encoder.AsObject` / `Decoder` / `Codec.AsObject` for 
 enums, Java enums, named tuples, opaque types and more, with one API on Scala 2.13 and Scala 3. It replaces only the
 *derivation* layer: keep using circe itself (`asJson`, `io.circe.parser.decode`, `Json`, cursors, ...).
 
-**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.1/circe-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.2/circe-derivation/ (replace `0.4.2` with the version used).
 
 Generic topics live in sibling skills: setup and "sanely-automatic" basics in `kindlings-getting-started`, compile
 errors / timeouts / debug output in `kindlings-troubleshooting`, opt-in-only derivation in `kindlings-derivation-policy`,
@@ -33,9 +33,9 @@ step-by-step upstream migration in `kindlings-migration`, refined/iron/cats coll
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "kindlings-circe-derivation" % "0.4.0"   // JVM
-libraryDependencies += "com.kubuszok" %%% "kindlings-circe-derivation" % "0.4.0"  // JVM / Scala.js / Scala Native
-//> using dep com.kubuszok::kindlings-circe-derivation:0.4.0
+libraryDependencies += "com.kubuszok" %% "kindlings-circe-derivation" % "0.4.2"   // JVM
+libraryDependencies += "com.kubuszok" %%% "kindlings-circe-derivation" % "0.4.2"  // JVM / Scala.js / Scala Native
+//> using dep com.kubuszok::kindlings-circe-derivation:0.4.2
 ```
 
 `circe-core` comes transitively; add `circe-parser` yourself if you parse strings. **Remove** `circe-generic` /
@@ -138,7 +138,8 @@ Annotations (`import hearth.kindlings.circederivation.annotations._`):
 | same with `withoutValueClassUnwrapping` | `{"v":5}` | |
 | tuple `(1, "a")` | `[1,"a"]` | |
 
-Nested sealed hierarchies are flattened (a leaf is written under its own name), as in circe's Scala 3 derivation.
+Nested sealed hierarchies are flattened (a leaf is written under its own name), as in circe's Scala 3 derivation. A
+nested type with its own hand-written instance is written with it, under the nested type's name.
 
 Decoding rules:
 
@@ -232,7 +233,7 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
   implicit macro (yours or a library's) threw while Kindlings searched for `X`; the message contains the exception.
   Kindlings stops instead of silently deriving `X` structurally. Fix the crashing macro or provide `X` as a value.
 - **`private val` constructor fields** are encoded and decoded like other fields (as circe-generic); 0.4.0 left them
-  out of the JSON. After 0.4.1 the encoder must be derived in the class or its companion object (elsewhere a compile
+  out of the JSON. Since 0.4.2 the encoder must be derived in the class or its companion object (elsewhere a compile
   error naming the field) - a difference from circe-generic.
 - **Generic types on Scala 3**: `case class Box[A](a: A) derives KindlingsEncoder` asks for `KindlingsEncoder[A]` for
   each type argument; built-in types are handled (fixed bug #206 encoded `String` as an array of chars in older
@@ -246,6 +247,6 @@ Scala 3 rules. Add golden (round-trip + fixed JSON) tests for every type on the 
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.1/circe-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#circe-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.2/circe-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#circe-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/circe-derivation/src/main

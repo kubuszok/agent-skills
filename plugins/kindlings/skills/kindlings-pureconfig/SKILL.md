@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings PureConfig derivation
@@ -25,9 +25,9 @@ generic derivation: keep using `pureconfig.ConfigSource` and PureConfig's built-
 `java.time`, `FiniteDuration`, `URI`, `Path`, ...), which are found by implicit search. **JVM only** (Typesafe Config
 is JVM-only); for Scala.js / Scala Native use `kindlings-sconfig`.
 
-**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.1/pureconfig-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.2/pureconfig-derivation/ (replace `0.4.2` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting` (errors, timeouts, debug output),
 `kindlings-derivation-policy`, `kindlings-migration`, `kindlings-integrations` (refined/iron/neotype/newtype, cats).
@@ -35,8 +35,8 @@ Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting` (errors
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "kindlings-pureconfig-derivation" % "0.4.0" // %% only: JVM
-//> using dep com.kubuszok::kindlings-pureconfig-derivation:0.4.0
+libraryDependencies += "com.kubuszok" %% "kindlings-pureconfig-derivation" % "0.4.2" // %% only: JVM
+//> using dep com.kubuszok::kindlings-pureconfig-derivation:0.4.2
 ```
 
 `pureconfig-core` and `pureconfig-generic-base` (failure types only, no Shapeless/Magnolia) come transitively. Remove
@@ -138,6 +138,11 @@ sealed subtype (wins over transforms and hints); `@transientField` skips a field
   reader/writer, as upstream (since 0.4.1; 0.4.0 resolved them on every read/write) - a user `implicit def` returning
   a new instance per call is evaluated once per derived instance.
 
+**Maps:** since 0.4.2 `Map[K, V]` works for any `K` with a key codec (0.4.0 and 0.4.1: `Map key type K is not String`):
+your `KindlingsConfigKeyReader[K]` / `KindlingsConfigKeyWriter[K]` in scope, else a built-in one (`Boolean`, `Char`, numbers, `BigInt`,
+`BigDecimal`), else a derived one (value types, whose smart constructor validates the key, and enums of case objects).
+`Map[String, V]` uses upstream's `mapReader` / `mapWriter`. A key that cannot be read fails under that key.
+
 Since 0.4.1 (as upstream):
 
 - **Tuples are HOCON lists** (`(true, 5)` is `[true, 5]`; `WrongSizeList` for another size, element failures at their
@@ -150,7 +155,7 @@ Since 0.4.1 (as upstream):
 - Case objects / parameterless case classes are read only from objects and honour `allowUnknownKeys = false` (also as
   sealed subtypes under `withStrictDecoding`: extra keys next to the discriminator are `UnknownKey`s).
 - Default values are evaluated only when the key is missing.
-- `private val` constructor fields are written (0.4.0 left them out). After 0.4.1: only when the instance is derived inside the class or its companion object; elsewhere a compile error naming the field.
+- `private val` constructor fields are written (0.4.0 left them out). Since 0.4.2: only when the instance is derived inside the class or its companion object; elsewhere a compile error naming the field.
 
 ## Differences from PureConfig
 
@@ -216,6 +221,6 @@ opt-in or additive:
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.1/pureconfig-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#pureconfig-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.2/pureconfig-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#pureconfig-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/pureconfig-derivation/src/main

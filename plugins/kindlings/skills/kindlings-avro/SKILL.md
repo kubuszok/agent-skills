@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings Avro derivation
@@ -24,9 +24,9 @@ classes, sealed traits, Scala 3 enums, Java enums, `Enumeration`s, value classes
 opaque and union types, with one API on Scala 2.13 and 3. It replaces avro4s (4.x on Scala 2, 5.x on Scala 3).
 **JVM only** (Apache Avro is JVM-only).
 
-**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.1/avro-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.2/avro-derivation/ (replace `0.4.2` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting` (errors, timeouts, debug output),
 `kindlings-derivation-policy`, `kindlings-migration`, `kindlings-integrations` (refined/iron, cats collections).
@@ -35,8 +35,8 @@ Full annotation reference and avro4s mapping: [annotations-and-avro4s.md](annota
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "kindlings-avro-derivation" % "0.4.0" // %% only: JVM
-//> using dep com.kubuszok::kindlings-avro-derivation:0.4.0
+libraryDependencies += "com.kubuszok" %% "kindlings-avro-derivation" % "0.4.2" // %% only: JVM
+//> using dep com.kubuszok::kindlings-avro-derivation:0.4.2
 ```
 
 `org.apache.avro:avro` comes transitively. Remove avro4s from code using Kindlings.
@@ -184,10 +184,10 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   hand-write the decoder for that type.
 - A field instance given by a user `implicit def` is evaluated once per derived encoder/decoder, not per call (after
   0.4.0).
-- **Scala 2.13 compiler crash `key not found: value sch`** (0.4.1, fixed after 0.4.1) - a field's type has a user's
+- **Scala 2.13 compiler crash `key not found: value sch`** (0.4.1, fixed in 0.4.2) - a field's type has a user's
   generic instance (`implicit def enc[A](implicit e: AvroEncoder[A]): AvroEncoder[Page[A]]`, decoders and
   `AvroSchemaFor` too) whose `AvroEncoder[Item]` must be derived. On 0.4.1 put an explicitly typed `implicit val` for
-  `Item` in scope. After 0.4.1 the derivation completes the user's instance with ones it derives itself, on both
+  `Item` in scope. Since 0.4.2 the derivation completes the user's instance with ones it derives itself, on both
   Scala versions; the field's schema is the user instance's schema. A companion's `implicit val enc =
   AvroEncoder.derived[X]` without a type keeps working on 2.13.
 - **`ArithmeticException: Rounding necessary`** (since 0.4.1) - a `BigDecimal` has more decimal places than the scale;
@@ -195,16 +195,16 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   `AvroConfig.default.withRoundingMode(mode)`.
 - **"Not in union" encoding below a field `@avroNamespace`** - fixed in 0.4.1.
 - **Both an `AvroEncoder[F]` and an `AvroDecoder[F]` for a field type** (two `given`s, or `derives AvroEncoder,
-  AvroDecoder`) - after 0.4.1 the field's schema is the encoder's (else the decoder's); 0.4.1 ignored them on Scala 3
+  AvroDecoder`) - since 0.4.2 the field's schema is the encoder's (else the decoder's); 0.4.1 ignored them on Scala 3
   and derived `F`, which could fail with `ClassCastException`.
 - **Annotation arguments** must be computable at compile time (literals, `final val` literals, `val`s of modules
-  compiled earlier); after 0.4.1 they may be named and in any order (`@avroScalePrecision(scale = 2, precision = 10)`),
+  compiled earlier); since 0.4.2 they may be named and in any order (`@avroScalePrecision(scale = 2, precision = 10)`),
   and an argument that cannot be read is a compile error (0.4.1 ignored the annotation). Scala 2 loses a named
   argument that is not a literal (compiler warning): write it by position.
-- **`null` or absent field without a default** - after 0.4.1 an `AvroTypeException: Cannot decode null as ...`; 0.4.1
+- **`null` or absent field without a default** - since 0.4.2 an `AvroTypeException: Cannot decode null as ...`; 0.4.1
   threw a `NullPointerException` for enums, fixed values and UUIDs, and decoded `null` as `0` for millisecond
   timestamps and literal types.
-- **After 0.4.1:** maps are written in the Scala map's order (golden bytes of maps change; use a `ListMap` or
+- **Since 0.4.2:** maps are written in the Scala map's order (golden bytes of maps change; use a `ListMap` or
   `SortedMap` to choose it); a nested type's given `AvroSchemaFor` (or `AvroDecoder`) without an `AvroEncoder` is
   honoured by the encoder - records built with that schema, fields put by name (0.4.1 swapped fields silently and
   failed with `UnresolvedUnionException` under `Option`); `@avroProp` on a value class goes on a copy of the wrapped
@@ -212,9 +212,9 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
   timestamp/time units differing between writer and reader; decode errors are `AvroFieldDecodingException` (an
   `AvroTypeException`) with the field path, e.g. `Customer.address.street.name: Cannot decode null as STRING`.
 - **A field with a default hides bad data** - a value that cannot be decoded decodes to the default (as avro4s);
-  after 0.4.1 `AvroConfig.withDefaultsOnlyForMissingFields` uses the default only for a missing field and fails
+  since 0.4.2 `AvroConfig.withDefaultsOnlyForMissingFields` uses the default only for a missing field and fails
   (`AvroFieldDecodingException` naming the field) on an undecodable value.
-- **After 0.4.1, computed and renamed records:** `@avroField` on a parameterless `def`/`val` of a case class adds an
+- **Since 0.4.2, computed and renamed records:** `@avroField` on a parameterless `def`/`val` of a case class adds an
   encode-only field after the constructor fields (named/typed like a field; `@fieldName`, `@avroDoc`, `@avroDefault`,
   `@avroProp`, `@avroAlias` apply; decoders ignore it; it must be accessible where the encoder is derived) - instead
   of a hand-written "add a field" wrapper (vulcan's `field(name, f)`). `AvroConfig.withRecordName(name)` /
@@ -236,7 +236,7 @@ and check tuples (renamed records) - otherwise the new schemas may be incompatib
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.1/avro-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#avro-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.2/avro-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#avro-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/avro-derivation/src/main
 - Issue #308: https://github.com/kubuszok/kindlings/issues/308

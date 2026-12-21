@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings integration modules
@@ -23,9 +23,9 @@ derivation discovers at compile time through a service loader. Add the dependenc
 config**. One integration jar replaces the per-library modules (`circe-refined`, `pureconfig-cats`, `avro4s-refined`,
 `iron-circe`, ...) for all Kindlings modules at once.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/> (pages `cats-integration`, `refined-integration`, `iron-integration`,
+<https://kindlings.readthedocs.io/en/0.4.2/> (pages `cats-integration`, `refined-integration`, `iron-integration`,
 `neotype-integration`, `newtype-integration`).
 
 ## Modules and platforms
@@ -39,16 +39,16 @@ Version: written for Kindlings 0.4.1. Check the version in the user's build (`bu
 | `kindlings-newtype-integration` | scala-newtype `@newtype` / `@newsubtype` | 2.13, 3 | **JVM only** | expansion of `@newtype` (below) |
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-refined-integration" % "0.4.0"  // %% for JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-refined-integration" % "0.4.2"  // %% for JVM-only builds
 libraryDependencies += "eu.timepit"   %%% "refined"                       % "0.11.4" // 0.4.0 is built against 0.11.4
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-iron-integration:0.4.0
+//> using dep com.kubuszok::kindlings-iron-integration:0.4.2
 ```
 
-Versions Kindlings 0.4.1 was built against: cats 2.13.0, refined 0.11.4, Iron 3.3.2, neotype 0.7.2, newtype-compat
-0.1.1.
+Versions Kindlings 0.4.2 was built against: cats 2.13.0, refined 0.11.4, Iron 3.3.2, neotype 0.7.2, newtype-compat
+0.1.2.
 
 ## What each one does
 

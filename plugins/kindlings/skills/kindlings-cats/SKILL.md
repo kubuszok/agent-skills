@@ -12,7 +12,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings Cats derivation (`kindlings-cats-derivation`)
@@ -21,18 +21,18 @@ Compile-time derivation of 35 type classes from cats, cats-kernel and alleycats 
 Scala 3 enums, with one API on Scala 2.13 and 3 - a replacement for kittens. `.derived` is added to the cats companions
 as an extension method. For tagless-final algebras (`FunctorK`, ...) see `kindlings-cats-tagless`.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/cats-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/cats-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-cats-derivation" % "0.4.0" // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-cats-derivation" % "0.4.2" // %% on JVM-only builds
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-cats-derivation:0.4.0
+//> using dep com.kubuszok::kindlings-cats-derivation:0.4.2
 ```
 
 `cats-core` and `alleycats-core` come in transitively. JVM, Scala.js, Scala Native; Scala 2.13 and 3. Remove `kittens`.
@@ -144,8 +144,8 @@ derivation policy instead (`kindlings-derivation-policy`).
   `ClassCastException` at runtime (Bi*/Functor/Foldable/Traverse) or did not compile (`Empty`).
 - `private val` constructor fields are shown / compared / combined (since 0.4.1, as kittens); 0.4.0 ignored them in
   `Show`/`Eq`/`Order`/`Hash` and failed to derive `Semigroup`/`Monoid`/`Functor`/`Traverse` & co. for such classes.
-  After 0.4.1 only when derived in the class or its companion object (elsewhere a compile error naming the field).
-- After 0.4.1 `Eq`/`Order`/`PartialOrder`/`Hash` compare a collection field element by element when its elements have
+  Since 0.4.2 only when derived in the class or its companion object (elsewhere a compile error naming the field).
+- Since 0.4.2 `Eq`/`Order`/`PartialOrder`/`Hash` compare a collection field element by element when its elements have
   no instance (`case class Tree(children: List[Tree])`); 0.4.0 compared only a `List`'s first element.
 - Scala 3: a Java enum's `Order` follows the constants' declaration order (since 0.4.1; before, constants referred to
   in the compiled code came first, so it could change between builds).
@@ -202,6 +202,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`, `ki
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/cats-derivation/>
-- Feature parity (kittens): <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#cats-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/cats-derivation/>
+- Feature parity (kittens): <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#cats-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/cats-derivation/src/main>

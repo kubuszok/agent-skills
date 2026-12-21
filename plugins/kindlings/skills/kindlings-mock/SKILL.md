@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings Mock (`kindlings-mock`)
@@ -23,18 +23,18 @@ subclass of `A` at compile time (Hearth `AnonymousInstance`) whose abstract memb
 `MockContext`, so the same tests run on JVM, Scala.js and Scala Native, Scala 2.13 and 3. It does not depend on
 ScalaMock.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/mock/>.
+<https://kindlings.readthedocs.io/en/0.4.2/mock/>.
 
 ## Dependency (test scope)
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-mock" % "0.4.0" % Test
+libraryDependencies += "com.kubuszok" %%% "kindlings-mock" % "0.4.2" % Test
 ```
 
 ```scala
-//> using test.dep com.kubuszok::kindlings-mock:0.4.0
+//> using test.dep com.kubuszok::kindlings-mock:0.4.2
 ```
 
 Works with any test framework (MUnit, ScalaTest, utest, ...); failures are thrown as `MockExpectationException`.
@@ -214,6 +214,6 @@ general macro troubleshooting see the `kindlings-troubleshooting` skill.
 
 ## Links
 
-- Guide: <https://kindlings.readthedocs.io/en/0.4.1/mock/>
-- Debugging: <https://kindlings.readthedocs.io/en/0.4.1/debugging/>
+- Guide: <https://kindlings.readthedocs.io/en/0.4.2/mock/>
+- Debugging: <https://kindlings.readthedocs.io/en/0.4.2/debugging/>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/mock>

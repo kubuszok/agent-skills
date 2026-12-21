@@ -1,4 +1,4 @@
-# Type classes derived by `kindlings-cats-derivation` (Kindlings 0.4.1)
+# Type classes derived by `kindlings-cats-derivation` (Kindlings 0.4.2)
 
 All are called as `<Companion>.derived[T]` after `import hearth.kindlings.catsderivation.extensions._` (Scala 3: also
 `derives <TypeClass>`).

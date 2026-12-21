@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings derivation policy (opt-in mode)
@@ -22,9 +22,9 @@ A compile-time, per-library switch that limits **where** Kindlings may structura
 sealed hierarchies and enums. It is the Kindlings answer to "I want semi-automatic only": derivation stays a single
 recursive mechanism, but you choose the places where it is allowed to happen.
 
-Version: written for Kindlings 0.4.1 (the policy exists since 0.3.1). Check the version in the user's build
+Version: written for Kindlings 0.4.2 (the policy exists since 0.3.1). Check the version in the user's build
 (`build.sbt` / `build.mill` / `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/derivation-policy/>.
+<https://kindlings.readthedocs.io/en/0.4.2/derivation-policy/>.
 
 ## Settings
 
@@ -96,7 +96,7 @@ class there instead (`Encoder[List[User]]`, `asJson`).
 | diff | `diffDerivation` | `hearth.kindlings.diffderivation.policy.allowDerivationForDiffDerivation` |
 | fast-show-pretty | `fastShowPrettyDerivation` | `hearth.kindlings.fastshowpretty.policy.allowDerivationForFastShowPretty` |
 
-After 0.4.1 the code derived with a marker refers to it, so `-Wunused` (imports, locals, privates) no longer reports
+Since 0.4.2 the code derived with a marker refers to it, so `-Wunused` (imports, locals, privates) no longer reports
 the import or a local/private `given`; drop `val _ = allowDerivationFor...` workarounds. Such code needs the
 `hearth.kindlings.*.policy` package at runtime (do not strip it from a fat JAR). 0.4.1: the marker was reported unused.
 
@@ -177,7 +177,7 @@ an allowed scope, or import the marker.
   plus `Lazy` knots), and automatic use costs no more than explicit use.
 
 Discussion: [issue #85](https://github.com/kubuszok/kindlings/issues/85); FAQ:
-<https://kindlings.readthedocs.io/en/0.4.1/faq/#why-not-separate-automatic-and-semi-automatic-derivation>.
+<https://kindlings.readthedocs.io/en/0.4.2/faq/#why-not-separate-automatic-and-semi-automatic-derivation>.
 
 ## Gotchas
 

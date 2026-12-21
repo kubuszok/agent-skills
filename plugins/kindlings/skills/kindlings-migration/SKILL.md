@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Migrating to Kindlings (and between Kindlings versions)
@@ -23,9 +23,9 @@ Kindlings replaces only the **derivation** layer: keep the upstream core library
 `writeToString`, `ConfigSource.load`, tapir endpoints, `.show`), swap the derivation dependency, imports and the calls
 that create instances.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/feature-parity/>. Per-upstream behaviour differences are in
+<https://kindlings.readthedocs.io/en/0.4.2/feature-parity/>. Per-upstream behaviour differences are in
 [differences.md](differences.md); Kindlings version-to-version changes are in [upgrading.md](upgrading.md).
 
 ## Migration procedure
@@ -34,7 +34,7 @@ Version: written for Kindlings 0.4.1. Check the version in the user's build (`bu
    repo) and round-trip tests for the types you persist or send. Defaults differ in places (see below); tests are the
    only reliable guard.
 2. **Swap dependencies.** Remove the upstream *generic/macros* module, add the Kindlings module (`"com.kubuszok" %%
-   "kindlings-<x>" % "0.4.0"`, `%%%` for Scala.js/Native). The upstream core comes in transitively.
+   "kindlings-<x>" % "0.4.2"`, `%%%` for Scala.js/Native). The upstream core comes in transitively.
 3. **Swap imports.** Remove every upstream auto/semiauto import (they would otherwise be picked up for nested types or
    cause ambiguities), add `import hearth.kindlings.<x>derivation._`.
 4. **Replace instance definitions.** One `implicit val` / `given` / `derives` per *root* type that reaches upstream
@@ -47,7 +47,7 @@ Version: written for Kindlings 0.4.1. Check the version in the user's build (`bu
 
 ## circe (circe-generic, circe-generic-extras, Scala 3 `io.circe.derivation`)
 
-Dependency: `"io.circe" %% "circe-generic(-extras)"` -> `"com.kubuszok" %% "kindlings-circe-derivation" % "0.4.0"`.
+Dependency: `"io.circe" %% "circe-generic(-extras)"` -> `"com.kubuszok" %% "kindlings-circe-derivation" % "0.4.2"`.
 Imports: `io.circe.generic.semiauto._` / `auto._` / `io.circe.generic.extras._` -> `hearth.kindlings.circederivation._`
 (annotations: `hearth.kindlings.circederivation.annotations._`).
 
@@ -218,6 +218,9 @@ Summary (full list in [upgrading.md](upgrading.md)):
   annotations implemented, yaml map keys and fail-fast lists, avro4s-4 parity, tapir annotation inheritance, Scala 3
   Java enum declaration order, larger scalacheck values, quicklens `modifyAll` semantics, jsoniter defaults evaluated
   per decode with a compile-time config, a clear error instead of bypassing inaccessible constructors (Hearth 0.4.6).
+- **0.4.1 -> 0.4.2**: binary compatible (MiMa-checked), but some code stops compiling on purpose: annotation arguments
+  that cannot be evaluated, ambiguous instances (Scala 3), `private val` fields derived outside the class or its
+  companion, non-abstract sealed classes. avro map bytes and decode errors change (Hearth 0.4.7).
 
 ## Gotchas
 

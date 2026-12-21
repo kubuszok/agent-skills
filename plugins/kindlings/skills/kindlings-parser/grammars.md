@@ -1,6 +1,6 @@
 # Writing grammars (kindlings-parser 0.4.0)
 
-Full docs: <https://kindlings.readthedocs.io/en/0.4.1/parser-grammars/>
+Full docs: <https://kindlings.readthedocs.io/en/0.4.2/parser-grammars/>
 
 ```scala
 Grammar.grammar[Result, F] { g =>

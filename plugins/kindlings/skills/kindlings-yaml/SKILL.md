@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings YAML derivation (`kindlings-yaml-derivation`)
@@ -22,21 +22,21 @@ Derives scala-yaml's `YamlEncoder` / `YamlDecoder` / `YamlCodec` at compile time
 Scala 3 (scala-yaml's own derivation is Scala 3 only). Defaults match scala-yaml's `derives YamlCodec`; extra behaviour
 (naming, discriminators, wrapped subtypes) is opt-in through `YamlConfig`.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/yaml-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/yaml-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-yaml-derivation" % "0.4.0" // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-yaml-derivation" % "0.4.2" // %% on JVM-only builds
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-yaml-derivation:0.4.0
+//> using dep com.kubuszok::kindlings-yaml-derivation:0.4.2
 ```
 
-`org.virtuslab::scala-yaml` (0.3.3 at Kindlings 0.4.1) comes in transitively. JVM, Scala.js and Scala Native, Scala
+`org.virtuslab::scala-yaml` (0.3.3 at Kindlings 0.4.2) comes in transitively. JVM, Scala.js and Scala Native, Scala
 2.13 and 3.
 
 ## Imports
@@ -177,7 +177,7 @@ case class User(
   `Parameter of a class must be a scalar value`, as scala-yaml (0.4.0: first value / key ignored).
 - Since 0.4.1, as scala-yaml: collections, maps and `Option`s of derived types are derived in place (no element
   instance needed) and fail with scala-yaml's messages (`Could't construct scala.collection.immutable.List from ...`);
-  `private val` constructor fields are written and read (after 0.4.1 only when the encoder is derived in the class or
+  `private val` constructor fields are written and read (since 0.4.2 only when the encoder is derived in the class or
   its companion object); default value expressions are evaluated only when the field is
   absent, on each such decode; a `~` (null) or non-scalar key in a `Map[String, V]` is rejected (quote it: `"~"`);
   `String` keys with non-printable characters are escaped. scala-yaml itself cannot derive value classes and its
@@ -222,6 +222,6 @@ Generic details: `kindlings-troubleshooting` (debug output, timeouts, error mess
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/yaml-derivation/>
-- Feature parity (scala-yaml): <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#yaml-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/yaml-derivation/>
+- Feature parity (scala-yaml): <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#yaml-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/yaml-derivation/src/main>

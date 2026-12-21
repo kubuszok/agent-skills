@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Troubleshooting Kindlings derivation
@@ -21,9 +21,9 @@ metadata:
 How to read Kindlings' compile errors, turn on debug logging, tune the derivation timeout, pass macro settings in each
 build tool, and which versions fix which known bugs.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/debugging/>. Many of the problems below are fixed bugs - check
+<https://kindlings.readthedocs.io/en/0.4.2/debugging/>. Many of the problems below are fixed bugs - check
 [Known bugs fixed in later versions](#known-bugs-fixed-in-later-versions) first when the user is not on 0.4.0.
 
 ## Reading a derivation error
@@ -51,15 +51,18 @@ Enable debug logging with: import hearth.kindlings.circederivation.debug.logDeri
 | `value derive is not a member of ...` | `derive` was removed in 0.2.0 | use `derived` |
 | `X is not sealed, not an enumeration, and not a union type` (Scala 3) for a JDK / dependency Java enum | 0.4.0: the compiler knows a class-file Java enum's constants only once the module refers to one | fixed in 0.4.1; on 0.4.0 refer to every constant somewhere (`val _ = List(AccessMode.READ, AccessMode.WRITE, AccessMode.EXECUTE)`) |
 | `The implicit search for X failed because the macro expansion of a candidate crashed (...)` (since 0.4.1) | an implicit macro (yours or a library's) threw while Kindlings searched for `X`; the message contains the exception | fix the macro or provide `X` as a value; Kindlings no longer silently derives `X` structurally |
-| `The arguments of @X(...) could not be evaluated at compile time` (fixed after 0.4.1; 0.4.1 silently ignored the annotation) | an annotation argument the macro cannot compute, e.g. a plain `val` of the module being compiled | use a literal or a `final val` with a literal value and no type annotation (also from the same module), or a `val` of a module compiled earlier; on Scala 2 write a non-literal argument by position, not named |
-| `The implicit search for X is ambiguous, so none of the instances in scope can be used` (Scala 3, fixed after 0.4.1; 0.4.1 silently derived X) | two or more of the user's instances for `X` in scope | keep one instance in scope (Scala 2 reports `ambiguous implicit values` itself) |
-| `Cannot derive the instance: the field `b` of C is private, so not accessible where the instance is derived` (fixed after 0.4.1; 0.4.1 read it with `productElement`) | a `private val` / `protected` / `private[scope]` constructor field, derived where it is not accessible | derive the instance inside `C` or its companion object (inside `scope` for `private[scope]`), or write the instance |
-| `Found: Null, Required: io.circe.ACursor` (or another `Null` mismatch inside derived code) with `-Yexplicit-nulls` (fixed after 0.4.1) | generated code used a bare `null` | upgrade; on 0.4.1 provide the element's instance (`given Decoder[Item]`) or drop the flag for that file |
-| `written as timestamp-millis, read as timestamp-micros` from `AvroIO.fromDataFile` (after 0.4.1) | the file was written with other time units than the decoder reads; Avro would decode wrong dates | derive the decoder with the writer's `withInstantPrecision` / `withLocalDateTimePrecision` |
-| `@avroProp on the value class X cannot be applied` (after 0.4.1) | the value class wraps a record, enum, fixed or union, whose schema is shared | put `@avroProp` on the wrapped type |
-| `The field x of Y is not in the schema of the AvroSchemaFor provided for it` (after 0.4.1) | a given `AvroSchemaFor[Y]` lacks a field of `Y`, and no `AvroEncoder[Y]` is given | add the field to the schema, or provide an `AvroEncoder[Y]` |
-| `@avroField` member ... has parameters / has type parameters / returns Unit / has the name of a constructor field (after 0.4.1) | an `@avroField` on something that is not a parameterless value-returning member, or a name clash | make it a parameterless `def`/`val` returning a value, rename it (`@fieldName`) |
-| `the computed field x of T is private, so not accessible where the instance is derived` (after 0.4.1) | an `@avroField` member not accessible where the encoder is derived | derive the encoder inside `T` or its companion object, or make the member accessible |
+| `The arguments of @X(...) could not be evaluated at compile time` (fixed in 0.4.2; 0.4.1 silently ignored the annotation) | an annotation argument the macro cannot compute, e.g. a plain `val` of the module being compiled | use a literal or a `final val` with a literal value and no type annotation (also from the same module), or a `val` of a module compiled earlier; on Scala 2 write a non-literal argument by position, not named |
+| `The implicit search for X is ambiguous, so none of the instances in scope can be used` (Scala 3, fixed in 0.4.2; 0.4.1 silently derived X) | two or more of the user's instances for `X` in scope | keep one instance in scope (Scala 2 reports `ambiguous implicit values` itself) |
+| `Cannot derive the instance: the field `b` of C is private, so not accessible where the instance is derived` (fixed in 0.4.2; 0.4.1 read it with `productElement`) | a `private val` / `protected` / `private[scope]` constructor field, derived where it is not accessible | derive the instance inside `C` or its companion object (inside `scope` for `private[scope]`), or write the instance |
+| `Found: Null, Required: io.circe.ACursor` (or another `Null` mismatch inside derived code) with `-Yexplicit-nulls` (fixed in 0.4.2) | generated code used a bare `null` | upgrade; on 0.4.1 provide the element's instance (`given Decoder[Item]`) or drop the flag for that file |
+| `written as timestamp-millis, read as timestamp-micros` from `AvroIO.fromDataFile` (since 0.4.2) | the file was written with other time units than the decoder reads; Avro would decode wrong dates | derive the decoder with the writer's `withInstantPrecision` / `withLocalDateTimePrecision` |
+| `@avroProp on the value class X cannot be applied` (since 0.4.2) | the value class wraps a record, enum, fixed or union, whose schema is shared | put `@avroProp` on the wrapped type |
+| `The field x of Y is not in the schema of the AvroSchemaFor provided for it` (since 0.4.2) | a given `AvroSchemaFor[Y]` lacks a field of `Y`, and no `AvroEncoder[Y]` is given | add the field to the schema, or provide an `AvroEncoder[Y]` |
+| `@avroField` member ... has parameters / has type parameters / returns Unit / has the name of a constructor field (since 0.4.2) | an `@avroField` on something that is not a parameterless value-returning member, or a name clash | make it a parameterless `def`/`val` returning a value, rename it (`@fieldName`) |
+| `the computed field x of T is private, so not accessible where the instance is derived` (since 0.4.2) | an `@avroField` member not accessible where the encoder is derived | derive the encoder inside `T` or its companion object, or make the member accessible |
+| `X: a sealed class that is not abstract can have instances which are none of its subtypes` (since 0.4.2) | a `sealed class` that is neither `abstract` nor a case class | make it `abstract`, or provide an instance for it (jsoniter / ubjson: make it `abstract`) |
+| `Map key type K is not String` (sconfig / pureconfig before 0.4.2) | only `String` keys were supported | upgrade to 0.4.2, see `kindlings-sconfig` / `kindlings-pureconfig` |
+| `a parameter list's length cannot exceed 254`, or `StackOverflowError` in the compiler, for a sealed trait with hundreds of subtypes (before 0.4.2) | the generated code grew with every subtype (#409) | upgrade to 0.4.2 |
 | `No YamlKeyDecoder[K] for the map's keys: ...` (since 0.4.1) | yaml map key type with no key codec | provide a `YamlKeyDecoder[K]` / `YamlKeyEncoder[K]`, or a `YamlDecoder[K]` for a complex key - see `kindlings-yaml` |
 | `@xmlAttribute needs a single text value`, `next to @xmlContent the other fields have to be attributes`, `@xmlUnwrapped needs a collection or a map`, `... cannot be combined`, `more than one field with @xmlWrapper` (since 0.4.1) | xml annotations that cannot work | see `kindlings-xml` |
 
@@ -128,7 +131,7 @@ scalacOptions ++= Seq(
 | seconds | `30s`, `30second`, `30seconds` | seconds |
 | milliseconds | `5000ms`, `5000millis`, `5000milliseconds` | milliseconds |
 | minutes | `1m`, `1minute`, `5minutes` | minutes |
-| (after 0.4.1) anything `scala.concurrent.duration.Duration` parses | `1.5s`, `500 millis`, `2 minutes`, `1h` | as written |
+| (since 0.4.2) anything `scala.concurrent.duration.Duration` parses | `1.5s`, `500 millis`, `2 minutes`, `1h` | as written |
 
 - In 0.4.0 a bare integer is parsed as seconds (Hearth parses `30` as a number). Users reported bare integers being
   ignored with 0.3.x; the explicit `30s` form works everywhere.
@@ -216,7 +219,7 @@ Look for repeated implicit searches and rules evaluated for the same type many t
   with a `-Wconf:msg=<regex>:s` filter and report it.
 - **sbt metaspace grows with every `clean; compile` in a long-running sbt server** - fixed in 0.3.2 (Hearth 0.4.2).
 - **`[info] Extension ... was already loaded in this macro expansion` spam** - fixed in 0.1.1.
-- **Kindlings 0.4.0 needs Hearth 0.4.5+, 0.4.1 needs Hearth 0.4.6+** on the compile classpath - do not force an older `com.kubuszok::hearth`
+- **Kindlings 0.4.0 needs Hearth 0.4.5+, 0.4.1 needs Hearth 0.4.6+, 0.4.2 needs Hearth 0.4.7+** on the compile classpath - do not force an older `com.kubuszok::hearth`
   with `dependencyOverrides`; and do not mix Kindlings artifacts of different versions (0.4.0 is not binary compatible
   with 0.3.x).
 - **xml 0.4.0 bugs** (fixed in 0.4.1, wire format changes): `XmlConfig.withEnumAsStrings` had no effect;
@@ -227,9 +230,9 @@ Look for repeated implicit searches and rules evaluated for the same type many t
   0.4.0, for other modules, or for uncovered shapes (another type class such as `Encoder.AsObject[A]`, types that are
   not type arguments), put the nested instance in scope as a value first.
 - **`Error while emitting ...: key not found: value sch` / `key not found: lazy value ...`** (avro, Scala 2.13, 0.4.1;
-  fixed after 0.4.1) - a field's type has a user's generic instance (`implicit def enc[A](implicit e: AvroEncoder[A]):
+  fixed in 0.4.2) - a field's type has a user's generic instance (`implicit def enc[A](implicit e: AvroEncoder[A]):
   AvroEncoder[Page[A]]`, also decoders and `AvroSchemaFor`) whose dependency (`AvroEncoder[Item]`) has no instance in
-  scope. On 0.4.1 put `implicit val item: AvroEncoder[Item] = AvroEncoder.derived[Item]` in scope. After 0.4.1 avro
+  scope. On 0.4.1 put `implicit val item: AvroEncoder[Item] = AvroEncoder.derived[Item]` in scope. Since 0.4.2 avro
   completes such instances with instances it derives (on both Scala versions), as circe and jsoniter do.
 - **"MIO timeout is already set" through a library's own auto-derivation entry point** (e.g. `inline implicit def
   auto[A]: Exported[Encoder[A]] = Exported(KindlingsEncoder.derived[A])`) found while Kindlings searches a field
@@ -299,7 +302,7 @@ Upgrading across 0.3.4 and 0.4.0 changes several wire formats - read `kindlings-
 
 ## Links
 
-- Debugging & diagnostics: <https://kindlings.readthedocs.io/en/0.4.1/debugging/>
-- FAQ: <https://kindlings.readthedocs.io/en/0.4.1/faq/>
+- Debugging & diagnostics: <https://kindlings.readthedocs.io/en/0.4.2/debugging/>
+- FAQ: <https://kindlings.readthedocs.io/en/0.4.2/faq/>
 - Release notes: <https://github.com/kubuszok/kindlings/releases>
 - Issues: <https://github.com/kubuszok/kindlings/issues>

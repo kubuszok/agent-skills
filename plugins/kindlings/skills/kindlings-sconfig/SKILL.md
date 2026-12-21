@@ -12,7 +12,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings sconfig derivation (cross-platform HOCON)
@@ -22,9 +22,9 @@ classes and collections against [sconfig](https://github.com/ekrich/sconfig) (a 
 works on **JVM, Scala.js and Scala Native**. sconfig has no derivation of its own; this module ships its own type
 classes and mirrors `kindlings-pureconfig` (same knobs, same defaults, PureConfig's semantics).
 
-**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.1/sconfig-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.2/sconfig-derivation/ (replace `0.4.2` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting`, `kindlings-derivation-policy`,
 `kindlings-migration`, `kindlings-integrations`. JVM-only projects already on PureConfig: `kindlings-pureconfig`.
@@ -32,8 +32,8 @@ Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting`, `kindl
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-sconfig-derivation" % "0.4.0" // JVM / JS / Native
-//> using dep com.kubuszok::kindlings-sconfig-derivation:0.4.0
+libraryDependencies += "com.kubuszok" %%% "kindlings-sconfig-derivation" % "0.4.2" // JVM / JS / Native
+//> using dep com.kubuszok::kindlings-sconfig-derivation:0.4.2
 ```
 
 `org.ekrich::sconfig` comes transitively (declare it to pin a version). On Scala.js / Scala Native add a `java.time`
@@ -73,8 +73,13 @@ Scala 2 it is a plain (non-implicit) def** - always assign it to an `implicit va
 
 Built-in instances (in the companions): `String`, `Boolean`, `Int`, `Long`, `Short`, `Byte`, `Float`, `Double`,
 `Char`, `BigDecimal`, `BigInt`, `Option[A]`. Collections (`List`, `Vector`, `Seq`, `Set`, any `IsCollection`) and
-`Map[String, A]` are synthesised by the macro inside a derivation, not provided as standalone implicits. There is **no
+`Map[K, A]` are synthesised by the macro inside a derivation, not provided as standalone implicits. There is **no
 built-in** reader for `FiniteDuration`, `java.time`, `UUID`, `URI`, ... - define one (see Gotchas).
+
+**Maps:** since 0.4.2 `Map[K, V]` works for any `K` with a key codec (0.4.0 and 0.4.1: `Map key type K is not String`):
+your `ConfigKeyReader[K]` / `ConfigKeyWriter[K]` in scope, else a built-in one (`Boolean`, `Char`, numbers, `BigInt`,
+`BigDecimal`), else a derived one (value types, whose smart constructor validates the key, and enums of case objects).
+A key that cannot be read fails under that key.
 
 ## Configuration
 
@@ -133,7 +138,7 @@ Since 0.4.1 (PureConfig's behaviour, as in `kindlings-pureconfig`):
   instances implement both. A custom **plain** `Option` reader/writer is used as is (empty value written, key required).
 - Case objects / parameterless case classes are read only from objects and honour `allowUnknownKeys = false` (also as
   sealed subtypes under `withStrictDecoding`).
-- `private val` constructor fields are written (0.4.0 left them out). After 0.4.1: only when the instance is derived inside the class or its companion object; elsewhere a compile error naming the field.
+- `private val` constructor fields are written (0.4.0 left them out). Since 0.4.2: only when the instance is derived inside the class or its companion object; elsewhere a compile error naming the field.
 
 ## sconfig vs pureconfig module
 
@@ -180,6 +185,6 @@ Porting between them: rename the type classes and config class, re-create leaf r
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.1/sconfig-derivation/
-- Feature table: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#sconfig-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.2/sconfig-derivation/
+- Feature table: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#sconfig-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/sconfig-derivation/src/main

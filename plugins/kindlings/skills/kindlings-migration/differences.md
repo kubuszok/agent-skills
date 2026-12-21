@@ -1,7 +1,7 @@
-# Kindlings 0.4.1 vs upstream: differences you must know
+# Kindlings 0.4.2 vs upstream: differences you must know
 
 Condensed from the Kindlings feature-parity page
-(<https://kindlings.readthedocs.io/en/0.4.1/feature-parity/>), which is backed by differential "oracle" tests against
+(<https://kindlings.readthedocs.io/en/0.4.2/feature-parity/>), which is backed by differential "oracle" tests against
 each upstream. Everything not listed here behaves like upstream. Kindlings-only additions are opt-in unless stated.
 
 ## All modules: order of sealed subtypes
@@ -29,7 +29,7 @@ Since 0.4.1 `case class C(a: Int, private val b: String)` has `b` in circe/purec
 jsoniter and ubjson keep jsoniter-scala's compile error (`'b' parameter of 'C' should be defined as 'val' or 'var' in
 the primary constructor.`).
 
-After 0.4.1 a derivation reads such a field only where your code could: derive the instance inside `C` or its
+Since 0.4.2 a derivation reads such a field only where your code could: derive the instance inside `C` or its
 companion object (for `private[scope]`, inside `scope`). Elsewhere it is a compile error, `Cannot derive the instance:
 the field `b` of C is private, ... Derive the instance inside C or its companion object, or provide the instance
 yourself` - a difference from circe-generic, avro4s, kittens, PureConfig and scala-yaml, which read it anywhere.

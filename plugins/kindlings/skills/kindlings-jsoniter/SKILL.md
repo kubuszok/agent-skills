@@ -14,7 +14,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings jsoniter-scala derivation
@@ -24,9 +24,9 @@ enums, Java enums, `Enumeration`s, tuples, named tuples, opaque types and more, 
 replaces `jsoniter-scala-macros` (`JsonCodecMaker`); keep using `jsoniter-scala-core` (`readFromString`,
 `writeToArray`, ...).
 
-**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.1/jsoniter-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.2/jsoniter-derivation/ (replace `0.4.2` with the version used).
 
 Generic topics: `kindlings-getting-started` (setup, sanely-automatic derivation), `kindlings-troubleshooting`
 (errors, timeouts, debug output), `kindlings-derivation-policy`, `kindlings-migration`, `kindlings-integrations`.
@@ -36,9 +36,9 @@ Sibling references: [codec-maker-config.md](codec-maker-config.md) (full `CodecM
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %% "kindlings-jsoniter-derivation" % "0.4.0"   // JVM
-libraryDependencies += "com.kubuszok" %%% "kindlings-jsoniter-derivation" % "0.4.0"  // JVM / Scala.js / Scala Native
-//> using dep com.kubuszok::kindlings-jsoniter-derivation:0.4.0
+libraryDependencies += "com.kubuszok" %% "kindlings-jsoniter-derivation" % "0.4.2"   // JVM
+libraryDependencies += "com.kubuszok" %%% "kindlings-jsoniter-derivation" % "0.4.2"  // JVM / Scala.js / Scala Native
+//> using dep com.kubuszok::kindlings-jsoniter-derivation:0.4.2
 ```
 
 `jsoniter-scala-core` comes transitively (declare it explicitly to pin its version). Drop `jsoniter-scala-macros`
@@ -219,8 +219,8 @@ Checked against `JsonCodecMaker.make` with the equivalent `CodecMakerConfig` for
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.1/jsoniter-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#jsoniter-derivation
-- JSON AST: https://kindlings.readthedocs.io/en/0.4.1/jsoniter-json/
-- OpenAPI: https://kindlings.readthedocs.io/en/0.4.1/tapir-openapi-jsoniter/
+- Guide: https://kindlings.readthedocs.io/en/0.4.2/jsoniter-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#jsoniter-derivation
+- JSON AST: https://kindlings.readthedocs.io/en/0.4.2/jsoniter-json/
+- OpenAPI: https://kindlings.readthedocs.io/en/0.4.2/tapir-openapi-jsoniter/
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/jsoniter-derivation/src/main

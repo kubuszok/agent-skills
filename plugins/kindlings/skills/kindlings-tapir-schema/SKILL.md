@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings tapir Schema derivation
@@ -22,9 +22,9 @@ Derives tapir `Schema[A]` for case classes, sealed traits, Scala 3 enums, Java e
 more, on Scala 2.13 and 3, **reading the JSON configuration of the Kindlings circe or jsoniter module** so the
 documented schema matches what the codecs actually read and write.
 
-**Version:** written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+**Version:** written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-https://kindlings.readthedocs.io/en/0.4.1/tapir-schema-derivation/ (replace `0.4.0` with the version used).
+https://kindlings.readthedocs.io/en/0.4.2/tapir-schema-derivation/ (replace `0.4.2` with the version used).
 
 Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting`, `kindlings-derivation-policy`,
 `kindlings-migration`, `kindlings-integrations` (refined/iron/neotype/newtype, cats collections). JSON codec details:
@@ -33,10 +33,10 @@ Generic topics: `kindlings-getting-started`, `kindlings-troubleshooting`, `kindl
 ## Dependency
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-tapir-schema-derivation" % "0.4.0" // JVM / JS / Native
+libraryDependencies += "com.kubuszok" %%% "kindlings-tapir-schema-derivation" % "0.4.2" // JVM / JS / Native
 // plus exactly the JSON module your codecs use:
-libraryDependencies += "com.kubuszok" %%% "kindlings-circe-derivation" % "0.4.0"    // or
-libraryDependencies += "com.kubuszok" %%% "kindlings-jsoniter-derivation" % "0.4.0"
+libraryDependencies += "com.kubuszok" %%% "kindlings-circe-derivation" % "0.4.2"    // or
+libraryDependencies += "com.kubuszok" %%% "kindlings-jsoniter-derivation" % "0.4.2"
 ```
 
 `tapir-core` comes transitively. A Kindlings JSON module is **required**: the schema macro takes no configuration of
@@ -191,6 +191,6 @@ Not ported: `Schema.oneOfWrapped`, the `Schema.derivedEnumeration` builder API (
 
 ## Links
 
-- Guide: https://kindlings.readthedocs.io/en/0.4.1/tapir-schema-derivation/
-- Differences: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#tapir-schema-derivation
+- Guide: https://kindlings.readthedocs.io/en/0.4.2/tapir-schema-derivation/
+- Differences: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#tapir-schema-derivation
 - Source: https://github.com/kubuszok/kindlings/tree/0.4.0/tapir-schema-derivation/src/main

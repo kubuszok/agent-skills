@@ -11,7 +11,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # Kindlings cats-tagless derivation (`kindlings-cats-tagless-derivation`)
@@ -19,18 +19,18 @@ metadata:
 Derives cats-tagless type classes of kind `(* -> *) -> *` for tagless-final algebras, with the same call on Scala 2.13
 and 3, no macro annotations and no `@experimental`. For cats/kittens type classes see `kindlings-cats`.
 
-Version: written for Kindlings 0.4.1. Check the version in the user's build (`build.sbt` / `build.mill` /
+Version: written for Kindlings 0.4.2. Check the version in the user's build (`build.sbt` / `build.mill` /
 `project.scala` `//> using dep`); if it differs, prefer the docs for that version:
-<https://kindlings.readthedocs.io/en/0.4.1/cats-tagless-derivation/>.
+<https://kindlings.readthedocs.io/en/0.4.2/cats-tagless-derivation/>.
 
 ## Dependencies
 
 ```scala
-libraryDependencies += "com.kubuszok" %%% "kindlings-cats-tagless-derivation" % "0.4.0" // %% on JVM-only builds
+libraryDependencies += "com.kubuszok" %%% "kindlings-cats-tagless-derivation" % "0.4.2" // %% on JVM-only builds
 ```
 
 ```scala
-//> using dep com.kubuszok::kindlings-cats-tagless-derivation:0.4.0
+//> using dep com.kubuszok::kindlings-cats-tagless-derivation:0.4.2
 ```
 
 `org.typelevel::cats-tagless-core` (0.16.x) comes in transitively; `cats-tagless-macros` is not needed. JVM, Scala.js,
@@ -143,6 +143,6 @@ Generic details: `kindlings-troubleshooting`, `kindlings-derivation-policy`.
 
 ## Links
 
-- User guide: <https://kindlings.readthedocs.io/en/0.4.1/cats-tagless-derivation/>
-- Feature parity: <https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#cats-tagless-derivation>
+- User guide: <https://kindlings.readthedocs.io/en/0.4.2/cats-tagless-derivation/>
+- Feature parity: <https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#cats-tagless-derivation>
 - Source: <https://github.com/kubuszok/kindlings/tree/0.4.0/cats-tagless-derivation/src/main>

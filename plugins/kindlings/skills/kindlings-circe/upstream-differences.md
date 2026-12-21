@@ -1,10 +1,10 @@
-# kindlings-circe: differences from upstream circe (Kindlings 0.4.1)
+# kindlings-circe: differences from upstream circe (Kindlings 0.4.2)
 
 Kindlings is checked against circe-generic (`deriveCodec`), circe-generic-extras (`deriveConfiguredCodec`,
 `deriveEnumerationCodec`, `deriveUnwrappedCodec`, `deriveExtrasCodec`, `.patch`/`.incomplete`, `@JsonKey`) and, on
 Scala 3, circe-core's `ConfiguredCodec`/`ConfiguredEnumCodec`: encoded JSON (key order included), `decodeJson` and
 `decodeAccumulating` results on valid and broken inputs. Everything not listed here behaves like upstream.
-Source of truth: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#circe-derivation
+Source of truth: https://kindlings.readthedocs.io/en/0.4.2/feature-parity/#circe-derivation
 
 ## Differences (wire format or behaviour)
 
@@ -55,7 +55,7 @@ Source of truth: https://kindlings.readthedocs.io/en/0.4.1/feature-parity/#circe
 - Case objects outside a sum reject extra keys under strict decoding.
 - More configurations are evaluated at compile time, so some runtime failures became compile errors.
 - Since 0.4.1: `private val` constructor fields (`case class C(a: Int, private val b: String)`) are written and read
-  (0.4.0 left them out, so its output did not decode). After 0.4.1 only when the encoder is derived in the class or
+  (0.4.0 left them out, so its output did not decode). Since 0.4.2 only when the encoder is derived in the class or
   its companion object; elsewhere a compile error (circe-generic reads them anywhere).
 - Since 0.4.1: a field whose type has a user generic instance needing a derived dependency uses that instance (0.4.0
   silently derived the field structurally) - see the SKILL's Gotchas.

@@ -13,7 +13,7 @@ description: >-
 license: Apache-2.0
 metadata:
   library: kindlings
-  library-version: "0.4.1"
+  library-version: "0.4.2"
 ---
 
 # HTTP APIs with tapir and Kindlings
@@ -25,7 +25,7 @@ sibling skills: `kindlings-jsoniter` (codecs, `JsoniterConfig`, and `json-ast-an
 (schema rules: required/optional table, wrapped ADTs, annotations, differences from tapir), `kindlings-integrations`
 (refined/Iron/neotype/cats types and their tapir validators).
 
-**Version:** written for Kindlings 0.4.1 (built against tapir 1.13.33, sttp-apispec 0.11.10, jsoniter-scala 2.42.3,
+**Version:** written for Kindlings 0.4.2 (built against tapir 1.13.33, sttp-apispec 0.11.10, jsoniter-scala 2.42.3,
 circe 0.14.17). Check the version in the user's build (`build.sbt` / `build.mill` / `project.scala` `//> using dep`);
 if it differs, prefer the docs for that version: https://kindlings.readthedocs.io/en/latest/http-api/ (use the
 versioned docs `en/<version>/` when they exist for the version used).
@@ -47,9 +47,9 @@ One JSON library per API. Prefer jsoniter when the user wants a circe-free stack
 ```scala
 // jsoniter flavour (use %%% for Scala.js / Native where available)
 libraryDependencies ++= Seq(
-  "com.kubuszok"                %% "kindlings-jsoniter-derivation"     % "0.4.0",
-  "com.kubuszok"                %% "kindlings-tapir-schema-derivation" % "0.4.0",
-  "com.kubuszok"                %% "kindlings-tapir-openapi-jsoniter"  % "0.4.0", // JVM + JS (TapirOpenApi)
+  "com.kubuszok"                %% "kindlings-jsoniter-derivation"     % "0.4.2",
+  "com.kubuszok"                %% "kindlings-tapir-schema-derivation" % "0.4.2",
+  "com.kubuszok"                %% "kindlings-tapir-openapi-jsoniter"  % "0.4.2", // JVM + JS (TapirOpenApi)
   "com.softwaremill.sttp.tapir" %% "tapir-jsoniter-scala"              % "1.13.33"
 )
 // circe flavour: kindlings-circe-derivation + tapir-json-circe instead of the jsoniter pair
@@ -182,7 +182,7 @@ It is read where the schema is derived; an imported implicit (as above) works.
 
 | | `kindlings-tapir-openapi-jsoniter` | tapir + sttp-apispec circe |
 |---|---|---|
-| Deps | `"com.kubuszok" %% "kindlings-tapir-openapi-jsoniter" % "0.4.0"` | `tapir-openapi-docs` + `"com.softwaremill.sttp.apispec" %% "openapi-circe"` (or `openapi-circe-yaml`) |
+| Deps | `"com.kubuszok" %% "kindlings-tapir-openapi-jsoniter" % "0.4.2"` | `tapir-openapi-docs` + `"com.softwaremill.sttp.apispec" %% "openapi-circe"` (or `openapi-circe-yaml`) |
 | JSON | `TapirOpenApi.endpointsToJson(endpoints, info)`, `toJson(doc)`, `toJson30(doc)` | `OpenAPIDocsInterpreter().toOpenAPI(es, info).asJson` with `import sttp.apispec.openapi.circe._` |
 | YAML | none | `doc.toYaml` with `import sttp.apispec.openapi.circe.yaml._` |
 | Platforms | `TapirOpenApi`: JVM + Scala.js; `OpenApiJsoniter` codecs: also Native | JVM + Scala.js |
@@ -233,12 +233,12 @@ Full table (neotype, newtype, cats non-empty collections): `kindlings-integratio
   the required/optional table in `kindlings-tapir-schema`.
 - **Platforms** - schema and codec modules: JVM, Scala.js, Native. `TapirOpenApi` (and tapir's docs interpreter): JVM
   and Scala.js only; on Native only `OpenApiJsoniter` codecs for a model built elsewhere.
-- **Version skew** - Kindlings 0.4.0 and 0.4.1 depend on `tapir-core` 1.13.33, so an older `tapir-json-*` gets a newer
+- **Version skew** - Kindlings 0.4.0 to 0.4.2 depend on `tapir-core` 1.13.33, so an older `tapir-json-*` gets a newer
   `tapir-core` through eviction (1.13.21 worked in testing). Keep all tapir modules on one version, at least 1.13.33.
 
 ## Links
 
 - Guide: https://kindlings.readthedocs.io/en/latest/http-api/
-- Schemas: https://kindlings.readthedocs.io/en/0.4.1/tapir-schema-derivation/
-- OpenAPI rendering: https://kindlings.readthedocs.io/en/0.4.1/tapir-openapi-jsoniter/
+- Schemas: https://kindlings.readthedocs.io/en/0.4.2/tapir-schema-derivation/
+- OpenAPI rendering: https://kindlings.readthedocs.io/en/0.4.2/tapir-openapi-jsoniter/
 - tapir JSON support: https://tapir.softwaremill.com/en/latest/endpoint/json.html
