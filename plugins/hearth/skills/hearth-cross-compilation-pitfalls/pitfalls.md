@@ -146,3 +146,22 @@ Expr.quote {
 
 Scala 3 renames the binders and compiles the same code, so the bug only shows up in the Scala 2.13 build (often only
 for some shapes, e.g. fields with defaults). Give quoted local `val`s and the variables you splice in distinct names.
+
+## 26. Collections built by folding with `::`
+
+**Both, but Scala 3.10 fails first.** `x :: rest` is desugared to `{ val elem = x; rest.::(elem) }`, so this generates code
+nested a few levels deeper with every element:
+
+```scala
+exprs.foldRight(Expr.quote(List.empty[A]))((e, acc) => Expr.quote(Expr.splice(e) :: Expr.splice(acc)))  // WRONG
+```
+
+Scala 3.10 limits the recursion of the compiler (`-Xmax-fuel`, 550 by default), and about 100 elements (one per field of a
+wide case class) exceed it; other versions overflow the stack with somewhat more. The same goes for `+:` and `:+`. Pass all
+the elements to one variadic call:
+
+```scala
+Expr.quote(List[A](Expr.splice(VarArgs.from[A](exprs))*))  // equally deep for any number of elements
+```
+
+Raising `-Xmax-fuel` or `-Xss` only hides it: every user of the macro would have to do the same.

@@ -67,6 +67,7 @@ HotSpot never JIT-compiles a method over **8000 bytes** of bytecode; the hard li
 - No `try`/`if`/`match` inside an argument list (constructor, `::`, builder call): the compiler spills every earlier argument, so the size is quadratic. Bind results with statements.
 - Each field in its own local `def` (`ValDefs.createDef`, `FreshName.FromPrefix`), one flat statement per field. Fail-fast: `val rK = if (rK-1 ok) fieldK else rK-1`. Accumulating: `val eK = merge(eK-1, rK)`, with `null` = no failure yet.
 - No nesting per field (`flatMap` chains, folds wrapping each step).
+- Collections with one element per field: one call, `List[A](Expr.splice(VarArgs.from[A](exprs))*)`, not a fold with `::`/`+:`/`:+` (nested once per element; ~100 exceed Scala 3.10's recursion limit).
 - Fail-fast and accumulating are two methods, not a runtime flag per field.
 - Branch in the macro on whatever it knows (evaluated config, annotations, type shape); emit a runtime `if` only on the non-evaluable config path.
 - Cast values to field types; never re-evaluate a decoder as a "type witness".

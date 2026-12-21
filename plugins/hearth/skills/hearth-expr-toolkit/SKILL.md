@@ -132,6 +132,11 @@ args.toList / toVector / toSeq / to(factory)                 // Scala 3: Nil for
 Expr.quote(List(Expr.splice(VarArgs.from(exprs.reverse))*))  // VarArgs(e1, e2) / VarArgs.from(it): Expr[Seq[A]]
 ```
 
+**`List[Expr[A]]` -> `Expr[List[A]]`:** always `Expr.quote(List[A](Expr.splice(VarArgs.from[A](exprs))*))` (the same for
+`Vector`, `Set` or any variadic factory). Never fold with `::`, `+:` or `:+`
+(`exprs.foldRight(...)((e, acc) => Expr.quote(Expr.splice(e) :: Expr.splice(acc)))`): it nests the generated code once per
+element, and ~100 of them (a wide case class) fail on Scala 3.10 with `Recursion limit exceeded` / `RecursionOverflow`.
+
 ## `MatchCase`: build a `match` when cases are found during expansion
 
 ```scala

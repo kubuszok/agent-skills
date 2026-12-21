@@ -59,6 +59,7 @@ A symptom-first index of things that bite when one Hearth macro serves Scala 2.1
 | 26 | list-valued `-Xmacro-settings` value loses its tail / prefix | both | [commas in settings](pitfalls.md#24-commas-in--xmacro-settings) |
 | 27 | `recursive value x needs type` / `recursive val` at the user's call site | Scala 2 | [names are not hygienic](pitfalls.md#25-scala-2-quotes-are-not-hygienic) |
 | 28 | `object XRuleImpl is not a member of package ...` (`note: trait XRuleImpl exists, but it has no companion object`) | Scala 2 | [macro-internal types in quotes](pitfalls.md#3-macro-internal-values-inside-exprquote) |
+| 29 | `Recursion limit exceeded` / `RecursionOverflow` (3.10), compiler `StackOverflowError` for wide types | both | [collections built with `::`](pitfalls.md#26-collections-built-by-folding-with-) |
 
 ## Reference
 

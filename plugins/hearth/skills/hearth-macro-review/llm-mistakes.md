@@ -173,6 +173,12 @@ These compile, pass behavioural tests and look fine on a 5-field benchmark, but 
 45. **`try`/`if`/`match` inside an argument list** (constructor, `::`, builder call). Quadratic size, a huge
     StackMapTable on 2.13. Decode each field in a local `def`, bind results with statements.
 46. **Nesting per field** (`flatMap` chains, folds wrapping each field). Use flat `val rK = ...` statements.
+    - The most common form: a `List[Expr[A]]` turned into an `Expr[List[A]]` by folding with `::` (or `+:`/`:+`).
+    - **Symptom:** ~100 fields fail on Scala 3.10 with `Recursion limit exceeded` / `RecursionOverflow`; other versions
+      overflow the compiler's stack a bit later.
+    - **Wrong fix:** raising `-Xmax-fuel` or `-Xss` (every user of the macro would have to), or a hand-made balanced or
+      chunked tree of concatenations.
+    - **Correct:** one variadic call, `Expr.quote(List[A](Expr.splice(VarArgs.from[A](exprs))*))`.
 47. **A decoder expression as a "type witness"** to cast a field: evaluated again on every call. Use `asInstanceOf`.
 48. **One method with a runtime `failFast` flag per field.** Emit two methods.
 49. **Local `lazy val`s in per-call code:** a `LazyRef` and a lock per call. Use a `def` or an instance `lazy val`.
