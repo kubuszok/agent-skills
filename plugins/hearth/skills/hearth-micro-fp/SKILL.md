@@ -118,6 +118,7 @@ Rules (`runSafe` short-circuits by throwing a private `ControlThrowable` that `s
 - Call `runSafe` only **synchronously inside its own `scoped` block**. A `runSafe` stored in a closure and invoked later throws `PassErrors` (Either/Option/Try) or `java.util.NoSuchElementException: key not found: RunSafe(1)` (MIO).
 - Never `catch { case _: Throwable => ... }` around `runSafe`: it swallows the short-circuit (`Right(-1)` instead of `Left(boom)`, verified). `NonFatal` and `scala.util.Try` are safe (they skip `ControlThrowable`).
 - Not stack-safe; each `runSafe` evaluates its argument on a separate (virtual, JDK 21+) thread. Prefer `flatMap`/`traverse` for deep recursion; use `scoped` only where combinators cannot go.
+- Do not pass values into `runSafe` through a `ThreadLocal` or `scala.util.DynamicVariable` (`Console.out`/`Console.err` are fine): since 0.4.7 threads are reused before JDK 21, so the caller's current value is not visible there. Use plain arguments or `MLocal`.
 - Keep the block small inside splices: pull the value out, then quote. Do not run a whole derivation direct-style while a lambda/instance splice is being evaluated (owners stop lining up for `LambdaBuilder`).
 
 ## Data types
