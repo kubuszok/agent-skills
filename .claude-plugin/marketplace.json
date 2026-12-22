@@ -146,6 +146,20 @@
         "worktree",
         "hooks"
       ]
+    },
+    {
+      "name": "arch4s",
+      "source": "./plugins/arch4s",
+      "description": "Skills for architecture testing Scala 3 code with arch4s (ArchUnit-style, reads .tasty via TastyInspector): the rule DSL with compile-time validated name literals, TastyImporter wiring in forked tests, library rules (layers, slices, freezing) and the 0.1.1 additions (target members, annotation arguments, selector subjects, onlyAccess, exactly, structured violations).",
+      "category": "development",
+      "tags": [
+        "scala",
+        "scala-3",
+        "architecture",
+        "archunit",
+        "tasty",
+        "arch4s"
+      ]
     }
   ]
 }

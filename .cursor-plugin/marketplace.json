@@ -57,6 +57,20 @@
       "name": "sbt",
       "source": "./plugins/sbt",
       "description": "Drive sbt through its server from coding agents and clean up after them. A PreToolUse guard refuses bare/batch sbt, multi-argument --client calls, pattern kills, wiping the shared sbt/Coursier caches, polling loops on build output and starting a new server when memory is short. SessionStart reports orphaned servers of removed worktrees and free memory; SubagentStop and SessionEnd shut down the servers a subagent or session started. Skills cover the server model for sbt 1.x and 2.x and the sbt 2 caching, worktree, JDK and Metals gotchas agents keep hitting."
+    },
+    {
+      "name": "arch4s",
+      "source": "./plugins/arch4s",
+      "description": "Skills for architecture testing Scala 3 code with arch4s (ArchUnit-style, reads .tasty via TastyInspector): the rule DSL with compile-time validated name literals, TastyImporter wiring in forked tests, library rules (layers, slices, freezing) and the 0.1.1 additions (target members, annotation arguments, selector subjects, onlyAccess, exactly, structured violations).",
+      "category": "development",
+      "tags": [
+        "scala",
+        "scala-3",
+        "architecture",
+        "archunit",
+        "tasty",
+        "arch4s"
+      ]
     }
   ]
 }
