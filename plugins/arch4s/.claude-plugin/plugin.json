@@ -1,0 +1,20 @@
+{
+  "name": "arch4s",
+  "version": "0.1.1-1",
+  "description": "Skills for architecture testing Scala 3 code with arch4s (com.kubuszok::arch4s-core/lang/importer/library): the rule DSL (pkg\"...\"/theType\"...\"/typeName\"...\"/method\"...\" literals), TastyImporter wiring in forked tests, library rules (layers, slices, freezing), and the 0.1.1 model/DSL additions (target members, annotation arguments, selector subjects, onlyAccess, exactly, structured violations).",
+  "author": {
+    "name": "Mateusz Kubuszok",
+    "url": "https://github.com/kubuszok"
+  },
+  "homepage": "https://arch4s.readthedocs.io",
+  "repository": "https://github.com/kubuszok/agent-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "scala",
+    "scala-3",
+    "architecture",
+    "archunit",
+    "tasty",
+    "arch4s"
+  ]
+}
