@@ -48,7 +48,7 @@ Inside a `MacroCommons` macro the same imports apply. On Scala 2.13 the `*` impo
 | `Parallel[F]` (extends `Applicative`) | `parMap2`; syntax `fa.parMap2(fb)(f)`, `fa.parTuple(fb)` | both sides evaluated, **errors aggregated** |
 | `Traverse[F]` | `traverse[G: Applicative]`, `parTraverse[G: Parallel]`; syntax also `fga.sequence`, `fga.parSequence` | `F` is the container, `G` the effect; aggregation is decided by `G` |
 | `ApplicativeTraverse[F]` / `ParallelTraverse[F]` | both of the above | combined only so that implicit search for `Functor`/`Applicative` is not ambiguous |
-| `DirectStyle[F]` | `scoped { runSafe => ... runSafe(fa) ... }` | direct-style extraction, see below |
+| `DirectStyle[F]` | `scoped { runSafe => ... runSafe(fa) ... }`, or `DirectStyle.scope[F] { ... runSafe(fa) ... }` (0.4.8+) | direct-style extraction, see below |
 
 The `par` prefix means "independent, aggregate errors" - nothing runs concurrently.
 
@@ -112,6 +112,12 @@ val r: Err[Int] = DirectStyle[Err].scoped { runSafe =>
 ```
 
 `MIO.scoped(runSafe => ...)` is the same for `MIO` and keeps errors and logs of every `runSafe`d program. Its real purpose is extracting a value inside a callback that must return a plain value - an `Expr.splice` inside `Expr.quote`, `LambdaBuilder.map`, `ValDefsCache` builders - where `flatMap` cannot reach (pattern in `hearth-type-class-derivation`).
+
+Since Hearth 0.4.8 the same works without naming `runSafe`: `import hearth.fp.DirectStyle.{runSafe, scope}`, then
+`scope[Option] { runSafe(o1) + runSafe(o2) }` (and `MIO.scope { runSafe(mio) }`). `runSafe` belongs to the innermost
+`scope` of its `F`, so nested scopes of the same or different `F`s work, and both styles mix. Scala 3 implements it with a
+context function, Scala 2 with a macro. `runSafe` outside a matching `scope` does not compile (on Scala 2 the error comes
+from `@compileTimeOnly`, after typing, so `compileErrors` in tests does not see it). The rules below apply to both styles.
 
 Rules (`runSafe` short-circuits by throwing a private `ControlThrowable` that `scoped` catches):
 
