@@ -6,7 +6,8 @@ description: >-
   Scala 3 quotes, and fixes for their errors - "forward reference to value", "':' expected but identifier found",
   errors at `<macro>:line:col`, "not found: value ..." from path-dependent `Underlying` types, "free type variable",
   ScopeException "different Quotes context" / "Expression created in a splice was used outside of that splice",
-  "Install cross-quotes-plugin to use this method". Use when writing or debugging quoted code in a Hearth macro.
+  "Install cross-quotes-plugin to use this method", Scala 3 -Wnonunit-statement "unused value" on Expr.splice, the
+  -P:hearth.cross-quotes:typed=false opt-out. Use when writing or debugging quoted code in a Hearth macro.
 license: Apache-2.0
 metadata:
   library: hearth
@@ -20,6 +21,8 @@ metadata:
 **Version.** Written for Hearth 0.4.7. Check the version in the user's build (build.sbt / build.mill / project.scala `//> using dep`); if it differs, prefer the docs for that version: https://scala-hearth.readthedocs.io/en/0.4.7/cross-quotes/ (replace `0.4.7`).
 
 Setup: the plugin is needed on Scala 3 only (`compilerPlugin("com.kubuszok" %% "hearth-cross-quotes" % "0.4.7")`, see `hearth-getting-started`).
+
+**Scala 3 plugin since Hearth 0.4.8: rewriting after type checking, by symbol.** Only calls of Hearth's own `Expr.quote`/`Expr.splice`/`Type.of`/`Type.CtorN.of` (also `Bounded.of`/`UpperBounded.of`)/`Type.CtorK1.of` are rewritten; look-alikes (your own `object Expr { def quote ... }`) are compiled as written. The `Type[A]`/`Type.CtorN[F]` a quote needs for an abstract type is found by a regular implicit search, so any implicit `Type[A]` summonable there works (context bounds, implicit/`using` params, local implicits, `import e.Underlying as U` under any name). Up to 0.4.7 the plugin rewrote syntactically before type checking and guessed where `Type`s came from; `-P:hearth.cross-quotes:typed=false` brings that back (Scala 3 only) - a temporary opt-out, report an issue to kubuszok/hearth when it is needed. Details: https://scala-hearth.readthedocs.io/en/latest/cross-quotes/#how-the-scala-3-plugin-rewrites-cross-quotes
 
 ## Core usage
 
@@ -105,7 +108,11 @@ Do not write `implicit val evA: Type[A] = Type.of[A]` for such an abstract `A` -
 - **Scala 2 `object Trees is not a member of package scala.reflect.api`** with refined/structural types built in nested quotes -> construct the value in a runtime helper method and call it from the quote.
 - **"is never used" warnings for implicit `Type`s needed only by a quote** (fatal under `-Xfatal-warnings`) -> put them in a named `def` annotated `@scala.annotation.nowarn("msg=is never used")`.
 - **`Install cross-quotes-plugin to use this method`** (compile error in the Scala 3 macro module, from `@compileTimeOnly`) -> plugin missing on Scala 3.
-- **Scala 3 plugin rewrites syntactically**: it assumes `Type`, `Expr`, `Expr.quote` are the `MacroCommons` ones. Mixing `scala.quoted.Type.of`/`'{}` with Cross Quotes in one file, or your own `quote`/`splice` methods, is undefined behaviour (often a compiler crash).
+- **Own `quote`/`splice`/`of` methods next to Cross Quotes (Scala 3)** -> since Hearth 0.4.8 the plugin rewrites only Hearth's own methods (by symbol), so look-alikes are fine. Before 0.4.8, or with `-P:hearth.cross-quotes:typed=false`, it rewrites syntactically and assumes `Type`, `Expr`, `Expr.quote` are the `MacroCommons` ones: mixing `scala.quoted.Type.of`/`'{}` with Cross Quotes in one file, or your own `quote`/`splice` methods, is undefined behaviour (often a compiler crash).
+- **Scala 3 `-Wnonunit-statement`: "unused value of type A" on `Expr.splice(e)` used as a statement inside `Expr.quote`** (Hearth 0.4.8+) -> the lint runs while the code is still a call of `Expr.splice` -> write `val _ = Expr.splice(e)`.
+- **Scala 3 `Reference to A within quotes requires a given scala.quoted.Type[A]`** (Hearth 0.4.8+) -> no implicit `Type[A]` (or `Type.CtorN[F]`) is summonable where the quote uses `A`, or two are ambiguous -> add a context bound / implicit parameter / `import x.Underlying as A`. A `Type.CtorN.UpperBounded`/`Bounded` value of `F` is not used for this (nor was it before 0.4.8).
+- **`transparent inline` calls inside `Expr.quote` (Scala 3, Hearth 0.4.8+)** are expanded when the macro library compiles, not where the quote is spliced. Non-transparent `inline` is not affected.
+- **A Scala 3 macro that compiled with Hearth 0.4.7 fails with 0.4.8** -> add `-P:hearth.cross-quotes:typed=false` to the Scala 3 `scalacOptions` (next to the plugin) to get the old rewriting back, and report the code to kubuszok/hearth.
 - **Type aliases / type lambdas in `Type.CtorN.of`** (since Hearth 0.4.8, on both Scala versions): an alias
   (`type Swap[A, B] = Either[B, A]`), a kind-projector lambda (`Either[String, *]`, `Lambda[(a, b) => Map[b, a]]`) or a
   Scala 3 lambda (`[a, b] =>> Map[b, a]`) works, written in `of[...]` or passed for the macro's own `F`. `apply`/`unapply`

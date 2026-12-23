@@ -80,7 +80,7 @@ Each expansion run through `runToExprOrFail` writes a `.speedscope.json` (open a
 
 ## Cross Quotes rewrite
 
-`-P:hearth.cross-quotes:logging=true` (Scala 3) / `-Xmacro-settings:hearth.cross-quotes.logging=true` (Scala 2), or a `|`-separated list of `File.scala` / `File.scala:line` / `File.scala:line:col` instead of `true` (not commas: the compiler splits settings on commas), prints the native code each `Expr.quote` became when compiling the macro library. Scala 2 errors at `<macro>:line:col` come from that generated code - see `hearth-cross-quotes`.
+`-P:hearth.cross-quotes:logging=true` (Scala 3) / `-Xmacro-settings:hearth.cross-quotes.logging=true` (Scala 2), or a `|`-separated list of `File.scala` / `File.scala:line` / `File.scala:line:col` instead of `true` (not commas: the compiler splits settings on commas), prints the native code each `Expr.quote` became when compiling the macro library (on Scala 3 since Hearth 0.4.8 it logs the rewriting done after type checking; with `-P:hearth.cross-quotes:typed=false` the old pre-typer one). Scala 2 errors at `<macro>:line:col` come from that generated code - see `hearth-cross-quotes`.
 
 ## Compiler flags worth knowing
 

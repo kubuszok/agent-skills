@@ -79,6 +79,8 @@ def scalacPluginMvnDeps = // only in the Scala 3 cross module
 
 The plugin is needed **only** when Scala 3 code uses Cross Quotes (`Expr.quote`, `Expr.splice`, `Type.of`, `Type.CtorN.of`, `Type.CtorK1.of`, `Type.CtorN.UpperBounded.of`/`Bounded.of`). Without it, compiling the Scala 3 macro module fails with `Install cross-quotes-plugin to use this method` (a `@compileTimeOnly` error) at every such call. On Scala 2.13 it is not a compiler plugin: Cross Quotes arrive as macros through `hearth`, so do not add it there.
 
+Since Hearth 0.4.8 the Scala 3 plugin rewrites after type checking, only calls of Hearth's own methods (by symbol), and finds the `Type`s quotes need by implicit search. If a Scala 3 macro that compiled with 0.4.7 stops compiling, `-P:hearth.cross-quotes:typed=false` restores the old (syntactic, pre-typer) rewriting - add it to the Scala 3 `scalacOptions` (`//> using options "-P:hearth.cross-quotes:typed=false"` in Scala CLI) and report the case to kubuszok/hearth. Details and known differences: `hearth-cross-quotes`.
+
 **Minimum Scala version of your users.** Hearth runs on Scala 2.13.16+ and 3.3 LTS+, but `summonExprIgnoring`/`Expr.summonImplicitIgnoring` (used to stop a derivation from summoning itself, see `hearth-type-class-derivation`) needs **Scala 2.13.17+ / 3.7.0+** in the module where the macro expands, and throws on older compilers. Decide the supported Scala versions before designing the macro.
 
 ## Project structure
@@ -199,6 +201,7 @@ import hearth.std.*             // StdExtensions, Rule, Rules, ProviderResult, S
 ## Gotchas
 
 - **`Install cross-quotes-plugin to use this method`** (Scala 3, when compiling the macro module) -> the `hearth-cross-quotes` plugin is missing from the Scala 3 macro module -> add it as `compilerPlugin`/`scalacPluginMvnDeps`/`//> using plugin`.
+- **Scala 3 macro module stops compiling after upgrading to Hearth 0.4.8** (e.g. `Reference to A within quotes requires a given scala.quoted.Type[A]`, or `-Wnonunit-statement` "unused value" on an `Expr.splice` statement) -> the plugin's new rewriting; see `hearth-cross-quotes` for fixes, or add `-P:hearth.cross-quotes:typed=false` as a temporary opt-out and report it.
 - **Plugin added with `%%%`** -> resolution fails (the Scala 3 plugin is published for the JVM only) -> add it only for Scala 3, as a JVM artifact (`%%`). On Scala 2.13 do not add it at all.
 - **`HearthRequirementError: Expr.summonImplicitIgnoring on Scala 2 relies on c.inferImplicitValueIgnoring method, which is available since Scala 2.13.17`** (or `... on Scala 3 relies on Implicits.searchIgnoring method, which is available since Scala 3.7.0`) -> the code expanding the macro is compiled with an older Scala -> raise the minimum Scala version of the library, or branch on `Environment.currentScalaVersion`.
 - **Macro used where it is defined** -> Scala 2: `macro implementation not found: ... (the most common reason for that is that you cannot use macro implementations in the same compilation run that defines them)`; Scala 3: `Cannot call macro ... defined in the same source file` -> move the call to tests or a dependent module.
