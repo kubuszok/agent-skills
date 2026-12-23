@@ -87,7 +87,7 @@ result.annotated[java.lang.SuppressWarnings](Expr.quote(scala.Array("org.wartrem
 
 `annotated` needs implicit `Type`s for the annotation and the result (e.g. `implicit def nowarnType: Type[scala.annotation.nowarn] = Type.of[scala.annotation.nowarn]`).
 
-Also: `expr.suppressUnused` (or `val _ = param`) for lambda parameters a body may not use, avoid hand-written `isInstanceOf` on Scala 3 enum singletons - use `Enum[A].matchOn` / `MatchCase.eqValue`, which emit `case x @ EnumValue` (`hearth-case-classes-and-enums`), test the generated code under `-Xfatal-warnings` with many linters on both Scala versions.
+Also: `expr.suppressUnused` (or `val _ = param`) for parameters of lambdas written in `Expr.quote` that a body may not use (since Hearth 0.4.8 the lambdas and `def`s built by `LambdaBuilder`/`ValDefBuilder` do this themselves on Scala 2, which reports such parameters even in generated code; with 0.4.7 and older add it to their bodies yourself), avoid hand-written `isInstanceOf` on Scala 3 enum singletons - use `Enum[A].matchOn` / `MatchCase.eqValue`, which emit `case x @ EnumValue` (`hearth-case-classes-and-enums`), test the generated code under `-Xfatal-warnings` with many linters on both Scala versions.
 
 ## 7. Separate runtime helpers from generated code
 

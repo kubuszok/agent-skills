@@ -215,6 +215,7 @@ real type parameter (see `hearth-cross-quotes`).
 - **`m(xs*)` handled as "no arguments"** (Scala 3) or as one `Seq`-typed `Expr[A]` (Scala 2) -> check `toIterableOption`.
 - **`NullPointerException` during expansion with overrides** -> the override dispatcher returned `null` for an unhandled type (it is called for every sub-tree's widened type); always return `Existential[EvalOverride, Any](EvalOverride.none[Any])` (`QuoteOverride.none` for `semiQuote`).
 - **`Upcasting can only be done to type proved to be super type!`** -> `upcast` only widens; narrow with `.asInstanceOf[B]` inside `Expr.quote`.
+- **Scala 2 `exception during macro expansion: java.lang.UnsupportedOperationException: Position.point on NoPosition`** (at `Reporting$PerRunReporting.suppressionExists`) when `expr.annotated[scala.annotation.nowarn]()` is typed inside the macro (`c.typecheck`, also `c.typecheck(c.untypecheck(...))`) more than once per file -> fixed in Hearth 0.4.8 (the annotation gets the macro call's position); with 0.4.7 and older set the position yourself: copy the annotated `ValDef`'s `Modifiers` with `atPos(c.enclosingPosition.focus)(annotation)`.
 - **Code depends on `expr.tpe` being `A`** -> it may be a subtype (e.g. `String` for an `Expr[Any]`); use the `Type[A]` you were given.
 
 ## Reference
