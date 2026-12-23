@@ -117,7 +117,9 @@ Since Hearth 0.4.8 the same works without naming `runSafe`: `import hearth.fp.Di
 `scope[Option] { runSafe(o1) + runSafe(o2) }` (and `MIO.scope { runSafe(mio) }`). `runSafe` belongs to the innermost
 `scope` of its `F`, so nested scopes of the same or different `F`s work, and both styles mix. Scala 3 implements it with a
 context function, Scala 2 with a macro. `runSafe` outside a matching `scope` does not compile (on Scala 2 the error comes
-from `@compileTimeOnly`, after typing, so `compileErrors` in tests does not see it). The rules below apply to both styles.
+from `@compileTimeOnly`, after typing, so `compileErrors` in tests does not see it). A helper called inside a `scope`
+takes `(implicit scope: hearth.fp.DirectStyleScope[F])` instead of a `runSafe: DirectStyle.RunSafe[F]` parameter and
+calls `runSafe` in its body (for `MIO` the type is `MIO.Scope`). The rules below apply to both styles.
 
 Rules (`runSafe` short-circuits by throwing a private `ControlThrowable` that `scoped` catches):
 
