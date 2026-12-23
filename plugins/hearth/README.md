@@ -14,7 +14,7 @@ library how to preview generated code. To use libraries built on Hearth, such as
 
 | Skill | Covers |
 |---|---|
-| `hearth-getting-started` | What Hearth is, build setup (sbt / Mill / Scala CLI, cross-quotes plugin), single-version vs cross-compiled macro structure, API cheat sheet |
+| `hearth-getting-started` | What Hearth is, build setup (sbt / Mill / Scala CLI, cross-quotes plugin), single-version vs cross-compiled macro structure, generated adapters (`@MacroAdapters`), API cheat sheet |
 | `hearth-cross-quotes` | `Expr.quote` / `Expr.splice`, `Type.of`, `Type.CtorN`, Quotes scoping, fixes for common cross-quotes errors |
 | `hearth-type-class-derivation` | Sanely-automatic derivation architecture: rules, `MIO`, logs, `runToExprOrFail`, implicit summoning without self-recursion |
 | `hearth-case-classes-and-enums` | `CaseClass`, `Enum`, `SingletonValue`, named tuples, default values, building and matching values |

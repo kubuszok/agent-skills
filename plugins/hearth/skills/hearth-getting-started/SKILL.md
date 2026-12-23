@@ -4,7 +4,8 @@ description: >-
   Hearth (com.kubuszok hearth, Scala macros standard library) setup and project structure for writing Scala 2.13
   and/or Scala 3 macros - sbt, Mill and Scala CLI coordinates, the hearth-cross-quotes compiler plugin for Scala 3,
   MacroCommons / MacroCommonsScala2 / MacroCommonsScala3, shared macro trait plus thin per-version adapters (`def
-  ... = macro`, `inline def ... = ${ ... }`), hearth-munit tests, docs links and common misconceptions. Use when
+  ... = macro`, `inline def ... = ${ ... }`, or generated with @MacroAdapters and MacroAdapters.forward since 0.4.8),
+  hearth-munit tests, docs links and common misconceptions. Use when
   starting a new Hearth-based macro (type class derivation, DSL, DI, mocking), adding Hearth to a build, or wiring
   macro entry points.
 license: Apache-2.0
@@ -179,6 +180,36 @@ private[mylib] object ShowMacros {
   def deriveInline[A: Type](value: Expr[A])(using q: Quotes): Expr[String] = new ShowMacros(q).deriveInline[A](value)
 }
 ```
+
+#### Generated adapters (`@MacroAdapters`, since 0.4.8)
+
+The `*Impl` forwarders (Scala 2) and the `object ShowMacros { def ...(using Quotes) }` (Scala 3) above are pure glue. Since Hearth 0.4.8 they can be generated: keep the bundle classes and the entry-point signatures, annotate the holder with `@MacroAdapters` and write each body as `MacroAdapters.forward[Bundle]("sharedMethod")`:
+
+```scala
+// Scala 2 (the module defining the macros needs scalacOptions += "-Ymacro-annotations"; modules using them do not)
+import hearth.MacroAdapters
+
+@MacroAdapters
+private[mylib] trait ShowCompanionCompat { this: Show.type =>
+  implicit def derived[A]: Show[A] = MacroAdapters.forward[ShowMacros]("deriveTypeClass")
+  def show[A](value: A): String = MacroAdapters.forward[ShowMacros]("deriveInline")
+}
+private[mylib] final class ShowMacros(val c: blackbox.Context) extends hearth.MacroCommonsScala2 with ShowMacrosImpl
+```
+
+```scala
+// Scala 3 (handled by the hearth-cross-quotes plugin; entry points must be inline)
+import hearth.MacroAdapters
+
+@MacroAdapters
+private[mylib] trait ShowCompanionCompat { this: Show.type =>
+  inline given derived[A]: Show[A] = MacroAdapters.forward[ShowMacros]("deriveTypeClass")
+  inline def show[A](inline value: A): String = MacroAdapters.forward[ShowMacros]("deriveInline")
+}
+private[mylib] final class ShowMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), ShowMacrosImpl
+```
+
+Rules: value parameters of **all** lists (implicit/`using` included) are passed as `Expr`s in **one** list in the same order; type parameters are passed in the same order with an implicit `Type[A]` each, and `F[_]`/`F[_, _]`/`Alg[_[_]]` get an implicit `Type.Ctor1`/`Type.Ctor2`/`Type.CtorK1` (so the shared method takes them as context bounds or `implicit`/`using` parameters, not as explicit arguments); the shared method may return an `Expr` of a subtype of the entry point's result; by-name parameters, overloads, final bundles and `transparent inline def` work. The glue is type-checked when the macro library compiles, so a typo in the method name or a wrong arity/type is an error there (pointing at `MacroAdapters.forward`), not at the user's call site. Keep hand-written adapters for: `c.prefix` receivers (implicit classes / extension methods), varargs, context bounds on the entry point (use an explicit implicit/`using` list), bounded holes `F[_ <: X]`, Scala 2 whitebox macros, extra logic before the call (guards, config wrapping, alias-aware Ctors), and type parameters that differ from the shared method's. These are rejected with an `@MacroAdapters: ...` compile error. A holder can mix generated and hand-written entry points. On Hearth 0.4.7 and older, write the forwarders by hand as above.
 
 In shared code use **Cross Quotes** (`Expr.quote { ... Expr.splice(e) ... }`, `Type.of[A]`) - see `hearth-cross-quotes`. When Hearth lacks an API, declare an abstract method in the shared trait and implement it in each adapter with the native API; a shared macro extension can match `case MacroCommonsScala3(platformCommons) =>` / `case MacroCommonsScala2(platformCommons) =>` in a platform-specific source file. Since 0.4.6 the optional Standard Extensions mixin has its own extractor in shared code, `case StdExtensions(std) =>`, which nests: `case MacroCommonsScala3(StdExtensions(std)) =>` binds `std: MacroCommons & MacroCommonsScala3 & StdExtensions` (not needed when your cake already extends `StdExtensions`). `std` is a different path than the matched cake: its `Type`/`Expr` are not the enclosing `this.Type`/`this.Expr`, so continue through `std`, or use a `MacroCommons & StdExtensions` self-type when your own values must reach the Standard Extensions.
 
