@@ -124,7 +124,7 @@ When rebuilding a case class with transformed fields, keep each field's own type
 - **`.asInstanceOf` is not fully erased**: the outer class is checked at runtime (`validated.asInstanceOf[Either[E, A]]` throws), only type arguments are erased.
 - **`Applicative[Any]` kind mismatch on Scala 3** -> in the factory's signature use `type AnyF[X] = Any`.
 - **`Type.Ctor1.of[F]: F is a type parameter of ..., so the type constructor it stands for is unknown here`** (Scala 2) -> the bundle method lacks `implicit ft: c.WeakTypeTag[F[Any]]`.
-- **Kind-projector / type lambdas** (`Either[String, *]`) cannot be passed as `F` to `Type.Ctor1.of` on Scala 2 -> build them with `Type.Ctor2.of[Either].setA[String]`.
+- **Kind-projector / type lambdas** (`Either[String, *]`) as `F`: supported by `Type.Ctor1.of` since Hearth 0.4.8 (before, `unapply` returned `None` on Scala 2) -> on older versions build them with `Type.Ctor2.of[Either].setA[String]`.
 - **Building `[F[_]] =>> T[F]` from a type** (e.g. to summon `FunctorK[[F[_]] =>> EitherT[F, E, A]]` for a member type): since Hearth 0.4.6 use `UntypedType.lambdaOver(body, List(Type.Ctor1.of[Marker].asUntyped))` - apply the type to a marker constructor, then abstract over the marker (a proper type marker gives a `*` parameter). Returns `Either[String, UntypedType]`; get a typed constructor with `Type.CtorK1/Ctor1/CtorN.fromUntyped`, and use `applyTypeArgs` to put it in a type class. Do not hand-write `TypeLambda`/`polyType` per Scala version. Lambdas now print `[F[_]] =>> Body` on both versions.
   The exception is a lambda or alias the user passes for the macro's own type parameter (`derived[Alg[*[_], String]]`),
   which `Type.CtorK1.of[Alg]` and `Expr.quote` handle.

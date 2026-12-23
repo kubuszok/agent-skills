@@ -106,8 +106,14 @@ Do not write `implicit val evA: Type[A] = Type.of[A]` for such an abstract `A` -
 - **"is never used" warnings for implicit `Type`s needed only by a quote** (fatal under `-Xfatal-warnings`) -> put them in a named `def` annotated `@scala.annotation.nowarn("msg=is never used")`.
 - **`Install cross-quotes-plugin to use this method`** (compile error in the Scala 3 macro module, from `@compileTimeOnly`) -> plugin missing on Scala 3.
 - **Scala 3 plugin rewrites syntactically**: it assumes `Type`, `Expr`, `Expr.quote` are the `MacroCommons` ones. Mixing `scala.quoted.Type.of`/`'{}` with Cross Quotes in one file, or your own `quote`/`splice` methods, is undefined behaviour (often a compiler crash).
-- **Type aliases / kind-projector in `Type.CtorN.of`** are not supported on Scala 2 -> use the full constructor and `setA`/`setB`/... (applied from the back).
-  Exception: a macro's own higher-kinded type parameter (`def derived[Alg[_[_]]]`) may stand for an alias or a
+- **Type aliases / type lambdas in `Type.CtorN.of`** (since Hearth 0.4.8, on both Scala versions): an alias
+  (`type Swap[A, B] = Either[B, A]`), a kind-projector lambda (`Either[String, *]`, `Lambda[(a, b) => Map[b, a]]`) or a
+  Scala 3 lambda (`[a, b] =>> Map[b, a]`) works, written in `of[...]` or passed for the macro's own `F`. `apply`/`unapply`
+  use the alias's own parameter order; an alias ignoring a parameter (`type Const[A] = Int`) never matches. Before 0.4.8,
+  `unapply` returned `None` for these on Scala 2, and the arguments in the wrong order for aliases/lambdas reordering
+  their parameters (also on Scala 3 for lambdas). The lambda syntax differs between Scala versions, so in shared code
+  prefer a named alias or the full constructor with `setA`/`setB`/... (applied from the back).
+  For `Type.CtorK1`, a macro's own higher-kinded type parameter (`def derived[Alg[_[_]]]`) may stand for an alias or a
   kind-projector lambda fixing some arguments (`type L[F[_]] = Alg[F, String]`, `Lambda[F[_] => Alg[F, String]]`):
   `Type.CtorK1.of[Alg]` and `Alg` as a type argument inside `Expr.quote` keep the fixed arguments. Applied inside the
   quote (`Alg[W]`), an alias works but a lambda does not. On Scala 2 the user has to pass the alias explicitly
