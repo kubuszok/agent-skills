@@ -3,6 +3,7 @@ name: hearth-def-caching
 description: >-
   Hearth ValDefsCache def-caching for Scala 2.13 / Scala 3 macros - ValDefBuilder.ofLazy / ofDef1..ofDef22,
   ValDefsCache.mlocal, forwardDeclare, buildCachedWith, get0Ary..get22Ary, isBuilt, toValDefs.use placement,
+  implicit (given) generated definitions (isImplicit = true) found by summonInline / other macros,
   recursive types, multi-method type class instances (Hash, codecs with encode + decode) and parTuple error
   aggregation; ValDefs.createVal / createVar. Fixes "ScopeException: Expression created in a splice was used outside
   of that splice", "buildCachedWith('...'): key+signature already built", Scala 2 "not found: value x$macro$N",
@@ -37,6 +38,8 @@ cache.get0Ary[Show[A]](key)                         // for vals / lazy vals
 defB.isBuilt(cacheSnapshot, key)                    // Boolean, on a snapshot from cache.get
 cacheSnapshot.toValDefs.use(_ => resultExpr)        // { def ...; lazy val ...; resultExpr }
 ```
+
+**Implicit definitions (Hearth 0.4.8+).** `ValDefBuilder.ofVal/ofLazy/ofDef0(name, isImplicit = true)` emits an `implicit val`/`implicit lazy val`/`implicit def` (Scala 2 and 3), found by implicit searches in the code inside `use` - also by macros expanded there (`summonInline`, jsoniter-scala's `JsonCodecMaker.make`, another library's derivation). Use it for sibling instances that other generated code must summon instead of raw `Symbol.newVal(..., Flags.Implicit | Flags.Lazy, ...)` / `q"implicit lazy val ..."`. Implicit `lazy val`s are never moved to lazy-val holder objects. In a cross-quote on Scala 3, summon them with `scala.compiletime.summonInline` (a plain `implicitly` is resolved when the macro is compiled); on Scala 2 `implicitly` in the quote is resolved at expansion.
 
 `ofDefN` takes the def name prefix then optional parameter name prefixes (strings convert to `FreshName`); names are made fresh automatically. Entries are keyed by `(key, argument Types, return Type)` compared with `=:=`, so one constant key like `"cached-show"` serves every type `A` as long as the signature mentions `A`.
 
@@ -109,7 +112,7 @@ Generated shape: `{ def hash_Foo(value: Foo): Int = ...; def eqv_Foo(x: Foo, y: 
 - **Cache key collisions** -> different types sharing a key with an erased signature (`Any => Any`) collide: `buildCachedWith` fails with "already built", or `getNAry` returns the other type's def -> include the type in the key (`s"decode:${Type[B].plainPrint}"`), never `prettyPrint` (ANSI colours differ for the same type read from source vs classpath, so recursion is missed).
 - **Exponential compile time** with many repeated field types -> types re-derived instead of cached; make sure every structural rule goes through the cache and the cache is shared (`ValDefsCache.mlocal` is shared across `parTraverse`/`parTuple` branches by design).
 - **`parTuple` and your own state** -> `MLocal(initial)(fork)(join)` values are forked per branch, so a branch never sees the other's writes; derive sequentially when one derivation reads state another writes (e.g. a decoder body and a schema of the same value).
-- **Scala 2 backend crash `Error while emitting X.scala: key not found: lazy value foo$lzy` (or `variable x`, `lazy value Foo$module`)** -> a summoned implicit containing another macro's expansion with its own `lazy val`/`var`/`object` was put into a cached `lazy val`/`def` (or a `LambdaBuilder` lambda); its definitions kept the call site as their owner. Fixed in Hearth 0.4.8 (the builders untypecheck such typed parts of the body); with 0.4.7 and older `c.untypecheck` the summoned tree (or the whole expansion) on Scala 2. A summoned tree spliced into a lambda written inside `Expr.quote` is not covered by the fix: use `LambdaBuilder` there.
+- **Scala 2 backend crash `Error while emitting X.scala: key not found: lazy value foo$lzy` (or `variable x`, `lazy value Foo$module`, `value out`)** -> a typed tree with definitions of its own - a summoned implicit containing another macro's expansion (`lazy val`/`var`/`object`), or a lambda passed to the macro by the user (`addField(_.x, _ => out)`) - was put into a cached `lazy val`/`def`, a `LambdaBuilder` lambda, or a lambda/`def`/`lazy val`/class written inside `Expr.quote`; its definitions kept the call site as their owner. Fixed in Hearth 0.4.8 for all of these (the typed parts that define something are retyped in their new place, against their old type); with 0.4.7 and older `c.untypecheck` the whole expansion on Scala 2. On 0.4.8 drop such `c.untypecheck` workarounds.
 - **`Method too large` / 64KB, or methods over 8000 B (never JIT-compiled)** -> large ADTs inlined into one expression -> every case class / enum body as its own def. A wide case class also needs per-field local defs and flat statements (`hearth-generated-code-performance`, section 5).
 
 ## `ValDefs` for local vals/vars
