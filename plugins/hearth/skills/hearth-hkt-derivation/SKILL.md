@@ -3,7 +3,8 @@ name: hearth-hkt-derivation
 description: >-
   Hearth polymorphic (higher-kinded, F[_] / kind * -> *) type class derivation in Scala 2.13 / Scala 3 macros -
   Functor, Foldable, Traverse, Contravariant, Applicative, ConsK, tagless-final algebras Alg[_[_]]. Covers
-  Type.Ctor1.of[F] entry points (Scala 2 implicit c.WeakTypeTag[F[Any]]), Type.CtorK1, Type.decompose1 + summoning
+  Type.Ctor1.of[F] entry points (Scala 2 implicit c.WeakTypeTag[F[Any]]), Type.CtorK1, user-defined type constructors
+  for other kinds (Type.Ctor, Type.Ctor.applyArguments, Type.Ctor.Of), Type.decompose1 + summoning
   TC[G] for an unknown field constructor, generating method bodies for their real type parameters (map[A, B],
   traverse[G[_], A, B]) instead of erasing them to F[Any], two-probe field classification, local type parameters inside
   Expr.splice, witness-type factories, and Scala 2 "free type variable" errors. Use when deriving a type class whose parameter is a type constructor.
@@ -76,6 +77,31 @@ Type.decompose1(using fieldType) match {           // List[Int] -> (Ctor1 of Lis
 `AnyK1`/`AnyK2` are static labels; the underlying type is the real `G`. `decompose2` splits `G[X, Y]`; types are dealiased first.
 
 Using `G` in generated code: since Hearth 0.4.8, with the constructor implicit (`implicit val G: Type.Ctor1[AnyK1] = gCtor`), `AnyK1` inside `Expr.quote` and `Type.of` stands for the real `G` (`val xs: List[AnyK1[X]] = Nil` generates `List[List[Int]]`), and an `Expr[MyTC[AnyK1]]` can be spliced and used directly - also when the constructor is a local of a lambda (`Type.decompose2[A].map { case (ctor, _) => implicit val F: Type.Ctor2[AnyK2] = ctor; ... }`). On 0.4.7 and older pass the constructor to a helper with its own type parameter (`def body[F[_]](implicit F: Type.Ctor1[F]): Expr[...]`, called as `body[AnyK1](using gCtor)`) or splice the instance through a supertype that does not mention the label.
+
+## Kinds Hearth does not ship (`Alg[_[_], _]`, `Res[_, _[_]]`, `HK[_[_, _]]`, ...)
+
+Since Hearth 0.4.8 define your own type constructor in shared code - no annotation, no compiler flag, no generated code:
+
+```scala
+trait CtorK2[HKT[_[_], _]] extends Type.Ctor {      // the constructor must be the LAST type parameter
+  final def apply[F[_], A](implicit F: Type.Ctor1[F], A: Type[A]): Type[HKT[F, A]] =
+    Type.Ctor.applyArguments[HKT[F, A]](this)(F.asUntyped, UntypedType.fromTyped[A])
+  final def unapply[X](X: Type[X]): Option[(Type.Ctor1[AnyK1], ??)] =
+    Type.Ctor.unapplyArguments(this, X).map(args =>
+      (Type.Ctor1.fromUntyped[AnyK1](args(0)), UntypedType.toTyped[Any](args(1)).as_??))
+}
+object CtorK2 {
+  def of[HKT[_[_], _]](implicit HKT: Type.Ctor.Of[CtorK2[HKT]]): CtorK2[HKT] = fromUntyped[HKT](HKT.asUntyped)
+  def fromUntyped[HKT[_[_], _]](untyped: UntypedType): CtorK2[HKT] = new CtorK2[HKT] { val asUntyped: UntypedType = untyped }
+}
+// CtorK2.of[Alg].apply[Option, Int]; CtorK2.of[Alg].unapply(Type.of[Alg[List, String]]);
+// def derive[G[_[_], _]](implicit G: CtorK2[G]) = Expr.quote(Option.empty[G[Option, Int]]) // G woven in
+```
+
+- `applyArguments`/`unapplyArguments` work for any kind (subtypes, aliases/lambdas reordering or fixing parameters, `None` for ignored ones); a wrong number or kind of arguments fails the expansion with `Type.Ctor.applyArguments: ... takes 2 type argument(s), but 1 were given` / `... should take 1 type parameter(s), but it takes 0`. Bounds are not checked.
+- `Type.Ctor.Of[C]` is materialized where summoned (Scala 2 macro, Scala 3 plugin). Mistakes are compile errors in the macro library: `C does not extend Type.Ctor, so it is not a type constructor evidence`; `the last type argument of ... (Int) is not a type constructor ...`; for a type parameter without an evidence in scope `` `G` is a type parameter of `m`, so the type constructor it stands for is unknown here ``.
+- Scala 3 needs the default typed Cross Quotes: with `-P:hearth.cross-quotes:typed=false` you get `Type.Ctor.Of requires the typed Cross-Quotes ...` and such evidences are not used in quotes. On Scala 2 the evidence must be an implicit param/val of an enclosing method (like `Type.CtorN`).
+- Two evidences for the same constructor: Scala 3 reports the ambiguity as a missing `scala.quoted.Type`; Scala 2 uses the first in the source.
 
 ## Generating the methods
 
