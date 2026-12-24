@@ -3,7 +3,8 @@ name: hearth-def-caching
 description: >-
   Hearth ValDefsCache def-caching for Scala 2.13 / Scala 3 macros - ValDefBuilder.ofLazy / ofDef1..ofDef22,
   ValDefsCache.mlocal, forwardDeclare, buildCachedWith, get0Ary..get22Ary, isBuilt, toValDefs.use placement,
-  implicit (given) generated definitions (isImplicit = true) found by summonInline / other macros,
+  implicit (given) generated definitions (isImplicit = true, ValDefs.createImplicitDef for generic ones with
+  implicit parameters) found by summonInline / other macros,
   recursive types, multi-method type class instances (Hash, codecs with encode + decode) and parTuple error
   aggregation; ValDefs.createVal / createVar. Fixes "ScopeException: Expression created in a splice was used outside
   of that splice", "buildCachedWith('...'): key+signature already built", Scala 2 "not found: value x$macro$N",
@@ -40,6 +41,8 @@ cacheSnapshot.toValDefs.use(_ => resultExpr)        // { def ...; lazy val ...; 
 ```
 
 **Implicit definitions (Hearth 0.4.8+).** `ValDefBuilder.ofVal/ofLazy/ofDef0(name, isImplicit = true)` emits an `implicit val`/`implicit lazy val`/`implicit def` (Scala 2 and 3), found by implicit searches in the code inside `use` - also by macros expanded there (`summonInline`, jsoniter-scala's `JsonCodecMaker.make`, another library's derivation). Use it for sibling instances that other generated code must summon instead of raw `Symbol.newVal(..., Flags.Implicit | Flags.Lazy, ...)` / `q"implicit lazy val ..."`. Implicit `lazy val`s are never moved to lazy-val holder objects. In a cross-quote on Scala 3, summon them with `scala.compiletime.summonInline` (a plain `implicitly` is resolved when the macro is compiled); on Scala 2 `implicitly` in the quote is resolved at expansion.
+
+`ValDefs.createVal/createLazy/createDef(expr, name, isImplicit = true)` do the same without a builder. For a generic instance built from other instances (`implicit def codec[A](implicit a: Codec[A]): Codec[List[A]]`, Scala 3 `given [A](using Codec[A])`) use `ValDefs.createImplicitDef(name, typeParameters = List("A"), signature = tps => (implicitParamTypes, resultType), body = (tps, params) => bodyExpr)` - `tps: List[??]` are the def's own type parameters (`import tps.head.Underlying as A`), `params: List[Expr_??]` its implicit parameters, the body must conform to the result type (`expr.as_??(using Type.of[Codec[List[A]]])`). Type parameters are of kind `*` without bounds; the parameters are always implicit (a non-implicit list would be an implicit conversion, which no builder creates). It returns `ValDefs[Unit]`: combine it with `cache.toValDefs` (`map2`, or nested `use`), `ValDefsCache` caches only builder definitions.
 
 `ofDefN` takes the def name prefix then optional parameter name prefixes (strings convert to `FreshName`); names are made fresh automatically. Entries are keyed by `(key, argument Types, return Type)` compared with `=:=`, so one constant key like `"cached-show"` serves every type `A` as long as the signature mentions `A`.
 
