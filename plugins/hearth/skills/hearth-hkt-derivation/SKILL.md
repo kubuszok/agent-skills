@@ -75,7 +75,7 @@ Type.decompose1(using fieldType) match {           // List[Int] -> (Ctor1 of Lis
 
 `AnyK1`/`AnyK2` are static labels; the underlying type is the real `G`. `decompose2` splits `G[X, Y]`; types are dealiased first.
 
-Using `G` in generated code: since Hearth 0.4.8, with the constructor implicit (`implicit val G: Type.Ctor1[AnyK1] = gCtor`), `AnyK1` inside `Expr.quote` and `Type.of` stands for the real `G` (`val xs: List[AnyK1[X]] = Nil` generates `List[List[Int]]`), and an `Expr[MyTC[AnyK1]]` can be spliced and used directly. On 0.4.7 and older pass the constructor to a helper with its own type parameter (`def body[F[_]](implicit F: Type.Ctor1[F]): Expr[...]`, called as `body[AnyK1](using gCtor)`) or splice the instance through a supertype that does not mention the label.
+Using `G` in generated code: since Hearth 0.4.8, with the constructor implicit (`implicit val G: Type.Ctor1[AnyK1] = gCtor`), `AnyK1` inside `Expr.quote` and `Type.of` stands for the real `G` (`val xs: List[AnyK1[X]] = Nil` generates `List[List[Int]]`), and an `Expr[MyTC[AnyK1]]` can be spliced and used directly - also when the constructor is a local of a lambda (`Type.decompose2[A].map { case (ctor, _) => implicit val F: Type.Ctor2[AnyK2] = ctor; ... }`). On 0.4.7 and older pass the constructor to a helper with its own type parameter (`def body[F[_]](implicit F: Type.Ctor1[F]): Expr[...]`, called as `body[AnyK1](using gCtor)`) or splice the instance through a supertype that does not mention the label.
 
 ## Generating the methods
 
