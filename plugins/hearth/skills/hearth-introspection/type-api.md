@@ -66,11 +66,11 @@ A companion object's type (`Type[Foo.type].methods`) lists the generated case-cl
 | `typeMember(name)` (since 0.4.8) | both | `Option[??]`: what the type member `name` is fixed to as seen from `A` (subclass, object, refinement, type argument); a higher-kinded member gives a type constructor for `Type.Ctor1.fromUntyped[F](m.Underlying.asUntyped)`; `None` if missing or still abstract |
 | `intersectionMembers` / `unionMembers` (since 0.4.8) | both | `Option[List[??]]`: members of `A & B` / `A with B` and of `A \| B` (unions only on Scala 3; `Null` kept, unlike `directChildren`) |
 | `Type.intersectionOf(members)` / `Type.unionOf(members)` (since 0.4.8) | **companion-only** | `??` / `Option[??]` from a `NonEmptyList[??]` (`unionOf` is `None` on Scala 2) |
-| `enumerationObject` (since 0.4.8) | both | `Option[Expr_??<:[Enumeration]]`: the object of `Obj.Value` (or of an alias, or `Obj.type`) |
+| `prefixObject` (since 0.4.8) | both | `Option[Expr_??]`: the object of which `A` (fully dealiased) is a member - `Obj` of `Obj.Value` (an `Enumeration`'s object; upcast after `isEnumeration`), of a type member `Obj.Type` (also inherited) and of a class `Obj.Inner`; `None` for a package prefix (top-level class, `Obj.type`), a non-object value (`holder.Inner`) or a projection (`Holder#Inner`) |
 | `typeAnnotations`, `typeAnnotationsOfType[Ann]` | both | annotations in type position (`String @Ann`) |
 | `Type.decompose1[A]` / `decompose2[A]` | **companion-only** | split `G[X]` / `G[X, Y]` when `G` is unknown (see `hearth-hkt-derivation`) |
 | `primaryConstructor`, `defaultConstructor`, `constructors`, `methods`, `unsortedMethods`, `unsortedMethodsNamed(n)` | ext (companion: `Method.primaryConstructorOf[A]` etc.) | see [method-api.md](method-api.md) |
-| `summonExpr`, `summonExprIgnoring(methods*)` | ext | `SummoningResult[A]`; `Ignoring` needs Scala 2.13.17+ / 3.7.0+ where the macro expands |
+| `summonExpr`, `summonExprIgnoring(methods*)` | ext | `SummoningResult[A]`; `Ignoring` needs Scala 2.13.17+ / 3.7.0+ where the macro expands. Configured searches: `Expr.summoning[A]` (since 0.4.8, no `Type` syntax; see `hearth-type-class-derivation`) |
 | `asUntyped`, `as_??`, `as_??<:[U]`, `as_??>:[L]`, `as_<:??<:[L, U]` | ext | untyped / existential forms |
 
 ## Memo and helper types

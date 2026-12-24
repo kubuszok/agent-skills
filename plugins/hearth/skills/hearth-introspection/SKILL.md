@@ -49,7 +49,7 @@ Type[A] =:= Type[B]; Type[A] <:< Type[B] // never `==`
   printed type (`outer.Inner` for a path-dependent class); for the symbol's name use `symbolFullName` (since 0.4.8).
 - Do not drop to `c.universe`/`quotes.reflect` for these (since 0.4.8): a type member as seen from a type
   (`typeMember("T")`, also higher-kinded), the parts of an intersection (`intersectionMembers`/`Type.intersectionOf`),
-  `T | Null` to `T` (`unionMembers`/`Type.unionOf`), the object of an `Enumeration` value (`enumerationObject`).
+  `T | Null` to `T` (`unionMembers`/`Type.unionOf`), the object a type is a member of (`prefixObject`: `Obj` of `Obj.Value` - the `Enumeration` object -, `Obj.Type`, `Obj.Inner`).
 - `isPlainOldJavaObject` is `true` for any non-abstract, non-sealed, non-enum class, case classes included;
   `isJavaBean` additionally needs a public nullary constructor.
 - Scala 3-only features report `false`/`None` on Scala 2: `isUnionType`, `isIArray`, `isContextFunction`,

@@ -150,6 +150,22 @@ object UseImplicit extends ShowRule("use implicit when available") {
 }
 ```
 
+**Configured searches (since 0.4.8): `Expr.summoning[A]`.** Steps `.ignoring(methods*)`,
+`.hidingIgnoredInNestedSearches(b)` (default `true` = `summonExprIgnoring`; `false` = the compilers' semantics, only
+the candidate for `A` is ignored - differs on Scala 2 only), `.withGivens(types*)` (as `summonImplicitWith`) and
+`.using(config)`; terminals `.resolve` (`SummoningResult[A]`), `.resolveAsOption`, `.resolveAsEither`. The builder is
+typed by `A`, so build the ignore list once per derivation as an `Expr.SummoningConfig` and reuse it:
+
+```scala
+private lazy val summoningConfig: Expr.SummoningConfig =
+  Expr.SummoningConfig.default.withIgnored(ignored*) // replaces the list; `.ignoring` on a builder adds to it
+def summonShow[T: Type]: Either[String, Expr[Show[T]]] = Expr.summoning[Show[T]].using(summoningConfig).resolveAsEither
+```
+
+Without a terminal nothing is searched and, by default, nothing warns: enable `-Wnonunit-statement` and
+`-Wvalue-discard` in the macro module (Scala 2 needs the first, Scala 3 both). The `summonExpr*`/`summonImplicit*`
+methods stay as the simple forms; new search settings only appear as builder steps.
+
 - Ignore your own auto-derivation (`derived`, `auto` givens). If your type class extends another library's, also ignore **that** library's derivation methods (e.g. its `derived`/semiauto), or summoning recurses into it.
 - Skip the search for the root type when entered from `derived` (`derivedType`), otherwise `implicit val s: Show[X] = Show.derived[X]` finds `s` itself and generates code calling itself (null / StackOverflowError at runtime). Do not skip it in the inline entry point.
 - Cache each summoned instance in a `lazy val` (`ValDefBuilder.ofLazy`) and each derived case class / enum body in a `def` - see `hearth-def-caching`. That also makes recursive types work.
@@ -204,7 +220,8 @@ enumm.parMatchOn[MIO, String](ctx[A].value, cases) {
 
 `implicit def enc[A](implicit a: Encoder[A]): Encoder[Page[A]]` is not found by `summonImplicit[Encoder[Page[Item]]]`
 while `Encoder[Item]` is still to be derived - and the rule chain then derives `Page[Item]` structurally (different
-output, no error). Use `Expr.summonImplicitWith[Encoder[Page[Item]]](givens = Seq(Type[Encoder[Item]].as_??))`:
+output, no error). Use `Expr.summonImplicitWith[Encoder[Page[Item]]](givens = Seq(Type[Encoder[Item]].as_??))` (or, since 0.4.8,
+`Expr.summoning[Encoder[Page[Item]]].ignoring(ignored*).withGivens(Type[Encoder[Item]].as_??).resolve`):
 `Right(found)` tells `found.usedGivens`/`usedGivenTypes` (derive only those), then `found.build(derivedExprs)` gives a
 block that defines them and summons again where the code ends up. Scala 3 restriction: each given must be shaped
 `F[B]` and is only used by instances whose type mentions `B`.
@@ -224,8 +241,9 @@ Exclusion is top-level only in the compiler: the search for a found candidate's 
 inside a user's `Page.enc[A]`) does not ignore anything, so an *imported* auto-derivation (`import X.derived`) can be
 picked there - recursion, compiler OOM/crashes, or `summonImplicitWith` using `derived` instead of your given. Since
 Hearth 0.4.6 Scala 2 hides imported/local excluded implicits by shadowing their names during the search
-(`summonImplicitIgnoring` and `summonImplicitWith`); excluded implicits reached through implicit scope (companions)
-cannot be hidden. On Scala 3 a macro cannot change `Implicits.search`'s scope - keep auto-derivation out of user
+(`summonImplicitIgnoring` and `summonImplicitWith`; `Expr.summoning` unless `.hidingIgnoredInNestedSearches(false)`,
+which keeps the compilers' semantics for a macro taking part in those searches on purpose); excluded implicits reached
+through implicit scope (companions) cannot be hidden. On Scala 3 a macro cannot change `Implicits.search`'s scope - keep auto-derivation out of user
 imports there, or make the derived instance safe to pick up once more.
 
 ## Gotchas

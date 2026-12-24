@@ -197,7 +197,11 @@ only to type class derivation. This checklist extends Hearth's
   - (b) Implicit search excludes the macro's own auto-derivation methods, plus the parent library's auto-derivation
     when the type class extends it. Use `Type[TC[A]].summonExprIgnoring(...)`. Otherwise you get infinite
     expansion or a compiler OOM. `summonExprIgnoring` throws on Scala older than 2.13.17 / 3.7.0: the library's
-    minimum Scala versions must meet that, or older versions need a different design.
+    minimum Scala versions must meet that, or older versions need a different design. With Hearth 0.4.8+ a
+    derivation may build the ignore list once as an `Expr.SummoningConfig` and summon with
+    `Expr.summoning[TC[A]].using(config).resolve...`; every such builder ends with a terminal (`resolve`,
+    `resolveAsOption`, `resolveAsEither`), and the macro module enables `-Wnonunit-statement` + `-Wvalue-discard`,
+    which report a forgotten one.
   - (c) `implicit val tc: TC[A] = TC.derived[A]` does not resolve to itself, which compiles to `null` or a cycle.
   - (d) Recursion inside the derivation goes through the cache, not through implicit search.
   - (e) Summoned instances are cached as `lazy val`s.
