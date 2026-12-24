@@ -26,6 +26,8 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `Type[A].primaryConstructor` / `constructors` / `methods` / `unsortedMethods` / `unsortedMethodsNamed(n)` | `Option[Method]` / `List[Method]` | prefer `unsorted*` for lookups (see `hearth-introspection`) |
 | `Type[A].companionObject` / `pseudoCompanionObject` | `Option[Expr_??]` | |
 | `Type[A].annotations` / `annotationsOfType[Ann]` / `typeAnnotations` / `hasAnnotationOfType[Ann]` | | |
+| `UntypedType.fromTyped[A].implicitMethods` / `.unsortedMethodsNamed(n)` | `List[UntypedMethod]` - same as filtering `unsortedMethods`, cheaper; for `summonExprIgnoring` lists (since 0.4.8) |
+| `Expr.collectCalls(expr, methods)` | `List[Expr.CollectedCall]` (`method`, `typeArguments` incl. inferred, `arguments`, `tpe`, `expr`, `position`) - calls of given methods anywhere in a tree, e.g. a summoned instance (since 0.4.8) |
 | `Type[A].summonExpr` / `summonExprIgnoring(methods*)` | `SummoningResult[A]` | `.toOption`, `.toEither`, `.isDefined`, `.fold(...)`; `*Ignoring` needs Scala 2.13.17+ / 3.7.0+ where the macro expands (throws on older) |
 | `Type[A].as_??` | `??` | existential; `import t.Underlying as X` brings `Type[X]` |
 | `Type(value)` / `Type.unapply(tpe)` (needs an implicit `TypeCodec[A]`), `Type.StringCodec.fromType(tpe)` | `Type[...]` / `Option[...]` | literal (singleton) types: `val five: Type[Int] = Type(5)` builds the literal type `5` (ascribe the widened type: an expected `Type[5]` picks the object codec), `Type.unapply(five) == Some(5)`. `TypeCodec` itself has no `unapply`: `case Type.StringCodec(v) =>` does not compile. See `hearth-expr-toolkit` |
@@ -79,6 +81,7 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `Environment.currentPosition` / `isScala2_13` / `isScala3` / `isJvm` / `isJs` / `isNative` / `currentScalaVersion` / `currentPlatform` / `currentJDKVersion` | see `hearth-introspection` |
 | `Environment.XMacroSettings` / `Environment.typedSettings` | `List[String]` raw / `Either[String, hearth.data.Data]` parsed (`Left` if any two settings of any library conflict) |
 | `Environment.typedSettingsFor("mylib")` | `Either[String, hearth.data.Data]` - only the settings under `mylib.`, unaffected by other libraries (since 0.4.8) |
+| `Environment.currentExpansionOwner` / `isExpandedInside(owner)` | `hearth.ExpansionOwner` handle of the definition the expansion is in (keep it, e.g. while your macro's implicit search runs) / whether the current expansion is in it or nested in it (since 0.4.8; on Scala 2 only whitebox implicit macros are expanded by the search itself) |
 | `Environment.enclosingMacroExpansions` / `isNestedInMacroExpansion` | `List[MacroExpansion]` (`macroFullName`, `position`) of other macros' expansions the current one is nested in, innermost first (since 0.4.8) |
 | `Environment.isExpandedAt("File.scala:12[:34]")` | debug only one expansion |
 | `Environment.loadStandardExtensions()` / `loadMacroExtensions[E]` / `...Excluding` / `...When` | `ExtensionLoadingResult` (`.toMIO(allowFailures = false)`); `loadStandardExtensions` needs `StdExtensions` in the self-type |
