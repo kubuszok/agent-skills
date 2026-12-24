@@ -134,7 +134,11 @@ args.toIterableOption match {
 }
 args.toList / toVector / toSeq / to(factory)                 // Scala 3: Nil for m(xs*); Scala 2: one Seq-typed element
 Expr.quote(List(Expr.splice(VarArgs.from(exprs.reverse))*))  // VarArgs(e1, e2) / VarArgs.from(it): Expr[Seq[A]]
+args.toSeqExpr                                               // since 0.4.8: Expr[Seq[A]] for m(a, b) AND m(xs*)
 ```
+
+To pass all the arguments on as one `Seq` (e.g. to a runtime method), use `args.toSeqExpr` (Hearth 0.4.8+), not
+`VarArgs.from(args.toList)`, which silently drops a splatted `m(xs*)` on Scala 3.
 
 **`List[Expr[A]]` -> `Expr[List[A]]`:** always `Expr.quote(List[A](Expr.splice(VarArgs.from[A](exprs))*))` (the same for
 `Vector`, `Set` or any variadic factory). Never fold with `::`, `+:` or `:+`
