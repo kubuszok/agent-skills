@@ -210,7 +210,7 @@ commons match {                                     // commons: hearth.MacroComm
 - **By-name parameter type prints as `` scala.`<byname>`[java.lang.String] `` (Scala 2) / `=> scala.Predef.String` (Scala 3)** -> use `param.byNameUnderlying`.
 - **`knownReturning` is `None`** -> generic method before `ApplyTypes`, or a member whose type is being inferred; do not `.get`.
 - **Slow expansion on types with many members** -> `methods` resolves positions for sorting every member; use `unsortedMethodsNamed` / `unsortedMethods` and `Method.sort` on the subset.
-- **Scala 2 warning `The outer reference in this type test cannot be checked at run time`** on `case MethodExpectation.NeedsValues(ps) =>` (path-dependent case classes) -> harmless; with `-Werror` add `@nowarn("msg=outer reference")` on the method.
+- **Scala 2 warning `The outer reference in this type test cannot be checked at run time`** on `case MethodExpectation.NeedsValues(ps) =>` / `case m: Method.OnInstance =>` / `case e: Environment.Enclosure.Class =>` -> Hearth 0.4.7 and older only (those were `final` classes nested in the cake); fixed in 0.4.8 (no `@nowarn` needed). On older versions, with `-Werror`, add `@nowarn("msg=outer reference")` on the method.
 - **`isPrivate == false` for `private[pkg]`** -> check `privateWithin`/`isAvailable(AtCallSite)`.
 - **`isOverride` differs for `java.lang.Object` members** (`true` on Scala 2, `false` on Scala 3) -> do not branch on it for them.
 - **`getRuntimeClass` / `Type.classOfType` is `None`** for types compiled in the same module as the expansion, abstract types and type parameters.
