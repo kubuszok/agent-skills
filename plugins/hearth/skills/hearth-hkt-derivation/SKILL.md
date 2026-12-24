@@ -47,7 +47,7 @@ object FunctorMacros {
 
 For algebras `Alg[_[_]]` use `Type.CtorK1.of[Alg]` (Scala 2 reads `c.WeakTypeTag[Alg[Option]]`).
 
-Since Hearth 0.4.8 this glue can be generated with `@MacroAdapters` (see `hearth-getting-started`): take the Ctor **implicitly** in the shared method (`def deriveFunctor[F[_]](implicit FCtor: Type.Ctor1[F])`) and write `def derived[F[_]]: cats.Functor[F] = MacroAdapters.forward[FunctorMacros]("deriveFunctor")` (Scala 3: `inline def`). The generated implementation provides `Type.Ctor1`/`Type.Ctor2`/`Type.CtorK1` for `F[_]`/`F[_, _]`/`Alg[_[_]]` type parameters (built with `fromUntyped`, so not alias-aware: keep a hand-written adapter if you need alias handling via `c.macroApplication`).
+Since Hearth 0.4.8 this glue can optionally be generated with `@MacroAdapters` (the hand-written adapters above keep working) (see `hearth-getting-started`): take the Ctor **implicitly** in the shared method (`def deriveFunctor[F[_]](implicit FCtor: Type.Ctor1[F])`) and write `def derived[F[_]]: cats.Functor[F] = MacroAdapters.forward[FunctorMacros]("deriveFunctor")` (Scala 3: `inline def`). The generated implementation provides `Type.Ctor1`/`Type.Ctor2`/`Type.CtorK1` for `F[_]`/`F[_, _]`/`Alg[_[_]]` type parameters (built with `fromUntyped`, so not alias-aware: keep a hand-written adapter if you need alias handling via `c.macroApplication`).
 
 ## Classify fields with two probes
 
