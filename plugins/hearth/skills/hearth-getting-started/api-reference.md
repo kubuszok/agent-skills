@@ -17,8 +17,10 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `Type.Lazy(Type.of[X])` | `Type.Lazy[X]` | helper `Type` kept in a field; converts to `Type[X]` implicitly |
 | `new Type.Cache[F]` | | per-type memo keyed by `=:=` (`get`, `put`, `getOrPut`); on Scala 3 entries are partitioned per `Expr.splice` scope (a lookup from another splice recomputes) |
 | `Type[A].prettyPrint` / `plainPrint` / `shortName` / `fqcn` | `String` | `prettyPrint` has ANSI colors - logs only, never keys |
+| `Type[A].symbolFullName` (0.4.8+) | `Option[String]` | the symbol's full name (`com.example.Outer.Inner`, also for a path-dependent `outer.Inner`, which `fqcn` prints as such) |
+| `Type[A].typeMember(name)` / `intersectionMembers` / `unionMembers` / `enumerationObject`, `Type.intersectionOf` / `unionOf` (0.4.8+) | `Option[??]` / `Option[List[??]]` / `Option[Expr_??<:[Enumeration]]` | type member seen from `A` (also higher-kinded), intersection/union parts and builders (unions Scala 3 only), the object of `Obj.Value` |
 | `Type[A] <:< Type[B]`, `Type[A] =:= Type[B]` | `Boolean` | never use `==` on `Type`s |
-| `Type[A].isCaseClass` / `isCaseObject` / `isCaseVal` / `isSealed` / `isJavaEnum` / `isOpaqueType` / `isNamedTuple` / `isUnionType` / `isTuple` / `isFunction` / `isAbstract` / `isPrimitive` ... | `Boolean` | |
+| `Type[A].isCaseClass` / `isCaseObject` / `isCaseVal` / `isSealed` / `isJavaEnum` / `isJvmEnum` (0.4.8+) / `isOpaqueType` / `isNamedTuple` / `isUnionType` / `isTuple` / `isFunction` / `isAbstract` / `isPrimitive` ... | `Boolean` | |
 | `Type.typeArguments[A]`, `Type[A].parents` / `baseClasses` | `List[??]` | |
 | `Type[A].directChildren` / `exhaustiveChildren` | `Option[...]` of `??<:[A]` | sealed / enum / union children |
 | `Type[A].primaryConstructor` / `constructors` / `methods` / `unsortedMethods` / `unsortedMethodsNamed(n)` | `Option[Method]` / `List[Method]` | prefer `unsorted*` for lookups (see `hearth-introspection`) |
@@ -64,7 +66,7 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `method.name` / `isImplicit` / `isCaseField` / `totalParameters` / `knownReturning` / `asUntyped` | |
 | `method.fold(onInstance, onTypes, onValues)` / `foldF[F](...)` | `Either[String, Expr_??]` / `F[Either[String, Expr_??]]` (needs `DirectStyle[F]`) |
 | `Method.OnInstance` -> `ApplyTypes` -> `ApplyValues` -> `Result[R]#build()` | builder chain |
-| `param.name` / `index` / `tpe` / `hasDefault` / `defaultValue` / `annotations` / `isByName` / `isVararg` / `isImplicit` | |
+| `param.name` / `index` / `tpe` / `hasDefault` / `defaultValue` / `annotations` / `inheritedAnnotations` (0.4.8) / `isByName` / `isVararg` / `isImplicit` | |
 | `Annotations.parse(ann)` / `parsed.argument[A](name)` / `arg.valueOrDefault` | `Either[String, ParsedAnnotation]` / `Either[String, ParsedAnnotationArgument[A]]` / `Either[String, A]` |
 | `Annotations.decodedConstructorArguments(ann)` | `Option[List[Either[String, Any]]]` (by position, prefer `parse`) |
 
@@ -76,6 +78,8 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `Environment.reportErrorAndAbort(msg[, pos])` | `Nothing` |
 | `Environment.currentPosition` / `isScala2_13` / `isScala3` / `isJvm` / `isJs` / `isNative` / `currentScalaVersion` / `currentPlatform` / `currentJDKVersion` | see `hearth-introspection` |
 | `Environment.XMacroSettings` / `Environment.typedSettings` | `List[String]` raw / `Either[String, hearth.data.Data]` parsed (`Left` if any two settings of any library conflict) |
+| `Environment.typedSettingsFor("mylib")` | `Either[String, hearth.data.Data]` - only the settings under `mylib.`, unaffected by other libraries (since 0.4.8) |
+| `Environment.enclosingMacroExpansions` / `isNestedInMacroExpansion` | `List[MacroExpansion]` (`macroFullName`, `position`) of other macros' expansions the current one is nested in, innermost first (since 0.4.8) |
 | `Environment.isExpandedAt("File.scala:12[:34]")` | debug only one expansion |
 | `Environment.loadStandardExtensions()` / `loadMacroExtensions[E]` / `...Excluding` / `...When` | `ExtensionLoadingResult` (`.toMIO(allowFailures = false)`); `loadStandardExtensions` needs `StdExtensions` in the self-type |
 | `enclosingScope` (member of `MacroCommons`) / `Environment.enclosingMethodParameters` | call-site surroundings |

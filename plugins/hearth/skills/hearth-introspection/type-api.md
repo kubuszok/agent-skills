@@ -14,7 +14,8 @@ are available directly; for anything else go through the carried `Type`: `tpe.Un
 | Ext | Result | Notes |
 |---|---|---|
 | `shortName` | `"Function1"` | no package, no type arguments |
-| `fqcn` | `"scala.Function1"` | not an identity - `Box[Int]` and `Box[String]` share it |
+| `fqcn` | `"scala.Function1"` | not an identity - `Box[Int]` and `Box[String]` share it; read from the printed type, so a path-dependent `outer.Inner` gives `"outer.Inner"` |
+| `symbolFullName` (since 0.4.8) | `Some("com.example.Outer.Inner")` | the symbol's full name in source form, also for `outer.Inner`; aliases dealiased (opaque types and abstract members keep their name), objects/enum cases/Java enum constants named, package objects and Scala 3 `$package` skipped; `None` for type parameters, unions, intersections |
 | `plainPrint` | `"scala.Function1[scala.Int, java.lang.String]"` | stable; use for keys/messages that are compared |
 | `prettyPrint` | same with ANSI colours | logs and errors only |
 | `runtimePlainPrint(fn)` / `runtimePrettyPrint(fn)` / `runtimeShortPrint(fn)` | `Expr[String]` | `fn: ?? => Option[Expr[String]]` substitutes parts (e.g. type parameters known only at runtime) |
@@ -38,10 +39,10 @@ A companion object's type (`Type[Foo.type].methods`) lists the generated case-cl
 | Group | Methods |
 |---|---|
 | Built-ins | `isPrimitive` (incl. `Unit`), `isArray`, `isIArray` (Scala 3), `isJvmBuiltIn` (primitives, `String`, arrays, `java.lang.*`), `isInJavaLangPackage`, `isTypeSystemSpecial` (`Any`, `AnyRef`, `AnyVal`, `Null`, `Nothing`) |
-| Shapes | `isProperType` (since 0.4.7: `false` for type constructors like `List` or `F[_]` and wildcards - check it before summoning `TC[X]` for an `X` from `typeArguments`), `isTuple` (also `*:` on Scala 3), `isNamedTuple` (Scala 3.7+), `isFunction` (also classes extending `FunctionN`), `isContextFunction` (Scala 3), `isUnionType` (Scala 3), `isOpaqueType` |
+| Shapes | `isProperType` (since 0.4.7: `false` for type constructors like `List` or `F[_]` and wildcards - check it before summoning `TC[X]` for an `X` from `typeArguments`), `isTuple` (also `*:` on Scala 3), `isNamedTuple` (Scala 3.7+), `isFunction` (also classes extending `FunctionN`), `isContextFunction` (Scala 3), `isUnionType` (Scala 3), `isIntersectionType` (since 0.4.8: `A & B` / `A with B`, not refinements), `isOpaqueType` |
 | Classes | `isClass`, `notJvmBuiltInClass`, `isPlainOldJavaObject` (non-abstract, non-sealed, non-enum class - case classes too), `isJavaBean` / `isJavaBean(visibility)` (POJO, not an object, accessible nullary constructor) |
 | Modifiers | `isAbstract`, `isFinal`, `isTrait`, `isSealed`, `isObject`, `isVal` (singleton type of a value, e.g. parameterless enum case) |
-| Case/enums | `isCase`, `isCaseClass`, `isCaseObject`, `isCaseVal`, `isJavaEnum`, `isJavaEnumValue`, `isEnumeration` (`scala.Enumeration` values) |
+| Case/enums | `isCase`, `isCaseClass`, `isCaseObject`, `isCaseVal`, `isJavaEnum`, `isJavaEnumValue`, `isJvmEnum` (since 0.4.8: a Java enum or a Scala 3 `enum ... extends java.lang.Enum`, which `isJavaEnum` does not count), `isEnumeration` (`scala.Enumeration` values) |
 | Visibility | `isAvailable(Everywhere \| AtCallSite \| Anywhere)` |
 | Relations | `Type[A] <:< Type[B]`, `Type[A] =:= Type[B]` (companion: `isSubtypeOf[A, B]`, `isSameAs[A, B]`); **companion-only** `Type.hasSameTypeConstructor[A, B]` |
 | Unions (Scala 3) | `unionMemberRequiresTypeTest[B]`, `unionRefusalReason: Option[String]` |
@@ -61,7 +62,11 @@ A companion object's type (`Type[Foo.type].methods`) lists the generated case-cl
 | `companionObject`, `pseudoCompanionObject` | both | `Option[Expr_??]` (the latter also finds newtype objects) |
 | `opaqueUnderlyingType` | both | `Option[??]` (always `None` on Scala 2) |
 | `functionComponents`, `contextFunctionComponents` | both | `Option[(List[??], ??)]` |
-| `annotations`, `annotationsOfType[Ann]`, `hasAnnotationOfType[Ann]` | both | annotations on the symbol (`@Ann class Foo`), matched with `<:<` |
+| `annotations`, `annotationsOfType[Ann]`, `hasAnnotationOfType[Ann]` | both | annotations on the symbol (`@Ann class Foo`), matched with `<:<`; since 0.4.8 in declaration order on both versions, without `scala.annotation.internal.*` (Scala 3 used to reverse them and add `SourceFile`/`Child`) |
+| `typeMember(name)` (since 0.4.8) | both | `Option[??]`: what the type member `name` is fixed to as seen from `A` (subclass, object, refinement, type argument); a higher-kinded member gives a type constructor for `Type.Ctor1.fromUntyped[F](m.Underlying.asUntyped)`; `None` if missing or still abstract |
+| `intersectionMembers` / `unionMembers` (since 0.4.8) | both | `Option[List[??]]`: members of `A & B` / `A with B` and of `A \| B` (unions only on Scala 3; `Null` kept, unlike `directChildren`) |
+| `Type.intersectionOf(members)` / `Type.unionOf(members)` (since 0.4.8) | **companion-only** | `??` / `Option[??]` from a `NonEmptyList[??]` (`unionOf` is `None` on Scala 2) |
+| `enumerationObject` (since 0.4.8) | both | `Option[Expr_??<:[Enumeration]]`: the object of `Obj.Value` (or of an alias, or `Obj.type`) |
 | `typeAnnotations`, `typeAnnotationsOfType[Ann]` | both | annotations in type position (`String @Ann`) |
 | `Type.decompose1[A]` / `decompose2[A]` | **companion-only** | split `G[X]` / `G[X, Y]` when `G` is unknown (see `hearth-hkt-derivation`) |
 | `primaryConstructor`, `defaultConstructor`, `constructors`, `methods`, `unsortedMethods`, `unsortedMethodsNamed(n)` | ext (companion: `Method.primaryConstructorOf[A]` etc.) | see [method-api.md](method-api.md) |

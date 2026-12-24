@@ -45,11 +45,15 @@ Type[A] =:= Type[B]; Type[A] <:< Type[B] // never `==`
 ```
 
 - `fqcn` is not an identity (`Box[Int]` and `Box[String]` share it) and `prettyPrint` has ANSI colours - use `=:=`,
-  `Type.hasSameTypeConstructor`, or `plainPrint` for keys and messages that are compared.
+  `Type.hasSameTypeConstructor`, or `plainPrint` for keys and messages that are compared. `fqcn` is read from the
+  printed type (`outer.Inner` for a path-dependent class); for the symbol's name use `symbolFullName` (since 0.4.8).
+- Do not drop to `c.universe`/`quotes.reflect` for these (since 0.4.8): a type member as seen from a type
+  (`typeMember("T")`, also higher-kinded), the parts of an intersection (`intersectionMembers`/`Type.intersectionOf`),
+  `T | Null` to `T` (`unionMembers`/`Type.unionOf`), the object of an `Enumeration` value (`enumerationObject`).
 - `isPlainOldJavaObject` is `true` for any non-abstract, non-sealed, non-enum class, case classes included;
   `isJavaBean` additionally needs a public nullary constructor.
 - Scala 3-only features report `false`/`None` on Scala 2: `isUnionType`, `isIArray`, `isContextFunction`,
-  `isNamedTuple`, `opaqueUnderlyingType`.
+  `isNamedTuple`, `opaqueUnderlyingType`, `unionMembers`, `Type.unionOf`.
 
 **Per-type memo.** `Type` has no value equality, so do not key a `Map` by it. `new Type.Cache[F]` stores one `F[X]`
 per type, compared with `=:=`; keep it for one expansion (a field of the macro class), not thread-safe:

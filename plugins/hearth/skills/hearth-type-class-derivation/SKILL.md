@@ -3,7 +3,7 @@ name: hearth-type-class-derivation
 description: >-
   Hearth type class derivation architecture for Scala 2.13 / Scala 3 macros - sanely-automatic derivation, rule
   chains (hearth.std.Rule, Rules, Rule.matched, Rule.yielded), derivation context, MIO / Log / MLocal / MIO.scoped,
-  runToExprOrFail (single call, 2 s default timeout, "Macro ... timed out after 2000ms"), error ADTs and aggregation
+  runToExprOrFail (single call, 10 s default timeout, "Macro ... timed out after 10000ms"), error ADTs and aggregation
   with parTraverse, summonExprIgnoring to avoid self-summoning (infinite expansion, compiler OOM, StackOverflow,
   runtime null; needs Scala 2.13.17+ / 3.7.0+), derived + inline entry points, LogDerivation import and -Xmacro-settings logging, canonical rule
   order. Use when designing or fixing a derivation macro (encoder, decoder, Show, Eq, codec) built with Hearth.
@@ -106,17 +106,17 @@ def deriveTypeClass[A: Type]: Expr[Show[A]] = {
 ```
 
 - Do not derive inside the instance's `Expr.splice` and call `toValDefs.use` there: the cached `lazy val`s (summoned instances) and `def`s then become locals of the method body and are re-created on **every call**.
-- `runToExprOrFail` is the program's `main`: call it **exactly once per expansion**, at the top. Compose inner `MIO`s with `flatMap`/`MIO.scoped`; calling it again inside the same expansion throws `HearthAssertionError: ... MIO timeout is already set` (runs of other expansions the compiler starts meanwhile, e.g. a summoned macro-derived implicit, are isolated and fine). Its `timeout` defaults to **2 seconds** - large ADTs on a loaded CI exceed it (`Macro 'X' timed out after 2000ms`). Pass a larger default and let users override it via your own setting namespace:
+- `runToExprOrFail` is the program's `main`: call it **exactly once per expansion**, at the top. Compose inner `MIO`s with `flatMap`/`MIO.scoped`; calling it again inside the same expansion throws `HearthAssertionError: ... MIO timeout is already set` (runs of other expansions the compiler starts meanwhile, e.g. a summoned macro-derived implicit, are isolated and fine). Its `timeout` defaults to **10 seconds** (2 seconds before 0.4.8) - it guards against loops, and very large ADTs on a loaded CI can still exceed it (`Macro 'X' timed out after 10000ms`). Pass a larger default if you need one and let users override it via your own setting namespace:
 
 ```scala
 // -Xmacro-settings:myLib.timeout=30s (Data#asFiniteDuration since 0.4.7: "30s", "500 millis", "2 minutes", ...)
 private def macroTimeout: scala.concurrent.duration.FiniteDuration =
-  Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("timeout"))
+  Environment.typedSettingsFor("myLib").toOption.flatMap(_.get("timeout"))
     .flatMap(_.asFiniteDuration)
     .getOrElse(scala.concurrent.duration.FiniteDuration(30, "s"))
 ```
 
-- `Environment.typedSettings` is `Either[String, Data]`: every `-Xmacro-settings` entry of **every** library is parsed into one tree, and any conflict (a key given twice, `a=1` with `a.b=2`) makes it `Left`, so `.toOption` silently drops your settings - consider logging the `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` - read a duration with `asFiniteDuration` (since 0.4.7), which parses what `scala.concurrent.duration.Duration` does (a bare number has no unit, so it is `None`).
+- Read your settings with `Environment.typedSettingsFor("myLib"): Either[String, Data]` (since 0.4.8): it parses only the entries under `myLib.` and returns what is under it (an empty map when none), so another library's malformed entry does not affect yours; a conflict in your own entries (a key given twice, `a=1` with `a.b=2`) is a `Left` - report it instead of dropping it with `.toOption`. `Environment.typedSettings` parses every library's entries into one tree, and any conflict anywhere makes it `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` - read a duration with `asFiniteDuration` (since 0.4.7), which parses what `scala.concurrent.duration.Duration` does (a bare number has no unit, so it is `None`).
 - Logging switch: an import-based marker plus a scalac option (`-Xmacro-settings:myLib.logDerivation=true`):
 
 ```scala
@@ -127,7 +127,7 @@ package object debug { implicit val logDerivation: Show.LogDerivation = Show.Log
 def shouldLog: Boolean = {
   implicit val LD: Type[Show.LogDerivation] = LogDerivationType
   Expr.summonImplicit[Show.LogDerivation].isDefined ||
-    Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("logDerivation")).flatMap(_.asBoolean).getOrElse(false)
+    Environment.typedSettingsFor("myLib").toOption.flatMap(_.get("logDerivation")).flatMap(_.asBoolean).getOrElse(false)
 }
 ```
 
@@ -233,7 +233,7 @@ imports there, or make the derived instance safe to pick up once more.
 - **The instance of a nested sealed trait is ignored when the outer type is derived** -> the macro flattened the hierarchy (`exhaustiveChildren`, or recursion over `directChildren` without asking) -> `cases.expandWhere`, see above.
 - **Compiler hangs / OOM / "diverging implicit" while deriving** -> plain `summonImplicit` found your own `derived` (or the parent library's auto-derivation) -> `summonExprIgnoring(ignored*)`.
 - **Runtime `NullPointerException` or StackOverflowError from `implicit val x: TC[A] = TC.derived[A]`** -> self type not skipped in the use-implicit rule.
-- **`Macro 'X' timed out after 2000ms`** -> default timeout; raise it via `runToExprOrFail(timeout = ...)` and make it configurable. To verify your setting is read, set it to `1ms` once.
+- **`Macro 'X' timed out after 10000ms`** (`2000ms` before 0.4.8) -> default timeout; raise it via `runToExprOrFail(timeout = ...)` and make it configurable. To verify your setting is read, set it to `1ms` once.
 - **`HearthAssertionError: ... MIO timeout is already set`** -> your expansion starts a second `runToExprOrFail` while its own is active -> stay in one `MIO` program. (A nested `mio.unsafe.runSync` does not throw, but starts from empty state and loses logs and `MLocal`s - avoid it too.)
 - **`HearthRequirementError: Expr.summonImplicitIgnoring ... available since Scala 2.13.17`** (or `3.7.0`) -> users compile with an older Scala -> see the version note in the use-implicit section.
 - **Only the first error is reported** -> sequential `for`/`flatMap` over fields/subtypes/methods -> `parTraverse`/`parTuple`. (Exception: branches that must see each other's `MLocal` state created with fork/join semantics.)
@@ -241,7 +241,7 @@ imports there, or make the derived instance safe to pick up once more.
 - **Type parameter inferred as `Nothing` (Scala 2) / `Any` (Scala 3)** for a phantom `A` -> guard and abort with a hint.
 - **Calling your macro from a generic helper `def f[A](a: A) = Show.show(a)`** -> the macro sees an abstract `A` -> derive with concrete types or require an implicit `Show[A]` in the helper.
 - **Info logs missing** -> only the first `reportInfo` per position is shown; render the whole `MIO` log once (as `runToExprOrFail` does). A second `Environment.loadStandardExtensions()` in the same expansion emits `Extension ... was already loaded in this macro expansion, skipping re-initialization` infos that take that slot - load once.
-- **Your `-Xmacro-settings` ignored** -> `Environment.typedSettings` is `Left` because some settings (maybe another library's) conflict -> report the `Left`.
+- **Your `-Xmacro-settings` ignored** -> you read them with `Environment.typedSettings`, which is `Left` when any library's settings conflict -> read them with `Environment.typedSettingsFor("myLib")` (since 0.4.8) and report its `Left` (a conflict in your own settings).
 - **Unexpected exceptions swallowed** -> in `renderFailure`, print unknown `Throwable`s with their stack trace.
 
 ## Reference

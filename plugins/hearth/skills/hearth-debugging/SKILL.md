@@ -55,7 +55,7 @@ mio.runToExprOrFail(
 ) { (logs, errors) => s"...errors...\n$logs\nEnable logging: import mylib.debug.logDerivation" }
 ```
 
-Offer two switches (see `hearth-type-class-derivation` for code): an importable marker implicit (`import mylib.debug.logDerivation`, defined outside the companion so it is never in implicit scope by default) and `-Xmacro-settings:mylib.logDerivation=true`, read via `Environment.typedSettings`. Mention both in every error message. Keep messages by-name (`Log.info(s"...")` is lazy) so disabled logging is free.
+Offer two switches (see `hearth-type-class-derivation` for code): an importable marker implicit (`import mylib.debug.logDerivation`, defined outside the companion so it is never in implicit scope by default) and `-Xmacro-settings:mylib.logDerivation=true`, read via `Environment.typedSettingsFor("mylib")` (`typedSettings` before 0.4.8). Mention both in every error message. Keep messages by-name (`Log.info(s"...")` is lazy) so disabled logging is free.
 
 ## Debug output from inside the macro
 

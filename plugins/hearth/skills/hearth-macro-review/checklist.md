@@ -83,7 +83,7 @@ only to type class derivation. This checklist extends Hearth's
 - **Check:**
   - The documentation tells users how to profile expansion: `-Xmacro-settings:hearth.mioBenchmarkScopes=true` and
     `hearth.mioBenchmarkFlameGraphDir=<dir>`, which produce `.speedscope.json` flame graphs.
-  - The `timeout` passed to `runToExprOrFail` (default 2 seconds) is configurable, e.g.
+  - The `timeout` passed to `runToExprOrFail` (default 10 seconds, 2 before 0.4.8) is configurable, e.g.
     `<lib>.timeoutSeconds=30` read with `.asInt` (`30s` would parse as a `String` you must parse yourself), with a
     sensible default. On loaded CI machines a too-tight default turns into flaky
     builds.
