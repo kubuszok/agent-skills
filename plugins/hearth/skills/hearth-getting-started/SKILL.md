@@ -32,7 +32,7 @@ Common misconceptions to correct: "Hearth is mainly for cross-compiling" (no - s
 
 ## Dependencies
 
-Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native.
+Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native. On Scala Native, Hearth 0.4.7+ is built against Scala Native 0.5.13, so the project's `sbt-scala-native` must be 0.5.13 or newer (with 0.5.12 linking fails with `Unknown field java.lang.Class`).
 
 **sbt** (single platform: `%%`; cross-platform with sbt-crossproject/sbt-projectmatrix: `%%%`):
 
