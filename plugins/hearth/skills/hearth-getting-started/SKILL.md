@@ -32,7 +32,7 @@ Common misconceptions to correct: "Hearth is mainly for cross-compiling" (no - s
 
 ## Dependencies
 
-Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native. On Scala Native, Hearth 0.4.7+ is built against Scala Native 0.5.13, so the project's `sbt-scala-native` must be 0.5.13 or newer (with 0.5.12 linking fails with `Unknown field java.lang.Class`).
+Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native. On Scala Native, Hearth 0.4.8+ is built against Scala Native 0.5.12 (the oldest with the Scala 3.3.9 standard library), so the project's `sbt-scala-native` must be 0.5.12 or newer; Hearth 0.4.7 was built against 0.5.13 and needs 0.5.13+ (with 0.5.12 linking fails with `Unknown field java.lang.Class`). On Scala.js Hearth is built with 1.23.0 (use sbt-scalajs 1.23.0+).
 
 **sbt** (single platform: `%%`; cross-platform with sbt-crossproject/sbt-projectmatrix: `%%%`):
 
@@ -82,7 +82,7 @@ The plugin is needed **only** when Scala 3 code uses Cross Quotes (`Expr.quote`,
 
 Since Hearth 0.4.8 the Scala 3 plugin rewrites after type checking, only calls of Hearth's own methods (by symbol), and finds the `Type`s quotes need by implicit search. If a Scala 3 macro that compiled with 0.4.7 stops compiling, `-P:hearth.cross-quotes:typed=false` restores the old (syntactic, pre-typer) rewriting - add it to the Scala 3 `scalacOptions` (`//> using options "-P:hearth.cross-quotes:typed=false"` in Scala CLI) and report the case to kubuszok/hearth. Details and known differences: `hearth-cross-quotes`.
 
-**Minimum Scala version of your users.** Hearth runs on Scala 2.13.16+ and 3.3 LTS+, but `summonExprIgnoring`/`Expr.summonImplicitIgnoring` (used to stop a derivation from summoning itself, see `hearth-type-class-derivation`) needs **Scala 2.13.17+ / 3.7.0+** in the module where the macro expands, and throws on older compilers. Decide the supported Scala versions before designing the macro.
+**Minimum Scala version of your users.** Hearth runs on Scala 2.13.16+ and 3.3 LTS+, but `Expr.summoning[A].ignoring(...)` and its simple forms `summonExprIgnoring`/`Expr.summonImplicitIgnoring` (used to stop a derivation from summoning itself, see `hearth-type-class-derivation`) needs **Scala 2.13.17+ / 3.7.0+** in the module where the macro expands, and throws on older compilers. Decide the supported Scala versions before designing the macro.
 
 ## Project structure
 
@@ -238,6 +238,7 @@ import hearth.std.*             // StdExtensions, Rule, Rules, ProviderResult, S
 - **Scala 3 macro module stops compiling after upgrading to Hearth 0.4.8** (e.g. `Reference to A within quotes requires a given scala.quoted.Type[A]`, or `-Wnonunit-statement` "unused value" on an `Expr.splice` statement) -> the plugin's new rewriting; see `hearth-cross-quotes` for fixes, or add `-P:hearth.cross-quotes:typed=false` as a temporary opt-out and report it.
 - **Plugin added with `%%%`** -> resolution fails (the Scala 3 plugin is published for the JVM only) -> add it only for Scala 3, as a JVM artifact (`%%`). On Scala 2.13 do not add it at all.
 - **`HearthRequirementError: Expr.summonImplicitIgnoring on Scala 2 relies on c.inferImplicitValueIgnoring method, which is available since Scala 2.13.17`** (or `... on Scala 3 relies on Implicits.searchIgnoring method, which is available since Scala 3.7.0`) -> the code expanding the macro is compiled with an older Scala -> raise the minimum Scala version of the library, or branch on `Environment.currentScalaVersion`.
+- **Scala 2: `@nowarn annotation does not suppress any warnings` on every `Expr.quote`/`Type.of`** (with `-Wunused:nowarn`, e.g. from sbt-tpolecat/sbt-typelevel; fatal with `-Werror`) -> Hearth 0.4.7 and older wrapped each expansion in `@nowarn` -> upgrade to 0.4.8 (the suppression is no longer an annotation), or add `-Wconf:msg=@nowarn annotation does not suppress:s` to the macro module on older versions.
 - **Macro used where it is defined** -> Scala 2: `macro implementation not found: ... (the most common reason for that is that you cannot use macro implementations in the same compilation run that defines them)`; Scala 3: `Cannot call macro ... defined in the same source file` -> move the call to tests or a dependent module.
 - **Scala 2.13 parse errors on `import x.{Underlying as T}` or `A & B`** -> add `-Xsource:3` (or use `=>`/`with`).
 - **Scala 3: `ScopeException ... different Quotes context`** with native quotes -> use `passQuotes`/`withQuotes` or Cross Quotes.

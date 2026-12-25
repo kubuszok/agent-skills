@@ -187,6 +187,7 @@ parameters (`type R[A] = (A, Option[R[A]])`).
 - **Sealed trait with no children** -> `Enum.parse` is `Incompatible` ("has no direct children"); report it instead of generating an empty match.
 - **Child types of generic sealed traits** -> Hearth reapplies the parent's type arguments to children; do not reconstruct child types by name.
 - **Before Hearth 0.4.4, Scala 3 enum cases from `directChildren` summoned `Mirror.Sum`/had no `ValueOf`** (kubuszok/hearth#395) - upgrade if you summon `Mirror`/`ValueOf` for children.
+- **Hearth 0.4.7 and older: `caseFields` read the companion's members** -> on Scala 3 a `transparent inline` macro called from an inferred-type `val` of the case class's own companion fails with `CyclicReference: Recursive value a needs type`, and a companion member named like a field (`object Foo { val a = ... }`) is listed as a second case field (Scala 3) and flagged `isConstructorArgument` (both versions) -> fixed in 0.4.8 (kubuszok/hearth#590); on older versions give the companion `val` an explicit type, or filter `caseFields` by `primaryConstructor` parameter names.
 - **Recursive data types** (`case class Tree(children: List[Tree])`) loop or blow up the method size unless each case class/enum body is a cached `def` - see `hearth-def-caching`.
 - **Value classes / opaque types** are better handled by `IsValueType` (unwrap/wrap) than as one-field case classes - see `hearth-standard-extensions`.
 
