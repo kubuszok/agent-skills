@@ -66,8 +66,9 @@ calls (varargs, overloads, named/default arguments), blocks of `val`s, lambdas, 
 not extractor patterns like `case Some(x)`) also inside lambdas, short-circuit `&&`/`||`, and local `val`s/`lazy val`s/`given`s
 defined outside the expression on both Scala versions (Scala 2 and lazy ones: new in 0.4.8). It refuses `var`s, loops inside lambdas, local `def`/class definitions, and **anything
 defined in the module where the macro expands** (no class files yet) - except, since 0.4.8, a `val`/`given`/default
-argument of an object whose tree the compiler keeps (Scala 3 with `-Yretain-trees`; Scala 2 only when its file was
-type-checked earlier in the same run). Details: [semi-eval-and-codecs.md](semi-eval-and-codecs.md#semieval).
+argument of an object whose tree the compiler keeps (Scala 3 with `-Yretain-trees`; Scala 2 when its file was
+type-checked earlier in the same run, or - same/later file - when its right-hand side was already typed in place: a
+literal, also of a `val` without a type ascription; an ascribed `val` not typed yet is refused). Details: [semi-eval-and-codecs.md](semi-eval-and-codecs.md#semieval).
 
 Overrides customise evaluation per (sub)type; the dispatcher must return a `none` existential for every type it does
 not handle:

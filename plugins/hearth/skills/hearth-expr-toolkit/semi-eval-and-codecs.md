@@ -55,9 +55,13 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
   vals/givens on Scala 3, so drop workarounds that inline such locals by hand). A self-referencing one gives
   `Cannot semi-evaluate x: its definition refers to itself`.
 - Since 0.4.8: a `val`/`lazy val`/`given`/`implicit val` of an `object` or a default argument compiled together with
-  the expansion, through its right-hand side, when the tree is available: Scala 3 with `-Yretain-trees`; Scala 2 only
-  for a file type-checked earlier in the same run (path order; not the same file, not after an incremental build that
-  did not recompile it). Zinc does not track the right-hand side, so prefer `inline` definitions when the value must
+  the expansion, through its right-hand side, when the tree is available: Scala 3 with `-Yretain-trees`; Scala 2 when
+  the typer has typed the right-hand side in the same run - always for a file type-checked earlier (path order), and in
+  the same or a later file only when it was typed in place before the expansion: a literal (`val p = "..."`, typed to
+  infer its type as soon as something refers to it, or an ascribed literal typed earlier in the same file). An
+  ascribed `val` not typed yet, a rewritten right-hand side (`List("a", "b").mkString`) there, or a file an
+  incremental build did not recompile are refused - so the same code may evaluate on Scala 2 and be refused on
+  Scala 3; tell users of compile-time validation to keep such values in a dependency or in `final val` literals. Zinc does not track the right-hand side, so prefer `inline` definitions when the value must
   follow edits.
 - Since 0.4.8 (Scala 3): `expr.value`/`Expr.unapply` with the built-in codecs also see through the inline proxy val of
   a non-`inline` argument or extension receiver (`extension (sc: StringContext) inline def lit(...)`), like `semiEval`.

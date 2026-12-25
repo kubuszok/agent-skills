@@ -188,7 +188,8 @@ private[mylib] object ShowMacros {
 The `*Impl` forwarders (Scala 2) and the `object ShowMacros { def ...(using Quotes) }` (Scala 3) above are pure glue. Since Hearth 0.4.8 they can optionally be generated: keep the bundle classes and the entry-point signatures, annotate the holder with `@MacroAdapters` and write each body as `MacroAdapters.forward[Bundle]("sharedMethod")`:
 
 ```scala
-// Scala 2 (only a macro module using @MacroAdapters needs scalacOptions += "-Ymacro-annotations"; modules using the macros do not)
+// Scala 2 (only a macro module using @MacroAdapters needs scalacOptions += "-Ymacro-annotations"; modules using the macros do not;
+// the holder's file needs no `import scala.language.experimental.macros` - the annotation enables it for the defs it generates)
 import hearth.MacroAdapters
 
 @MacroAdapters
