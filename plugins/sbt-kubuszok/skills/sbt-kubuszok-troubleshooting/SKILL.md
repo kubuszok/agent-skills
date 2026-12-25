@@ -107,6 +107,19 @@ suites each run; locally `[ScalaNative GC|Warning] ... Unhandled signal 11 trigg
   0.2.6, add `addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.13")` after sbt-kubuszok. Don't switch the
   GC or turn the optimizer off instead: commix crashes too, and those only hide it.
 
+**Native build fails to link after adding a dependency built with a newer Scala Native** (e.g. Hearth
+0.4.8, built with Scala Native 0.5.14)
+- Cause: a library's Native artifacts depend on the `nativelib`/`javalib`/`scalalib` of the Scala Native it was built
+  with, so resolution raises them above the bundled plugin (0.5.13 in 0.2.7), and Scala Native needs the plugin and
+  those libraries at the same version.
+- Fix: add `addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.14")` after sbt-kubuszok (the newest
+  version your dependencies were built with), until an sbt-kubuszok release bundles it; then delete the line.
+- Known 0.5.14 problem: jsoniter-scala ≤ 2.45.0 hard-codes Scala Native's array layout, and 0.5.14 enables compact
+  object headers, so in a binary linked with multithreading (any `new Thread`) its reads and writes land 8 bytes off
+  (`{"a   ,"b  ["x"]}`, "expected ':'"). Fixed on jsoniter-scala master, not yet released. Until then, link with the
+  internal switch `Global / onLoad` setting `sys.props("scalanative.internal.compactObjectHeaders") = "false"` (with a
+  comment saying why), or stay on Scala Native 0.5.13 and on dependencies built with it.
+
 **`found version conflict(s) in library dependencies ... org.scala-native:test-interface_native0.5_3:0.5.12 (strict) is selected over 0.5.8`**
 on a Scala Native project
 - Cause: Scala Native artifacts use the `strict` version scheme. A test library that exports an older
