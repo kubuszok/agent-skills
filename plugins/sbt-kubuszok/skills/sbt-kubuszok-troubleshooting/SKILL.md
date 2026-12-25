@@ -114,9 +114,11 @@ suites each run; locally `[ScalaNative GC|Warning] ... Unhandled signal 11 trigg
   those libraries at the same version.
 - Fix: add `addSbtPlugin("org.scala-native" % "sbt-scala-native" % "0.5.14")` after sbt-kubuszok (the newest
   version your dependencies were built with), until an sbt-kubuszok release bundles it; then delete the line.
-- Known 0.5.14 problem: in a binary linked with multithreading (any `new Thread`), jsoniter-scala 2.43.0's
-  `writeToString` drops `:` and digits (`{"a   ,"b  ["x"]}`); correct on 0.5.13. A project using jsoniter-scala on
-  Native that cannot wait for an upstream fix has to stay on 0.5.13 and on dependencies built with it.
+- Known 0.5.14 problem: jsoniter-scala ≤ 2.45.0 hard-codes Scala Native's array layout, and 0.5.14 enables compact
+  object headers, so in a binary linked with multithreading (any `new Thread`) its reads and writes land 8 bytes off
+  (`{"a   ,"b  ["x"]}`, "expected ':'"). Fixed on jsoniter-scala master, not yet released. Until then, link with the
+  internal switch `Global / onLoad` setting `sys.props("scalanative.internal.compactObjectHeaders") = "false"` (with a
+  comment saying why), or stay on Scala Native 0.5.13 and on dependencies built with it.
 
 **`found version conflict(s) in library dependencies ... org.scala-native:test-interface_native0.5_3:0.5.12 (strict) is selected over 0.5.8`**
 on a Scala Native project
