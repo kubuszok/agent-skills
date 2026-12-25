@@ -4,7 +4,7 @@ description: >-
   Hearth polymorphic (higher-kinded, F[_] / kind * -> *) type class derivation in Scala 2.13 / Scala 3 macros -
   Functor, Foldable, Traverse, Contravariant, Applicative, ConsK, tagless-final algebras Alg[_[_]]. Covers
   Type.Ctor1.of[F] entry points (Scala 2 implicit c.WeakTypeTag[F[Any]]), Type.CtorK1, user-defined type constructors
-  for other kinds (Type.Ctor, Type.Ctor.applyArguments, Type.Ctor.Of, @GenerateCtor), Type.decompose1 + summoning
+  for other kinds (Type.Ctor, Type.Ctor.applyTypeArgs, Type.Ctor.Of, @GenerateCtor), Type.decompose1 + summoning
   TC[G] for an unknown field constructor, generating method bodies for their real type parameters (map[A, B],
   traverse[G[_], A, B]) instead of erasing them to F[Any], two-probe field classification, local type parameters inside
   Expr.splice, witness-type factories, and Scala 2 "free type variable" errors. Use when deriving a type class whose parameter is a type constructor.
@@ -85,9 +85,9 @@ Since Hearth 0.4.8 define your own type constructor in shared code, by hand - no
 ```scala
 trait CtorK2[HKT[_[_], _]] extends Type.Ctor {      // the constructor must be the LAST type parameter
   final def apply[F[_], A](implicit F: Type.Ctor1[F], A: Type[A]): Type[HKT[F, A]] =
-    Type.Ctor.applyArguments[HKT[F, A]](this)(F.asUntyped, UntypedType.fromTyped[A])
+    Type.Ctor.applyTypeArgs[HKT[F, A]](this)(F.asUntyped, UntypedType.fromTyped[A])
   final def unapply[X](X: Type[X]): Option[(Type.Ctor1[AnyK1], ??)] =
-    Type.Ctor.unapplyArguments(this, X).map(args =>
+    Type.Ctor.unapplyTypeArgs(this, X).map(args =>
       (Type.Ctor1.fromUntyped[AnyK1](args(0)), UntypedType.toTyped[Any](args(1)).as_??))
 }
 object CtorK2 {
@@ -98,7 +98,7 @@ object CtorK2 {
 // def derive[G[_[_], _]](implicit G: CtorK2[G]) = Expr.quote(Option.empty[G[Option, Int]]) // G woven in
 ```
 
-- `applyArguments`/`unapplyArguments` work for any kind (subtypes, aliases/lambdas reordering or fixing parameters, `None` for ignored ones). A wrong number, kind or bounds of arguments fails the expansion with `Type.Ctor.applyArguments: ... takes 2 type argument(s), but 1 were given` / `... should take 1 type parameter(s), but it takes 0` / `the type argument 1 of ... (java.lang.String) is not within its bounds: >: scala.Nothing <: scala.AnyVal`; `unapplyArguments` returns `None` when a read argument is outside the bounds.
+- `applyTypeArgs`/`unapplyTypeArgs` work for any kind (subtypes, aliases/lambdas reordering or fixing parameters, `None` for ignored ones). A wrong number, kind or bounds of arguments fails the expansion with `Type.Ctor.applyTypeArgs: ... takes 2 type argument(s), but 1 were given` / `... should take 1 type parameter(s), but it takes 0` / `the type argument 1 of ... (java.lang.String) is not within its bounds: >: scala.Nothing <: scala.AnyVal`; `unapplyTypeArgs` returns `None` when a read argument is outside the bounds.
 - `Type.Ctor.Of[C]` is materialized where summoned (Scala 2 macro, Scala 3 plugin - both Cross-Quotes modes). Mistakes are compile errors in the macro library: `C does not extend Type.Ctor, so it is not a type constructor evidence`; `the last type argument of ... (Int) is not a type constructor ...`; for a type parameter without an evidence in scope `` `G` is a type parameter of `m`, so the type constructor it stands for is unknown here ``.
 - **`@hearth.GenerateCtor`** (optional shortcut): annotate the trait, declare only the signatures (`def apply[F[_], A](implicit F: Type.Ctor1[F], A: Type[A]): Type[HKT[F, A]]`, `def unapply[X](X: Type[X]): Option[(Type.Ctor1[AnyK1], ??)]`) and it writes exactly the bodies above plus the companion's `of`/`fromUntyped`. Needs `-Ymacro-annotations` on Scala 2 and the cross-quotes plugin on Scala 3, only in the module declaring the trait (hand-written constructors need neither). Misuse errors are the same on both versions: `@GenerateCtor: can only annotate a trait, and Foo is a class`, `... has to extend Type.Ctor`, `... has abstract members that cannot be generated: ...`, `the companion of X already defines of, which @GenerateCtor generates`, `@GenerateCtor needs the -Ymacro-annotations compiler option on Scala 2 ...` / `... needs the hearth-cross-quotes compiler plugin on Scala 3`.
 - Which evidence a quote uses (same rule on Scala 2 and Scala 3 typed): candidates are implicit params/vals of the enclosing and outer methods, implicit members of enclosing classes/traits (Scala 2: with a written type), and imports; inner shadows outer of the same name; exactly one built-in `Type.CtorN[G]`/`Type.CtorK1[G]` wins; otherwise one candidate is used; two built-in, or two+ others -> `Cross-Quotes: several type constructor evidences of G are in implicit scope (a, b), so it is ambiguous which constructor G stands for - keep only one of them`.
