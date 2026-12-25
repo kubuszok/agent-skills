@@ -44,7 +44,7 @@ Members of `MacroCommons` (use inside `trait X { this: MacroCommons => ... }`) u
 | `expr.upcast[B]` | `Expr[B]` | asserts `A <:< B`; needs `Type[A]` and `Type[B]` |
 | `expr.as_??` | `Expr_??` | `import e.{Underlying as T, value as v}` |
 | `expr.semiEval` / `Expr.semiEval(expr[, overrides])` | `Either[NonEmptyVector[String], A]` | evaluate config-like expressions at compile time; refuses members of the module being compiled |
-| `expr.annotated[scala.annotation.nowarn]()` | `Expr[A]` | `{ @nowarn val x = expr; x }`; needs implicit `Type[nowarn]` and `Type[A]` |
+| `expr.annotated[scala.annotation.nowarn]()` | `Expr[A]` | `{ @nowarn val x: A = expr; x }`; needs implicit `Type[nowarn]` and `Type[A]` |
 | `expr.suppressUnused` | `Expr[Unit]` | |
 | `Expr.singletonOf[A]` | `Option[Expr[A]]` | |
 | `MatchCase.typeMatch[A]()` / `eqValue(expr)` / `typeTestMatch[A, B]()` (Scala 3) / `MatchCase.matchOn(scrutinee)(cases)` | | build `match` expressions; no default arm is added |

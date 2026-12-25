@@ -112,7 +112,7 @@ Since 0.4.8, on both Scala versions: annotations come in declaration order witho
 
 ## Singletons
 
-`SingletonValue.parse[A]` / `SingletonValue.unapply(tpe)` match case objects, parameterless Scala 3 enum cases, plain objects, Java enum values and `Enumeration` values; `sv.singletonExpr: Expr[A]` references the value. Give them their **own rule before the case-class rule** - `CaseClass.parse` rejects them with "... is a singleton, use SingletonValue instead of CaseClass". `Expr.singletonOf[A]` is a shortcut.
+`SingletonValue.parse[A]` / `SingletonValue.unapply(tpe)` match case objects, parameterless Scala 3 enum cases, plain objects, Java enum values and `Enumeration` values; `sv.singletonExpr: Expr[A]` references the value, typed with the singleton type `A` (on Scala 2 before 0.4.8 an `Enumeration` value's reference was typed `E.Value`, so assigning it to `E.X.type` needed a cast). Give them their **own rule before the case-class rule** - `CaseClass.parse` rejects them with "... is a singleton, use SingletonValue instead of CaseClass". `Expr.singletonOf[A]` is a shortcut.
 
 ## Sum types: `Enum`
 

@@ -191,8 +191,8 @@ single macro expansion over the JVM's 64 KB per-method limit ("Method too large"
 |---|---|---|
 | `expr.upcast[B]` | `Expr[B]` | only widens; needs `Type[A]` and `Type[B]` |
 | `expr.suppressUnused` | `Expr[Unit]` | silences "unused value" in generated code |
-| `expr.annotated[Ann](args: UntypedExpr*)` | `Expr[A]` | `{ @Ann(args) val annotated = expr; annotated }`; works for Java annotations (`java.lang.SuppressWarnings`); needs `Type[Ann]` |
-| `Expr.singletonOf[A]` | `Option[Expr[A]]` | reference to an object / Scala 3 parameterless enum case / Java enum value |
+| `expr.annotated[Ann](args: UntypedExpr*)` | `Expr[A]` | `{ @Ann(args) val annotated: A = expr; annotated }`; works for Java annotations (`java.lang.SuppressWarnings`); needs `Type[Ann]`; keeps singleton/literal types (Scala 2 before 0.4.8 widened them: `1024` -> `Int`) |
+| `Expr.singletonOf[A]` | `Option[Expr[A]]` | reference to an object / Scala 3 parameterless enum case / Java enum value / `Enumeration` value / stable `val` (`x.type`), typed with `A` itself (Scala 2 before 0.4.8 typed an `Enumeration` value or a `val` with its declared type, e.g. `WeekDay.Value`); `None` for literal types |
 | `expr.tpe` / `Expr.typeOf(expr)` | `Type[A]` | the compiler's type of the tree - may be **narrower** than `A` |
 | `expr.position` / `expr.sourceCode` | `Option[Position]` / `Option[String]` | `sourceCode` is the user's text (`"local * 2"`); `None` for synthetic trees |
 | `expr.as_??`, `as_??<:[U]`, `as_??>:[L]`, `as_<:??<:[L, U]` | `Expr_??` & bounded variants | forget the type, keep `Type` evidence |

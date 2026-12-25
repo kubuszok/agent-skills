@@ -82,7 +82,7 @@ HotSpot never JIT-compiles a method over **8000 bytes** of bytecode; the hard li
 Users compile with `-Xfatal-warnings` and linters; they must not need `@nowarn` for code they did not write.
 
 ```scala
-result.annotated[scala.annotation.nowarn]()                                           // { @nowarn val x = result; x }
+result.annotated[scala.annotation.nowarn]()                                           // { @nowarn val x: A = result; x }
 result.annotated[java.lang.SuppressWarnings](Expr.quote(scala.Array("org.wartremover.warts.All")).asUntyped)
 ```
 
