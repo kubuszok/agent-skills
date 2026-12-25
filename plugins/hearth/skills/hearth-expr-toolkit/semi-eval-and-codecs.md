@@ -49,6 +49,10 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 - Since 0.4.8: `s"..."`/`raw"..."` (Scala 3; Scala 2 rewrites them itself), `if`, `match` with literal, type
   (`case i: Int`), wildcard/binder, alternative (`case 'a' | 'e'`) and stable-identifier (`case None`) patterns and
   guards, short-circuit `&&`/`||`.
+- Since 0.4.8: `PartialFunction` literals (`{ case "a" => "b" }` typed as a `PartialFunction`) evaluate to a real
+  `PartialFunction`: `isDefinedAt` is true only where a case (with its guard) matches, so `applyOrElse`/`lift`/`orElse`
+  work as at runtime; cases with an extractor pattern are refused upfront. 0.4.7 and older refuse every literal (Scala 2
+  with an empty `Cannot semi-evaluate statement: `), so keep the runtime fallback for them.
 - References to immutable local `val`s outside the tree are replaced by their right-hand side - Scala 3 always (so the
   non-`inline` arguments of an `inline def` are evaluable); since 0.4.8 also local `lazy val`s, `implicit val`s and
   `given` aliases, and on Scala 2 too (0.4.7 and older: `Cannot semi-evaluate expression: x` on Scala 2 and for lazy
@@ -77,6 +81,7 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 | `Cannot semi-evaluate <name>: it is a parameter of <method>, so its value is only known at runtime` | 0.4.8; before: `Cannot semi-evaluate expression: <name>` |
 | `Cannot semi-evaluate <name>: its definition refers to itself` | 0.4.8: a followed `lazy val`/`given` cycle |
 | `Cannot semi-evaluate a lambda whose body uses a while loop` (`a try`, `a return`, `an assignment`, `a class definition`, `a local definition`, `a match with an extractor pattern`; 0.4.7 and older also `an if`, `a match`) | unsafe lambda body |
+| `Cannot semi-evaluate a partial function whose body uses a match with an extractor pattern` (or another unsafe construct) | 0.4.8: a `PartialFunction` literal whose cases cannot be matched at compile time |
 | `No case of the match matched <value>` | 0.4.8: an evaluated `match` without a matching case (the runtime `MatchError`) |
 | `Cannot semi-evaluate statement: ...` / `Cannot semi-evaluate expression: ...` | `def`, class ... in a block, or any unsupported tree |
 | `Cannot semi-evaluate ...: the compiler failed with ...` | 0.4.8: the compiler threw while the tree was inspected (e.g. `CyclicReference`); before, the exception aborted the macro |

@@ -161,6 +161,7 @@ untyped defs and defs whose parameter types depend on other parameters.
 - **`<non-destructurable: $anonfun>` / lambda not recognized** -> context-function or `Inlined` wrappers left in place; use `skipContextualWrappers` / `extractLambda`; on Scala 3 make the parameter `inline`.
 - **Test-only trap (Scala 3)**: a `B ?=> C` value is eta-applied wherever a given is in scope, even when passed as `Any`; store it as `B => C` if you need the function itself.
 - **DI sees nothing on Scala 3** -> `localValues` is always empty there; rely on class/object members and `enclosingMethodParameters`.
+- **Scala 2 lambdalift crash `Could not find proxy for val foo`** after splicing a part of a parsed lambda outside of it (e.g. the predicate of `_.xs.eachWhere(_.name == foo)` bound to a `val` or spliced into a quote) -> the part's own definitions are owned by the parsed lambda. Fixed in Hearth 0.4.8 (such parts are retyped where they are spliced, at the top level of `Expr.quote` and in `ValDefs.createVal`/`createVar`); with 0.4.7 and older call `c.internal.changeOwner(lambdaBody, lambda.symbol, c.internal.enclosingOwner)` on Scala 2 before using the parts. On 0.4.8 drop that workaround. Parts that use the lambda's parameters cannot be moved out at all.
 
 ## Reference
 
