@@ -42,6 +42,9 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 - Objects on the classpath (`None`, `Nil`, your `object`s) and their members (`Settings.default`, `Cfg.create(42)`, chains).
 - Constructor calls (`new Foo(...)`), method calls on evaluable receivers (overloads, varargs, named and default
   arguments), methods reached through implicit value classes (`StringOps`, `RichInt`: `"abc".capitalize`, `1.max(2)`), methods inherited by objects (`Predef`).
+  0.4.7 and older call a same-named method of the underlying type instead when there is one (`s.split('.')`,
+  `s.contains('.')` on `String`), failing with `Method 'split' invocation failed: argument type mismatch` (inside a
+  lambda: when it is applied); fixed in 0.4.8, older versions need `s.split("\\.")` / `s.indexOf('.') >= 0`.
 - Blocks of `val`s (including compiler-generated ones), `isInstanceOf`/`asInstanceOf`, synthesized `ValueOf`.
 - Lambdas of any arity (Scala 3; up to 22 on Scala 2) whose body has no loops, `try`, `return`, assignments, local
   definitions or (since 0.4.8; before also no `if`/`match` at all) extractor patterns - the body runs when the
@@ -88,6 +91,7 @@ An override for `X` replaces evaluation of the whole `X`-typed sub-tree.
 | `Cannot resolve module: ...`, `Cannot resolve class for constructor: ...`, `Cannot resolve enum value: ...` | class not on the compiler's classpath |
 | `Method 'm' threw: ...`, `Constructor threw: ...` | the evaluated code threw |
 | `Method 'apply' invocation failed: argument type mismatch` | Scala 2 in 0.4.5 and older (fixed in 0.4.6): a factory call with exactly one vararg element (`List("a")`, `Vector(1)`, `Map(k -> v)`); two or more elements and `Seq(x)` work |
+| `Method 'split' invocation failed: argument type mismatch` (also `contains`, ...) | 0.4.7 and older (fixed in 0.4.8): a value-class method (`StringOps.split(Char)`) called on the underlying `String`, which has a same-named method; use `split("\\.")` there |
 | `No method 'm' with N parameters found on ...`, `Cannot invoke method ...` | reflection could not find a matching method (0.4.7 and older on Scala 3 also when an applied evaluated lambda's body failed) |
 | `Cannot semi-evaluate ...: reflection failed with java.lang.LinkageError ...` | a method signature mentions a class that cannot be loaded |
 
