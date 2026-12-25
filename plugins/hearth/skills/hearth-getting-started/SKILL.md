@@ -32,7 +32,7 @@ Common misconceptions to correct: "Hearth is mainly for cross-compiling" (no - s
 
 ## Dependencies
 
-Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native. On Scala Native, Hearth 0.4.8+ is built against Scala Native 0.5.12 (the oldest with the Scala 3.3.9 standard library), so the project's `sbt-scala-native` must be 0.5.12 or newer; Hearth 0.4.7 was built against 0.5.13 and needs 0.5.13+ (with 0.5.12 linking fails with `Unknown field java.lang.Class`). On Scala.js Hearth is built with 1.23.0 (use sbt-scalajs 1.23.0+).
+Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native. On Scala Native, Hearth follows the newest Scala Native release: 0.4.8 is built against Scala Native 0.5.14, so the project's `sbt-scala-native` must be 0.5.14 or newer (upgrade the plugin rather than pinning an older Hearth); Hearth 0.4.7 was built against 0.5.13 and needs 0.5.13+ (with 0.5.12 linking fails with `Unknown field java.lang.Class`). On Scala.js Hearth is built with 1.23.0 (use sbt-scalajs 1.23.0+).
 
 **sbt** (single platform: `%%`; cross-platform with sbt-crossproject/sbt-projectmatrix: `%%%`):
 
