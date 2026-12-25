@@ -109,6 +109,8 @@ only to type class derivation. This checklist extends Hearth's
   - Final instances are built with a factory method or lambda, not one anonymous class per expansion (class count
     and metaspace).
   - Benchmarks include a wide type (dozens of fields) and the runtime-config path, not only small models.
+  - Generated loops or typed local `var`s did not replace runtime helpers taking a lambda without a benchmark showing
+    a gain (Kindlings measured both as slower).
 
 **U8. Actionable, aggregated errors.**
 - **Check:**
