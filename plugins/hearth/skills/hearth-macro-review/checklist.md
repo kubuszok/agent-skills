@@ -132,7 +132,7 @@ only to type class derivation. This checklist extends Hearth's
   any library this one replaces.
 
 **U11. Generated methods stay small and linear.**
-- **Check:** No generated method of a 100-field case class exceeds 8000 B (Scala 2.13 and 3, compile-time and runtime
+- **Check:** No generated method of a 100-field case class exceeds 4 KB (C1 gives up there; nothing compiles over 8000 B) (Scala 2.13 and 3, compile-time and runtime
   config); the code grows by a constant per field; statically known config is resolved in the macro.
 - **Verify:** A size guard test exists; `javap -c -p` the largest method; items 44-52 of
   [llm-mistakes.md](llm-mistakes.md).

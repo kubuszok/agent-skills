@@ -76,7 +76,9 @@ So default to the simpler MiMa-checked runtime helper taking a lambda. Reasoning
 
 ## 5. Keep generated methods small and linear
 
-HotSpot never JIT-compiles a method over **8000 bytes** of bytecode; the hard limit is 64 KB ("Method too large"). Wide case classes cross both when the generated code grows faster than linearly with the number of fields. Rules:
+HotSpot never JIT-compiles a method over **8000 bytes** of bytecode; the hard limit is 64 KB ("Method too large"). Wide case classes cross both when the generated code grows faster than linearly with the number of fields. HotSpot gives up even earlier (measured on JDK 25): C1 at about **4 KB** ("out of virtual registers"), C2 on any method containing a call with **72+ arguments** ("unsupported calling sequence"). A flat method handling all fields of a 72-field type stayed interpreted and ran at 0.12x of the old nested code, although it was under 8000 B. Rules:
+
+- Flat per-field statements for more than ~32 fields: cut them into local `def`s of ~32 fields (each well under 4 KB), storing results in an array the constructor call reads. Measured 2.3-17x faster than nested code from 40 to 200 fields. A constructor with 72+ arguments keeps C2 away from the method that calls it whatever the layout.
 
 - No `try`/`if`/`match` inside an argument list (constructor, `::`, builder call): the compiler spills every earlier argument, so the size is quadratic. Bind results with statements.
 - Each field in its own local `def` (`ValDefs.createDef`, `FreshName.FromPrefix`), one flat statement per field. Fail-fast: `val rK = if (rK-1 ok) fieldK else rK-1`. Accumulating: `val eK = merge(eK-1, rK)`, with `null` = no failure yet.
@@ -123,7 +125,7 @@ A Hearth macro costs about as much as a hand-written one doing the same work; bu
 ## Verification
 
 - Bytecode: `javap -c -p` the generated classes; look for per-type `$anon` classes, `LazyRef` in methods that run per call, methods over 8000 B. `BoxesRunTime` / `Function1.apply` are not problems by themselves - change them only when a benchmark shows a cost.
-- **A size guard test:** a 100-field fixture, failing when any generated method exceeds 8000 B, on Scala 2.13 and 3, with a compile-time and a runtime config ([wide-types.md](wide-types.md)).
+- **A size guard test:** a 100-field fixture, failing when any generated method exceeds 4 KB (C1's limit; 8000 B stops every JIT), on Scala 2.13 and 3, with a compile-time and a runtime config ([wide-types.md](wide-types.md)).
 - JMH benchmarks against the upstream library (with JFR/async-profiler to find the hot spot), including a **wide type** and the **runtime-config path**; `-prof gc` for allocations. Benchmark again before keeping any change to the shape of generated code.
 - Behaviour unchanged: round-trip and golden tests on both Scala versions.
 
