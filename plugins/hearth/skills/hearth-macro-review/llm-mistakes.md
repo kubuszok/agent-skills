@@ -12,6 +12,9 @@ pass happy-path tests. Each entry gives the symptom, the cause, and what the cor
    - **Correct:** `Type[TC[B]].summonExprIgnoring(<own auto-derivation methods>, <parent library auto methods>)`.
      Recurse through the internal cache. `summonExprIgnoring` needs Scala 2.13.17+ / 3.7.0+ where the macro expands
      and throws on older compilers - a library supporting 2.13.16 or 3.3 LTS cannot rely on it.
+   - **Also wrong (0.4.8+):** `Expr.summoning[TC[B]].ignoring(ignored*)` with no terminal - nothing is searched and
+     nothing warns by default. End it with `.resolve` / `.resolveAsOption` / `.resolveAsEither`, and enable
+     `-Wnonunit-statement` + `-Wvalue-discard`.
 2. **Recursion by implicit search instead of the cache.**
    - **Symptom:** recursive types need `lazy val`, `Lazy`, or user-defined instances. Errors lose the path.
    - **Correct:** walk the type internally, and use `ValDefsCache` `def`s keyed by type.

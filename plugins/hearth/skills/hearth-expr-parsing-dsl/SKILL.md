@@ -3,7 +3,7 @@ name: hearth-expr-parsing-dsl
 description: >-
   Hearth for non-derivation Scala 2.13 / Scala 3 macros - parsing selector lambdas and DSLs with DestructuredExpr
   (parse, MethodCall, AppliedInstance / AppliedTypes / AppliedValues, receiver, extractFieldPath, extractLambda,
-  skipContextualWrappers, ValDefinition / LocalReference, findReferences), marker methods with @compileTimeOnly and
+  skipContextualWrappers, ValDefinition / LocalReference, findReferences, DestructuredExpr.findCalls), marker methods with @compileTimeOnly and
   invariant implicit evidence (`_.a.b.each.when[T]`, quicklens/optics-like modify), MatchCase for non-exhaustive
   matches, calling methods via the Method builder chain, AnonymousInstance for mocks / proxies (`new Trait {
   override ... }`), enclosingScope / Enclosure / enclosingMethodParameters for MacWire-like dependency injection.
@@ -45,11 +45,12 @@ DestructuredExpr.extractLambda(selector) match {
 }
 ```
 
-- Nodes are plain classes without extractors, so match them with type patterns (`case mc: DestructuredExpr.MethodCall => mc.method / mc.applied / mc.receiver`): `MethodCall` (`method: Method`, `applied: List[MethodCall.Applied]`) where `Applied` is `AppliedInstance` (`.value`), `AppliedTypes` (`.typeArgs: List[??]`), `AppliedValues` (`.args: List[DestructuredExpr]`); plus `Lambda`, `Lambda.ParamRef`, `Literal(value)`, `Singleton`, `Block`, `ValDefinition`, `LocalReference`, `Import`, `LocalDefinition`, `Varargs`, `NonDestructurable`. Every node has `tpe: ??`, `toUntypedExpr`, `position`.
-- `mc.receiver` normalizes `implicit class` (`Ops(x).each`) and Scala 3 `extension` (`each(x)`) forms to `x`.
+- Nodes are plain classes without extractors, so match them with type patterns (`case mc: DestructuredExpr.MethodCall => mc.method / mc.applied / mc.receiver`): `MethodCall` (`method: Method`, `applied: List[MethodCall.Applied]`) where `Applied` is `AppliedInstance` (`.value`), `AppliedTypes` (`.typeArgs: List[??]`), `AppliedValues` (`.args: List[DestructuredExpr]`); plus `Lambda`, `Lambda.ParamRef`, `Literal(value)`, `Singleton`, `Block`, `ValDefinition`, `LocalReference`, `Import`, `LocalDefinition`, `Varargs`, `NonDestructurable`. Every node has `tpe: ??`, `toUntypedExpr`, `position`, `plainPrint` (`MethodCall` prints as `p.name` / `Tuple2.apply[A, B](a, b)` / `new T(args)` since 0.4.8; before it glued the instance after the name, `namep` - do not match on that).
+- `mc.receiver` normalizes `implicit class` (`Ops(x).each`), implicit conversion (`toOps(x).each`) and Scala 3 `extension` (`each(x)`) forms to `x`. On Scala 3 before Hearth 0.4.8 a conversion that the imported object inherits from a trait (`object syntax extends EachSyntax`, quicklens/difflicious style) was `NonDestructurable`, so `receiver` could not see through it; fixed in 0.4.8.
+- Type patterns on nodes (`case mc: DestructuredExpr.MethodCall`) warned on Scala 2 before 0.4.8 ("The outer reference in this type test cannot be checked at run time", fatal with `-Werror`); since 0.4.8 no `@nowarn` is needed.
 - Implicit evidence and `using` arguments appear as extra `AppliedValues`; on Scala 3 an `extension [C] def when[T <: C]` has **two** `AppliedTypes` clauses - take the last one's last argument.
 - Context-function DSLs (`Ctx ?=> A => B`): `DestructuredExpr.skipContextualWrappers(node)` peels the contextual lambda / binding block (no-op on Scala 2).
-- Block DSLs: `ValDefinition`/`LocalReference` share the same `LocalBinding` instance - compare with `eq`, never by name; `binding.isExternal` for vals defined outside the parsed block; `node.findReferences(bindings)` searches the whole tree; `lambda.unusedParams`.
+- Block DSLs: `ValDefinition`/`LocalReference` share the same `LocalBinding` instance - compare with `eq`, never by name; `binding.isExternal` for vals defined outside the parsed block; `binding.rhs: Option[DestructuredExpr]` (since 0.4.8) is the value it was initialized with - also for external local vals and, on Scala 3, for the proxies inlining binds an `inline def`'s `this`/arguments to (`Builder_this`), so a macro called from an `inline def` follows the user's chain through `case ref: LocalReference if ref.binding.isInlineProxy => ref.binding.rhs`; `None` for parameters. Check `binding.isInlineProxy` (0.4.8, Scala 3; `false` on Scala 2) before splicing parts of an external binding's `rhs`: for a user's `val` that expression was already evaluated; `node.findReferences(bindings)` searches the whole tree; `lambda.unusedParams`. For calls of given methods anywhere in any expression (also a summoned instance, with macro-generated code), with their inferred type arguments: `DestructuredExpr.findCalls(expr, methods*)` (0.4.8) returns them as `MethodCall`s (walks the complete tree like `findReferences`, destructures each hit; `receiver` is `None` for imported methods) instead of a hand-written `TreeAccumulator`/`tree.collect`.
 - Recover a precisely typed expression: `node.toUntypedExpr.asTyped[node.tpe.Underlying].as_??` (after `import node.tpe.Underlying`).
 - Annotation arguments: `Annotations.parse(ann)` reads them by parameter name, defaults included (see `hearth-case-classes-and-enums`); `Annotations.constructorArguments(ann)` gives the raw tree arguments by position.
 
@@ -160,6 +161,7 @@ untyped defs and defs whose parameter types depend on other parameters.
 - **`<non-destructurable: $anonfun>` / lambda not recognized** -> context-function or `Inlined` wrappers left in place; use `skipContextualWrappers` / `extractLambda`; on Scala 3 make the parameter `inline`.
 - **Test-only trap (Scala 3)**: a `B ?=> C` value is eta-applied wherever a given is in scope, even when passed as `Any`; store it as `B => C` if you need the function itself.
 - **DI sees nothing on Scala 3** -> `localValues` is always empty there; rely on class/object members and `enclosingMethodParameters`.
+- **Scala 2 lambdalift crash `Could not find proxy for val foo`** after splicing a part of a parsed lambda outside of it (e.g. the predicate of `_.xs.eachWhere(_.name == foo)` bound to a `val` or spliced into a quote) -> the part's own definitions are owned by the parsed lambda. Fixed in Hearth 0.4.8 (such parts are retyped where they are spliced, at the top level of `Expr.quote` and in `ValDefs.createVal`/`createVar`); with 0.4.7 and older call `c.internal.changeOwner(lambdaBody, lambda.symbol, c.internal.enclosingOwner)` on Scala 2 before using the parts. On 0.4.8 drop that workaround. Parts that use the lambda's parameters cannot be moved out at all.
 
 ## Reference
 

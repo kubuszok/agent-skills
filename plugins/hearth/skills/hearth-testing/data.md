@@ -126,8 +126,10 @@ scalacOptions ++= Seq("-Xmacro-settings:mylib.debug=true", "-Xmacro-settings:myl
 
 a fixture returning `Expr(Environment.typedSettings.fold(e => Data(s"error: $e"), identity))` yields
 `Data.map("mylib" -> Data.map("debug" -> Data(true), "limit" -> Data(42)))` on both Scala 2.13 and 3 (repeated
-`-Xmacro-settings:` flags accumulate). Read one value with
-`Environment.typedSettings.toOption.flatMap(_.get("mylib")).flatMap(_.get("debug")).flatMap(_.asBoolean)`.
+`-Xmacro-settings:` flags accumulate). Read your library's settings with `Environment.typedSettingsFor("mylib")`
+(since 0.4.8), which parses only the entries under `mylib.` and returns `Data.map("debug" -> ..., "limit" -> ...)`:
+`Environment.typedSettingsFor("mylib").toOption.flatMap(_.get("debug")).flatMap(_.asBoolean)`.
 
 Namespace keys by library (`mylib.*`): every macro library sees all settings, and one malformed entry (e.g. `a=1`
-next to `a.b=2`) turns the whole `typedSettings` into a `Left`.
+next to `a.b=2`) turns the whole `typedSettings` into a `Left` - but not the `typedSettingsFor` of other namespaces.
+To test that, add a conflicting pair of another namespace to the test module's `scalacOptions`.

@@ -4,7 +4,8 @@ description: >-
   Hearth (com.kubuszok hearth, Scala macros standard library) setup and project structure for writing Scala 2.13
   and/or Scala 3 macros - sbt, Mill and Scala CLI coordinates, the hearth-cross-quotes compiler plugin for Scala 3,
   MacroCommons / MacroCommonsScala2 / MacroCommonsScala3, shared macro trait plus thin per-version adapters (`def
-  ... = macro`, `inline def ... = ${ ... }`), hearth-munit tests, docs links and common misconceptions. Use when
+  ... = macro`, `inline def ... = ${ ... }`, or generated with @MacroAdapters and MacroAdapters.forward since 0.4.8),
+  hearth-munit tests, docs links and common misconceptions. Use when
   starting a new Hearth-based macro (type class derivation, DSL, DI, mocking), adding Hearth to a build, or wiring
   macro entry points.
 license: Apache-2.0
@@ -31,7 +32,7 @@ Common misconceptions to correct: "Hearth is mainly for cross-compiling" (no - s
 
 ## Dependencies
 
-Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native.
+Artifacts (all `com.kubuszok`): `hearth` (core, pulls `hearth-micro-fp` and `hearth-better-printers`), `hearth-cross-quotes` (Scala 3 compiler plugin; on Scala 2.13 it is a macro library pulled in transitively), `hearth-munit` (test utilities). Built against Scala 2.13 and Scala 3 LTS (3.3), JDK 11 bytecode, JVM/Scala.js/Scala Native. On Scala Native, Hearth follows the newest Scala Native release: 0.4.8 is built against Scala Native 0.5.14, so the project's `sbt-scala-native` must be 0.5.14 or newer (upgrade the plugin rather than pinning an older Hearth); Hearth 0.4.7 was built against 0.5.13 and needs 0.5.13+ (with 0.5.12 linking fails with `Unknown field java.lang.Class`). On Scala.js Hearth is built with 1.23.0 (use sbt-scalajs 1.23.0+).
 
 **sbt** (single platform: `%%`; cross-platform with sbt-crossproject/sbt-projectmatrix: `%%%`):
 
@@ -79,7 +80,9 @@ def scalacPluginMvnDeps = // only in the Scala 3 cross module
 
 The plugin is needed **only** when Scala 3 code uses Cross Quotes (`Expr.quote`, `Expr.splice`, `Type.of`, `Type.CtorN.of`, `Type.CtorK1.of`, `Type.CtorN.UpperBounded.of`/`Bounded.of`). Without it, compiling the Scala 3 macro module fails with `Install cross-quotes-plugin to use this method` (a `@compileTimeOnly` error) at every such call. On Scala 2.13 it is not a compiler plugin: Cross Quotes arrive as macros through `hearth`, so do not add it there.
 
-**Minimum Scala version of your users.** Hearth runs on Scala 2.13.16+ and 3.3 LTS+, but `summonExprIgnoring`/`Expr.summonImplicitIgnoring` (used to stop a derivation from summoning itself, see `hearth-type-class-derivation`) needs **Scala 2.13.17+ / 3.7.0+** in the module where the macro expands, and throws on older compilers. Decide the supported Scala versions before designing the macro.
+Since Hearth 0.4.8 the Scala 3 plugin rewrites after type checking, only calls of Hearth's own methods (by symbol), and finds the `Type`s quotes need by implicit search. If a Scala 3 macro that compiled with 0.4.7 stops compiling, `-P:hearth.cross-quotes:typed=false` restores the old (syntactic, pre-typer) rewriting - add it to the Scala 3 `scalacOptions` (`//> using options "-P:hearth.cross-quotes:typed=false"` in Scala CLI) and report the case to kubuszok/hearth. Details and known differences: `hearth-cross-quotes`.
+
+**Minimum Scala version of your users.** Hearth runs on Scala 2.13.16+ and 3.3 LTS+, but `Expr.summoning[A].ignoring(...)` and its simple forms `summonExprIgnoring`/`Expr.summonImplicitIgnoring` (used to stop a derivation from summoning itself, see `hearth-type-class-derivation`) needs **Scala 2.13.17+ / 3.7.0+** in the module where the macro expands, and throws on older compilers. Decide the supported Scala versions before designing the macro.
 
 ## Project structure
 
@@ -178,6 +181,39 @@ private[mylib] object ShowMacros {
 }
 ```
 
+#### Generated adapters (`@MacroAdapters`, since 0.4.8)
+
+**Optional.** The hand-written adapters above remain the default, fully supported way and the only way for the shapes listed below; nothing in Hearth requires `@MacroAdapters`, and a macro module that does not use it needs no extra flag. Do not rewrite working hand-written adapters just to use it, and do not suggest it to users on Hearth 0.4.7 or older.
+
+The `*Impl` forwarders (Scala 2) and the `object ShowMacros { def ...(using Quotes) }` (Scala 3) above are pure glue. Since Hearth 0.4.8 they can optionally be generated: keep the bundle classes and the entry-point signatures, annotate the holder with `@MacroAdapters` and write each body as `MacroAdapters.forward[Bundle]("sharedMethod")`:
+
+```scala
+// Scala 2 (only a macro module using @MacroAdapters needs scalacOptions += "-Ymacro-annotations"; modules using the macros do not;
+// the holder's file needs no `import scala.language.experimental.macros` - the annotation enables it for the defs it generates)
+import hearth.MacroAdapters
+
+@MacroAdapters
+private[mylib] trait ShowCompanionCompat { this: Show.type =>
+  implicit def derived[A]: Show[A] = MacroAdapters.forward[ShowMacros]("deriveTypeClass")
+  def show[A](value: A): String = MacroAdapters.forward[ShowMacros]("deriveInline")
+}
+private[mylib] final class ShowMacros(val c: blackbox.Context) extends hearth.MacroCommonsScala2 with ShowMacrosImpl
+```
+
+```scala
+// Scala 3 (handled by the hearth-cross-quotes plugin; entry points must be inline)
+import hearth.MacroAdapters
+
+@MacroAdapters
+private[mylib] trait ShowCompanionCompat { this: Show.type =>
+  inline given derived[A]: Show[A] = MacroAdapters.forward[ShowMacros]("deriveTypeClass")
+  inline def show[A](inline value: A): String = MacroAdapters.forward[ShowMacros]("deriveInline")
+}
+private[mylib] final class ShowMacros(q: Quotes) extends hearth.MacroCommonsScala3(using q), ShowMacrosImpl
+```
+
+Rules: value parameters of **all** lists (implicit/`using` included) are passed as `Expr`s in **one** list in the same order; type parameters are passed in the same order with an implicit `Type[A]` each, and `F[_]`/`F[_, _]`/`Alg[_[_]]` get an implicit `Type.Ctor1`/`Type.Ctor2`/`Type.CtorK1` (so the shared method takes them as context bounds or `implicit`/`using` parameters, not as explicit arguments); the shared method may return an `Expr` of a subtype of the entry point's result; by-name parameters, overloads, final bundles and `transparent inline def` work. The glue is type-checked when the macro library compiles, so a typo in the method name or a wrong arity/type is an error there (pointing at `MacroAdapters.forward`), not at the user's call site. Also generated: varargs (`values: A*`, passed as `VarArgs[A]`; on Scala 3 `inline values: A*` to see the arguments), type parameters of an annotated class/trait (passed before the method's own), receivers - methods of an `implicit class Ops[A](value: A)` inside the holder (Scala 2) / of an `extension [A](value: A)` inside it (Scala 3) get the receiver as the **first** argument and its type parameters first (Scala 2 reads it with `Expr.macroReceiver[A]`; use that in hand-written Scala 2 adapters instead of matching `c.prefix.tree`) - and explicit calls: `MacroAdapters.forward[Bundle]("method[B, A](b, a)")` passes exactly the listed type parameters/parameters of the entry point (names only; e.g. `"deriveShow[A]"` drops an unused companion receiver, `"wireWith[RES](factory)"` serves overloads with different type parameters). Platform-specific logic around the shared method (guards, config wrapping): forward to an entry-point method of the shared trait that one platform's bundle overrides. Keep hand-written adapters for: context bounds on the entry point (use an explicit implicit/`using` list), bounded holes `F[_ <: X]`, implicit classes with more than one/implicit parameters or extensions with `using` clauses, bundles with extra constructor parameters or type parameters, and alias-aware Ctors (`c.macroApplication`). These are rejected with an `@MacroAdapters: ...` compile error (bundle constructors by the compiler). A holder can mix generated and hand-written entry points; whatever is generated could be written by hand (it is the adapter above). Whitebox (Scala 2): `@MacroAdapters(whitebox = true)` makes every generated entry point of the holder whitebox (needed for bundles taking `whitebox.Context`); to mix both kinds use two annotated holders (e.g. a `@MacroAdapters` trait mixed into the `@MacroAdapters(whitebox = true)` object) or hand-written adapters; on Scala 3 the flag has no effect - use `transparent inline def`/`transparent inline given`. On Hearth 0.4.7 and older, write the forwarders by hand as above.
+
 In shared code use **Cross Quotes** (`Expr.quote { ... Expr.splice(e) ... }`, `Type.of[A]`) - see `hearth-cross-quotes`. When Hearth lacks an API, declare an abstract method in the shared trait and implement it in each adapter with the native API; a shared macro extension can match `case MacroCommonsScala3(platformCommons) =>` / `case MacroCommonsScala2(platformCommons) =>` in a platform-specific source file. Since 0.4.6 the optional Standard Extensions mixin has its own extractor in shared code, `case StdExtensions(std) =>`, which nests: `case MacroCommonsScala3(StdExtensions(std)) =>` binds `std: MacroCommons & MacroCommonsScala3 & StdExtensions` (not needed when your cake already extends `StdExtensions`). `std` is a different path than the matched cake: its `Type`/`Expr` are not the enclosing `this.Type`/`this.Expr`, so continue through `std`, or use a `MacroCommons & StdExtensions` self-type when your own values must reach the Standard Extensions.
 
 ## Imports you will need
@@ -199,12 +235,14 @@ import hearth.std.*             // StdExtensions, Rule, Rules, ProviderResult, S
 ## Gotchas
 
 - **`Install cross-quotes-plugin to use this method`** (Scala 3, when compiling the macro module) -> the `hearth-cross-quotes` plugin is missing from the Scala 3 macro module -> add it as `compilerPlugin`/`scalacPluginMvnDeps`/`//> using plugin`.
+- **Scala 3 macro module stops compiling after upgrading to Hearth 0.4.8** (e.g. `Reference to A within quotes requires a given scala.quoted.Type[A]`, or `-Wnonunit-statement` "unused value" on an `Expr.splice` statement) -> the plugin's new rewriting; see `hearth-cross-quotes` for fixes, or add `-P:hearth.cross-quotes:typed=false` as a temporary opt-out and report it.
 - **Plugin added with `%%%`** -> resolution fails (the Scala 3 plugin is published for the JVM only) -> add it only for Scala 3, as a JVM artifact (`%%`). On Scala 2.13 do not add it at all.
 - **`HearthRequirementError: Expr.summonImplicitIgnoring on Scala 2 relies on c.inferImplicitValueIgnoring method, which is available since Scala 2.13.17`** (or `... on Scala 3 relies on Implicits.searchIgnoring method, which is available since Scala 3.7.0`) -> the code expanding the macro is compiled with an older Scala -> raise the minimum Scala version of the library, or branch on `Environment.currentScalaVersion`.
+- **Scala 2: `@nowarn annotation does not suppress any warnings` on every `Expr.quote`/`Type.of`** (with `-Wunused:nowarn`, e.g. from sbt-tpolecat/sbt-typelevel; fatal with `-Werror`) -> Hearth 0.4.7 and older wrapped each expansion in `@nowarn` -> upgrade to 0.4.8 (the suppression is no longer an annotation), or add `-Wconf:msg=@nowarn annotation does not suppress:s` to the macro module on older versions.
 - **Macro used where it is defined** -> Scala 2: `macro implementation not found: ... (the most common reason for that is that you cannot use macro implementations in the same compilation run that defines them)`; Scala 3: `Cannot call macro ... defined in the same source file` -> move the call to tests or a dependent module.
 - **Scala 2.13 parse errors on `import x.{Underlying as T}` or `A & B`** -> add `-Xsource:3` (or use `=>`/`with`).
 - **Scala 3: `ScopeException ... different Quotes context`** with native quotes -> use `passQuotes`/`withQuotes` or Cross Quotes.
-- **Kindlings' helpers are not Hearth.** `DerivationTimeout`, `DerivationPolicy`, `ensureStandardExtensionsLoaded`, `LoadStandardExtensionsOnce` come from Kindlings' internal `derivation-commons`; in your library use the Hearth APIs they wrap (`runToExprOrFail(timeout = ...)`, `Environment.loadStandardExtensions()`, `Environment.typedSettings`).
+- **Kindlings' helpers are not Hearth.** `DerivationTimeout`, `DerivationPolicy`, `ensureStandardExtensionsLoaded`, `LoadStandardExtensionsOnce` come from Kindlings' internal `derivation-commons`; in your library use the Hearth APIs they wrap (`runToExprOrFail(timeout = ...)`, `Environment.loadStandardExtensions()`, `Environment.typedSettingsFor("mylib")`).
 - **Fat JARs**: most of Hearth runs only inside the compiler. Keep `hearth.source`, `hearth.typename`, the classes directly in package `hearth`, and `hearth.data` if production code uses `Data`; everything else is compile-time only. See `hearth-runtime-utilities` (fat-jar.md) and the FAQ section "Which parts of Hearth end up in my application at runtime?" (in the [docs](https://scala-hearth.readthedocs.io/en/0.4.7/faq/); added in 0.4.6).
 
 ## Reference

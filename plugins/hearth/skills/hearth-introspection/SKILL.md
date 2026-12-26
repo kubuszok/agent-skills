@@ -45,11 +45,15 @@ Type[A] =:= Type[B]; Type[A] <:< Type[B] // never `==`
 ```
 
 - `fqcn` is not an identity (`Box[Int]` and `Box[String]` share it) and `prettyPrint` has ANSI colours - use `=:=`,
-  `Type.hasSameTypeConstructor`, or `plainPrint` for keys and messages that are compared.
+  `Type.hasSameTypeConstructor`, or `plainPrint` for keys and messages that are compared. `fqcn` is read from the
+  printed type (`outer.Inner` for a path-dependent class); for the symbol's name use `symbolFullName` (since 0.4.8).
+- Do not drop to `c.universe`/`quotes.reflect` for these (since 0.4.8): a type member as seen from a type
+  (`typeMember("T")`, also higher-kinded), the parts of an intersection (`intersectionMembers`/`Type.intersectionOf`),
+  `T | Null` to `T` (`unionMembers`/`Type.unionOf`), the object a type is a member of (`prefixObject`: `Obj` of `Obj.Value` - the `Enumeration` object -, `Obj.Type`, `Obj.Inner`).
 - `isPlainOldJavaObject` is `true` for any non-abstract, non-sealed, non-enum class, case classes included;
   `isJavaBean` additionally needs a public nullary constructor.
 - Scala 3-only features report `false`/`None` on Scala 2: `isUnionType`, `isIArray`, `isContextFunction`,
-  `isNamedTuple`, `opaqueUnderlyingType`.
+  `isNamedTuple`, `opaqueUnderlyingType`, `unionMembers`, `Type.unionOf`.
 
 **Per-type memo.** `Type` has no value equality, so do not key a `Map` by it. `new Type.Cache[F]` stores one `F[X]`
 per type, compared with `=:=`; keep it for one expansion (a field of the macro class), not thread-safe:
@@ -209,8 +213,8 @@ commons match {                                     // commons: hearth.MacroComm
 - **Bean setter values keyed wrongly** -> the `constructWithSetters` callback gets the setter's parameter name; see JavaBean above.
 - **By-name parameter type prints as `` scala.`<byname>`[java.lang.String] `` (Scala 2) / `=> scala.Predef.String` (Scala 3)** -> use `param.byNameUnderlying`.
 - **`knownReturning` is `None`** -> generic method before `ApplyTypes`, or a member whose type is being inferred; do not `.get`.
-- **Slow expansion on types with many members** -> `methods` resolves positions for sorting every member; use `unsortedMethodsNamed` / `unsortedMethods` and `Method.sort` on the subset.
-- **Scala 2 warning `The outer reference in this type test cannot be checked at run time`** on `case MethodExpectation.NeedsValues(ps) =>` (path-dependent case classes) -> harmless; with `-Werror` add `@nowarn("msg=outer reference")` on the method.
+- **Slow expansion on types with many members** -> `methods` resolves positions for sorting every member; use `unsortedMethodsNamed` / `unsortedMethods` and `Method.sort` on the subset. When only `UntypedMethod`s are needed (e.g. implicits to ignore), list them untyped: `Type.of[X.type].asUntyped.implicitMethods` / `.unsortedMethodsNamed(n)` (0.4.8) - typed `Method`s resolve every member's signature. Use `Type.of[X.type].asUntyped` rather than `UntypedType.fromTyped[X.type]`: `fromTyped` takes the implicit `Type[X.type]` in scope, which in a rule trait with implicit `Type`s of its own can be another type's.
+- **Scala 2 warning `The outer reference in this type test cannot be checked at run time`** on `case MethodExpectation.NeedsValues(ps) =>` / `case m: Method.OnInstance =>` / `case e: Environment.Enclosure.Class =>` -> Hearth 0.4.7 and older only (those were `final` classes nested in the cake); fixed in 0.4.8 (no `@nowarn` needed). On older versions, with `-Werror`, add `@nowarn("msg=outer reference")` on the method.
 - **`isPrivate == false` for `private[pkg]`** -> check `privateWithin`/`isAvailable(AtCallSite)`.
 - **`isOverride` differs for `java.lang.Object` members** (`true` on Scala 2, `false` on Scala 3) -> do not branch on it for them.
 - **`getRuntimeClass` / `Type.classOfType` is `None`** for types compiled in the same module as the expansion, abstract types and type parameters.

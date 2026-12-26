@@ -106,11 +106,13 @@ param.annotationsOfType[fieldName].headOption.map(Annotations.parse(_)) match {
 
 **Use `valueOrDefault`, not `value`**, unless you are on Scala 3 only: the Scala 2 compiler loses information (and warns about each such annotation). On 2.13.16 a named argument that is not a literal, and every argument of a 2nd parameter list, come back as left to their default; on 2.13.17+ an omitted argument holds the default's value, so it looks written. Scala 3 keeps everything.
 
+Since 0.4.8, on both Scala versions: annotations come in declaration order without the compiler's internal ones; a case class field's `param.annotations` include the ones the compiler moves to the field or accessor (`@transient`, `@(Ann @field)`, `@(Ann @getter)` - no need to inspect the class members with the native API); `param.inheritedAnnotations` / `method.inheritedAnnotations` give the annotations of the overridden members (`@description` on a trait's `def name` for `case class Dog(name: String) extends Animal`), kept out of `annotations` so you decide whether they apply.
+
 `Type[A].annotations`, `Type[A].typeAnnotations` (annotated types like `Int @ann`), `hasAnnotationOfType[Ann]`. The lower-level `Annotations.constructorArguments(ann)` / `decodedConstructorArguments(ann)` return the arguments as they appear in the tree (on Scala 3 including default-getter calls), by position - prefer `parse`.
 
 ## Singletons
 
-`SingletonValue.parse[A]` / `SingletonValue.unapply(tpe)` match case objects, parameterless Scala 3 enum cases, plain objects, Java enum values and `Enumeration` values; `sv.singletonExpr: Expr[A]` references the value. Give them their **own rule before the case-class rule** - `CaseClass.parse` rejects them with "... is a singleton, use SingletonValue instead of CaseClass". `Expr.singletonOf[A]` is a shortcut.
+`SingletonValue.parse[A]` / `SingletonValue.unapply(tpe)` match case objects, parameterless Scala 3 enum cases, plain objects, Java enum values and `Enumeration` values; `sv.singletonExpr: Expr[A]` references the value, typed with the singleton type `A` (on Scala 2 before 0.4.8 an `Enumeration` value's reference was typed `E.Value`, so assigning it to `E.X.type` needed a cast). Give them their **own rule before the case-class rule** - `CaseClass.parse` rejects them with "... is a singleton, use SingletonValue instead of CaseClass". `Expr.singletonOf[A]` is a shortcut.
 
 ## Sum types: `Enum`
 
@@ -129,8 +131,9 @@ Enum.parse[A].toEither match {
 ```
 
 - Handles sealed traits/classes, Scala 3 `enum`s, Java enums (all constants in declaration order, also for an enum
-  read from a class file - no need to touch its constants first), `scala.Enumeration` (its non-private `val`s; not
-  `var`s) and (Scala 3) union types whose members are distinguishable at runtime (or have a user-provided `scala.reflect.TypeTest`, see below). `matchOn` is the fail-fast variant; `parMatchOn` aggregates errors from all children.
+  read from a class file - no need to touch its constants first), `scala.Enumeration` (its non-private `val`s, in declaration order since 0.4.8 - also from the classpath, where Scala 3
+  used to find none for a Scala-2-compiled one like `BigDecimal.RoundingMode`; not `var`s; the object itself:
+  `Type.prefixObject[A]` (0.4.8), after `isEnumeration`, upcast to `Enumeration` with `import obj.Underlying as O; obj.value.upcast[Enumeration]`) and (Scala 3) union types whose members are distinguishable at runtime (or have a user-provided `scala.reflect.TypeTest`, see below). `matchOn` is the fail-fast variant; `parMatchOn` aggregates errors from all children.
 - `enumm.directChildren: ListMap[String, ??<:[A]]` (immediate subtypes; nested sealed traits appear as one child) is keyed by the subtype's **simple** name: same-named subtypes from different scopes collapse into one entry, and the key format changes to the full name in 0.5.0 - do not rely on it. `Type[A].directChildrenList` (`Option[List[(String, ??<:[A])]]`, since 0.4.1) keeps every child; `Type[A].directChildrenInOrder(ChildrenOrder.DeclarationWhenAvailable | ChildrenOrder.ByName)` gives a stable order. Derive discriminator names yourself (e.g. from the child type's name) instead of from the map keys. `enumm.exhaustiveChildren: Option[NonEmptyMap[String, ??<:[A]]]` (flattened leaves).
 - **Which `matchOn`?** Start with `parMatchOn(value)(handle)`, the simplified version: one `case` per direct child, different code for each, nothing to configure. A nested sealed trait is one child; a recursive `handle` uses its instance or generates a nested `match`. Switch to `parMatchOn(value, cases)(handle)` (since 0.4.7) when the macro has to:
   - write the subtypes of nested sealed traits as if they were direct children -> `cases.expandAll`,
@@ -184,6 +187,7 @@ parameters (`type R[A] = (A, Option[R[A]])`).
 - **Sealed trait with no children** -> `Enum.parse` is `Incompatible` ("has no direct children"); report it instead of generating an empty match.
 - **Child types of generic sealed traits** -> Hearth reapplies the parent's type arguments to children; do not reconstruct child types by name.
 - **Before Hearth 0.4.4, Scala 3 enum cases from `directChildren` summoned `Mirror.Sum`/had no `ValueOf`** (kubuszok/hearth#395) - upgrade if you summon `Mirror`/`ValueOf` for children.
+- **Hearth 0.4.7 and older: `caseFields` read the companion's members** -> on Scala 3 a `transparent inline` macro called from an inferred-type `val` of the case class's own companion fails with `CyclicReference: Recursive value a needs type`, and a companion member named like a field (`object Foo { val a = ... }`) is listed as a second case field (Scala 3) and flagged `isConstructorArgument` (both versions) -> fixed in 0.4.8 (kubuszok/hearth#590); on older versions give the companion `val` an explicit type, or filter `caseFields` by `primaryConstructor` parameter names.
 - **Recursive data types** (`case class Tree(children: List[Tree])`) loop or blow up the method size unless each case class/enum body is a cached `def` - see `hearth-def-caching`.
 - **Value classes / opaque types** are better handled by `IsValueType` (unwrap/wrap) than as one-field case classes - see `hearth-standard-extensions`.
 

@@ -104,7 +104,7 @@ The full items, with how to verify each one, are in [checklist.md](checklist.md)
 - Introspection on demand, enabled globally (a scalac option) or per expansion (an import, or a position): the
   derivation log and a preview of the generated code.
 - Timing on demand (`hearth.mioBenchmarkScopes`, flame graphs) and a configurable time budget. Note that
-  `runToExprOrFail` has a default `timeout` of 2 seconds.
+  `runToExprOrFail` has a default `timeout` of 10 seconds (2 seconds before 0.4.8).
 - Type class derivation lets users control *where* expansion happens, without separate "auto" and "semiauto" APIs.
   Sanely-automatic derivation is recursive inside one expansion. A policy or opt-in scope mechanism restricts
   where it may run.

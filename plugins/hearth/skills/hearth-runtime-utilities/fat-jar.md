@@ -21,7 +21,7 @@ expansion. **This only matters on the JVM**: the Scala.js and Scala Native linke
 
 | Package                                         | Artifact       | Notes                                                       |
 |-------------------------------------------------|----------------|-------------------------------------------------------------|
-| `hearth.data`                                   | `hearth`       | `Data`, `DiffEntry`; drop only if production code never uses `Data` |
+| `hearth.data`                                   | `hearth`       | `Data`, `DiffEntry`; drop only if production code never uses `Data` (since 0.4.8 `Data` no longer needs `hearth-micro-fp` at runtime) |
 | `hearth` (`Suite`, `MacroSuite`, `ScalaCheckSuite`) | `hearth-munit` | must be a `% Test` dependency; if it is in the fat JAR, fix the scope instead of filtering |
 
 ## Safe to remove (macro expansion only)
@@ -31,6 +31,7 @@ expansion. **This only matters on the JVM**: the Scala.js and Scala Native linke
 | `hearth.typed`, `hearth.untyped`                       | `hearth`                            | core macro API, the largest part |
 | `hearth.std`, `hearth.std.extensions`, `META-INF/services/hearth.*` | `hearth`               | standard extensions, loaded by the compiler via `ServiceLoader` |
 | `hearth.debug`                                         | `hearth`                            | `Debug.*` expands to the wrapped expression |
+| `hearth.internal`                                      | `hearth`                            | macro implementations behind `Line`/`File`/`TypeName`/versions (0.4.8+; earlier they sat inside the runtime packages) |
 | `hearth.fp`                                            | `hearth-micro-fp` (whole artifact)  | unless your production code uses micro-FP (not recommended) |
 | `hearth.treeprinter`                                   | `hearth-better-printers` (whole)    | |
 | `hearth.cq`                                            | `hearth-cross-quotes` (whole)       | library dependency on Scala 2; compiler plugin (never on the runtime classpath) on Scala 3 |
@@ -62,7 +63,7 @@ assembly / assemblyExcludedJars := {
 }
 
 assembly / assemblyMergeStrategy := {
-  case PathList("hearth", "typed" | "untyped" | "std" | "debug", _*)                => MergeStrategy.discard
+  case PathList("hearth", "typed" | "untyped" | "std" | "debug" | "internal", _*) => MergeStrategy.discard
   case PathList("META-INF", "services", service) if service.startsWith("hearth.") => MergeStrategy.discard
   // uncomment if nothing in your production code uses hearth.data.Data:
   // case PathList("hearth", "data", _*) => MergeStrategy.discard

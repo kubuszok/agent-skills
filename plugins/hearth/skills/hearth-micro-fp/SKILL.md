@@ -48,7 +48,7 @@ Inside a `MacroCommons` macro the same imports apply. On Scala 2.13 the `*` impo
 | `Parallel[F]` (extends `Applicative`) | `parMap2`; syntax `fa.parMap2(fb)(f)`, `fa.parTuple(fb)` | both sides evaluated, **errors aggregated** |
 | `Traverse[F]` | `traverse[G: Applicative]`, `parTraverse[G: Parallel]`; syntax also `fga.sequence`, `fga.parSequence` | `F` is the container, `G` the effect; aggregation is decided by `G` |
 | `ApplicativeTraverse[F]` / `ParallelTraverse[F]` | both of the above | combined only so that implicit search for `Functor`/`Applicative` is not ambiguous |
-| `DirectStyle[F]` | `scoped { runSafe => ... runSafe(fa) ... }` | direct-style extraction, see below |
+| `DirectStyle[F]` | `scoped { runSafe => ... runSafe(fa) ... }`, or `DirectStyle.scope[F] { ... runSafe(fa) ... }` (0.4.8+) | direct-style extraction, see below |
 
 The `par` prefix means "independent, aggregate errors" - nothing runs concurrently.
 
@@ -112,6 +112,16 @@ val r: Err[Int] = DirectStyle[Err].scoped { runSafe =>
 ```
 
 `MIO.scoped(runSafe => ...)` is the same for `MIO` and keeps errors and logs of every `runSafe`d program. Its real purpose is extracting a value inside a callback that must return a plain value - an `Expr.splice` inside `Expr.quote`, `LambdaBuilder.map`, `ValDefsCache` builders - where `flatMap` cannot reach (pattern in `hearth-type-class-derivation`).
+
+Since Hearth 0.4.8 the same works without naming `runSafe`: `import hearth.fp.DirectStyle.{runSafe, scope}`, then
+`scope[Option] { runSafe(o1) + runSafe(o2) }` (and `MIO.scope { runSafe(mio) }`). `runSafe` belongs to the innermost
+`scope` of its `F`, so nested scopes of the same or different `F`s work, and both styles mix. Scala 3 implements it with a
+context function, Scala 2 with a macro. `runSafe` outside a matching `scope` does not compile (on Scala 2 the error comes
+from `@compileTimeOnly`, after typing, so `compileErrors` in tests does not see it). The scope passes its
+`DirectStyle.RunSafe[F]` implicitly: a helper takes `(implicit runSafe: DirectStyle.RunSafe[F])` (for `MIO` the type is
+`MIO.Scope`) and calls `runSafe(fa)` in its body - the same helper works inside `scoped { implicit runSafe => ... }`.
+`RunSafe` is contravariant, so a scope of `Option` also extracts `Some(a)`. Prefer `scope` in new code; `scoped` stays.
+The rules below apply to both styles.
 
 Rules (`runSafe` short-circuits by throwing a private `ControlThrowable` that `scoped` catches):
 
@@ -189,6 +199,7 @@ MyMacro:
 - **Using micro-fp or `MIO` in runtime (non-macro) code** -> may fail to link on Scala.js / Scala Native (`DirectStyle` and `MIO` use JVM-only threads and executors); macros always expand on the JVM, so it is fine there. Do not ship it in generated code either - see [FAQ](https://scala-hearth.readthedocs.io/en/0.4.7/faq/#can-i-use-micro-fpmio-in-the-production-code). `MIO` is also not parallel at runtime.
 - **`runSafe` leaked or swallowed** -> `PassErrors` / `NoSuchElementException: key not found: RunSafe(N)`, or a failure silently becoming a success -> see `DirectStyle` rules above.
 - **`StackOverflowError` in deeply recursive direct style** -> `DirectStyle` is not stack-safe -> use `flatMap`/`traverse` (stack-safe in `MIO`/`MEval`).
+- **Compiler crash with `java.lang.StackOverflowError` from a derivation** -> since Hearth 0.4.8 `runToExprOrFail` reports it as a macro error (`Macro '...' failed with a StackOverflowError`): `renderFailure` gets an empty log (the logs are lost with the stack) and a `StackOverflowError` whose message calls it a Scala compiler limitation and suggests `-Xss8m` (the original is its cause). Do not catch it around `runToExprOrFail` yourself any more; with 0.4.7 and older you have to. Deep but legitimate recursion (derivation, or the compiler's own typer/implicit search): users raise the stack of the JVM running the compiler - sbt: `-Xss8m` in `.jvmopts` or `sbt -J-Xss8m` (restart the server); Mill: `-Xss8m` in `.mill-jvm-opts` (Mill 1.x also `//| mill-jvm-opts: ["-Xss8m"]` in `build.mill`); Scala CLI: `--bloop-java-opt -Xss16m` after `scala-cli --power bloop exit` (it compiles in Bloop, which already has `-Xss4m`; `--java-opt` does not help). See the FAQ "How to fix a macro failing with `StackOverflowError`?". Endless recursion: fix the derivation (e.g. cache with `ValDefsCache`).
 - **`HearthAssertionError: MIO timeout is already set — you are re-entering runToExprOrFail/withMioTimeout`** -> your macro started a second top-level run inside its own (`runToExprOrFail` or `withMioTimeout` called again by the same expansion) -> one run per expansion; compose with `flatMap`/`MIO.scoped`. Runs of OTHER expansions that the compiler starts meanwhile (a summoned implicit whose macro uses Hearth; on Scala 2 a `val` with an inferred type typed while reading sealed children) are fine: they get their own timeout, benchmarking and logs. A nested `unsafe.runSync` does not assert but silently drops its logs and `MLocal` state.
 - **Logs rendered empty** -> rendered inside `withMioLoggingDisabled`, or `runToExprOrFail` with every rendering set to `DontRender` (it disables logging) -> enable at least one rendering.
 - **Compilation loops forever** -> interrupt it; with `handleMioTerminationException` (built into `runToExprOrFail`) the error shows the `MIO` step and logs at the time of interruption. Set a `timeout` so CI fails instead of hanging.

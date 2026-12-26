@@ -3,7 +3,7 @@ name: hearth-type-class-derivation
 description: >-
   Hearth type class derivation architecture for Scala 2.13 / Scala 3 macros - sanely-automatic derivation, rule
   chains (hearth.std.Rule, Rules, Rule.matched, Rule.yielded), derivation context, MIO / Log / MLocal / MIO.scoped,
-  runToExprOrFail (single call, 2 s default timeout, "Macro ... timed out after 2000ms"), error ADTs and aggregation
+  runToExprOrFail (single call, 10 s default timeout, "Macro ... timed out after 10000ms"), error ADTs and aggregation
   with parTraverse, summonExprIgnoring to avoid self-summoning (infinite expansion, compiler OOM, StackOverflow,
   runtime null; needs Scala 2.13.17+ / 3.7.0+), derived + inline entry points, LogDerivation import and -Xmacro-settings logging, canonical rule
   order. Use when designing or fixing a derivation macro (encoder, decoder, Show, Eq, codec) built with Hearth.
@@ -106,17 +106,17 @@ def deriveTypeClass[A: Type]: Expr[Show[A]] = {
 ```
 
 - Do not derive inside the instance's `Expr.splice` and call `toValDefs.use` there: the cached `lazy val`s (summoned instances) and `def`s then become locals of the method body and are re-created on **every call**.
-- `runToExprOrFail` is the program's `main`: call it **exactly once per expansion**, at the top. Compose inner `MIO`s with `flatMap`/`MIO.scoped`; calling it again inside the same expansion throws `HearthAssertionError: ... MIO timeout is already set` (runs of other expansions the compiler starts meanwhile, e.g. a summoned macro-derived implicit, are isolated and fine). Its `timeout` defaults to **2 seconds** - large ADTs on a loaded CI exceed it (`Macro 'X' timed out after 2000ms`). Pass a larger default and let users override it via your own setting namespace:
+- `runToExprOrFail` is the program's `main`: call it **exactly once per expansion**, at the top. Compose inner `MIO`s with `flatMap`/`MIO.scoped`; calling it again inside the same expansion throws `HearthAssertionError: ... MIO timeout is already set` (runs of other expansions the compiler starts meanwhile, e.g. a summoned macro-derived implicit, are isolated and fine). Its `timeout` defaults to **10 seconds** (2 seconds before 0.4.8) - it guards against loops, and very large ADTs on a loaded CI can still exceed it (`Macro 'X' timed out after 10000ms`). Pass a larger default if you need one and let users override it via your own setting namespace:
 
 ```scala
 // -Xmacro-settings:myLib.timeout=30s (Data#asFiniteDuration since 0.4.7: "30s", "500 millis", "2 minutes", ...)
 private def macroTimeout: scala.concurrent.duration.FiniteDuration =
-  Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("timeout"))
+  Environment.typedSettingsFor("myLib").toOption.flatMap(_.get("timeout"))
     .flatMap(_.asFiniteDuration)
     .getOrElse(scala.concurrent.duration.FiniteDuration(30, "s"))
 ```
 
-- `Environment.typedSettings` is `Either[String, Data]`: every `-Xmacro-settings` entry of **every** library is parsed into one tree, and any conflict (a key given twice, `a=1` with `a.b=2`) makes it `Left`, so `.toOption` silently drops your settings - consider logging the `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` - read a duration with `asFiniteDuration` (since 0.4.7), which parses what `scala.concurrent.duration.Duration` does (a bare number has no unit, so it is `None`).
+- Read your settings with `Environment.typedSettingsFor("myLib"): Either[String, Data]` (since 0.4.8): it parses only the entries under `myLib.` and returns what is under it (an empty map when none), so another library's malformed entry does not affect yours; a conflict in your own entries (a key given twice, `a=1` with `a.b=2`) is a `Left` - report it instead of dropping it with `.toOption`. `Environment.typedSettings` parses every library's entries into one tree, and any conflict anywhere makes it `Left`. Values are parsed like Scala literals: `30` is an `Int`, `30L` a `Long`, `1.5` a `Double`, `1.5f` a `Float`, `true`/`false` a `Boolean`, `"x"` a quoted `String`, anything else (`30s`) a raw `String` - read a duration with `asFiniteDuration` (since 0.4.7), which parses what `scala.concurrent.duration.Duration` does (a bare number has no unit, so it is `None`).
 - Logging switch: an import-based marker plus a scalac option (`-Xmacro-settings:myLib.logDerivation=true`):
 
 ```scala
@@ -127,7 +127,7 @@ package object debug { implicit val logDerivation: Show.LogDerivation = Show.Log
 def shouldLog: Boolean = {
   implicit val LD: Type[Show.LogDerivation] = LogDerivationType
   Expr.summonImplicit[Show.LogDerivation].isDefined ||
-    Environment.typedSettings.toOption.flatMap(_.get("myLib")).flatMap(_.get("logDerivation")).flatMap(_.asBoolean).getOrElse(false)
+    Environment.typedSettingsFor("myLib").toOption.flatMap(_.get("logDerivation")).flatMap(_.asBoolean).getOrElse(false)
 }
 ```
 
@@ -140,7 +140,7 @@ def shouldLog: Boolean = {
 ```scala
 object UseImplicit extends ShowRule("use implicit when available") {
   private lazy val ignored: Seq[UntypedMethod] =
-    Type.of[Show.type].unsortedMethods.collect { case m if m.name == "derived" => m.asUntyped }
+    Type.of[Show.type].asUntyped.unsortedMethodsNamed("derived") // Hearth 0.4.8; untyped: no Method conversion of every member
   def apply[A: Ctx]: MIO[Rule.Applicability[Expr[String]]] =
     if (ctx[A].derivedType.exists(_.Underlying =:= Type[A])) MIO.pure(Rule.yielded("type being derived"))
     else ShowOf[A].summonExprIgnoring(ignored*).toEither match {
@@ -149,6 +149,22 @@ object UseImplicit extends ShowRule("use implicit when available") {
     }
 }
 ```
+
+**Configured searches (since 0.4.8): `Expr.summoning[A]`.** Steps `.ignoring(methods*)`,
+`.hidingIgnoredInNestedSearches(b)` (default `true` = `summonExprIgnoring`; `false` = the compilers' semantics, only
+the candidate for `A` is ignored - differs on Scala 2 only), `.withGivens(types*)` (as `summonImplicitWith`) and
+`.using(config)`; terminals `.resolve` (`SummoningResult[A]`), `.resolveAsOption`, `.resolveAsEither`. The builder is
+typed by `A`, so build the ignore list once per derivation as an `Expr.SummoningConfig` and reuse it:
+
+```scala
+private lazy val summoningConfig: Expr.SummoningConfig =
+  Expr.SummoningConfig.default.withIgnored(ignored*) // replaces the list; `.ignoring` on a builder adds to it
+def summonShow[T: Type]: Either[String, Expr[Show[T]]] = Expr.summoning[Show[T]].using(summoningConfig).resolveAsEither
+```
+
+Without a terminal nothing is searched and, by default, nothing warns: enable `-Wnonunit-statement` and
+`-Wvalue-discard` in the macro module (Scala 2 needs the first, Scala 3 both). The `summonExpr*`/`summonImplicit*`
+methods stay as the simple forms; new search settings only appear as builder steps.
 
 - Ignore your own auto-derivation (`derived`, `auto` givens). If your type class extends another library's, also ignore **that** library's derivation methods (e.g. its `derived`/semiauto), or summoning recurses into it.
 - Skip the search for the root type when entered from `derived` (`derivedType`), otherwise `implicit val s: Show[X] = Show.derived[X]` finds `s` itself and generates code calling itself (null / StackOverflowError at runtime). Do not skip it in the inline entry point.
@@ -204,7 +220,8 @@ enumm.parMatchOn[MIO, String](ctx[A].value, cases) {
 
 `implicit def enc[A](implicit a: Encoder[A]): Encoder[Page[A]]` is not found by `summonImplicit[Encoder[Page[Item]]]`
 while `Encoder[Item]` is still to be derived - and the rule chain then derives `Page[Item]` structurally (different
-output, no error). Use `Expr.summonImplicitWith[Encoder[Page[Item]]](givens = Seq(Type[Encoder[Item]].as_??))`:
+output, no error). Use `Expr.summonImplicitWith[Encoder[Page[Item]]](givens = Seq(Type[Encoder[Item]].as_??))` (or, since 0.4.8,
+`Expr.summoning[Encoder[Page[Item]]].ignoring(ignored*).withGivens(Type[Encoder[Item]].as_??).resolve`):
 `Right(found)` tells `found.usedGivens`/`usedGivenTypes` (derive only those), then `found.build(derivedExprs)` gives a
 block that defines them and summons again where the code ends up. Scala 3 restriction: each given must be shaped
 `F[B]` and is only used by instances whose type mentions `B`.
@@ -224,8 +241,9 @@ Exclusion is top-level only in the compiler: the search for a found candidate's 
 inside a user's `Page.enc[A]`) does not ignore anything, so an *imported* auto-derivation (`import X.derived`) can be
 picked there - recursion, compiler OOM/crashes, or `summonImplicitWith` using `derived` instead of your given. Since
 Hearth 0.4.6 Scala 2 hides imported/local excluded implicits by shadowing their names during the search
-(`summonImplicitIgnoring` and `summonImplicitWith`); excluded implicits reached through implicit scope (companions)
-cannot be hidden. On Scala 3 a macro cannot change `Implicits.search`'s scope - keep auto-derivation out of user
+(`summonImplicitIgnoring` and `summonImplicitWith`; `Expr.summoning` unless `.hidingIgnoredInNestedSearches(false)`,
+which keeps the compilers' semantics for a macro taking part in those searches on purpose); excluded implicits reached
+through implicit scope (companions) cannot be hidden. On Scala 3 a macro cannot change `Implicits.search`'s scope - keep auto-derivation out of user
 imports there, or make the derived instance safe to pick up once more.
 
 ## Gotchas
@@ -233,7 +251,7 @@ imports there, or make the derived instance safe to pick up once more.
 - **The instance of a nested sealed trait is ignored when the outer type is derived** -> the macro flattened the hierarchy (`exhaustiveChildren`, or recursion over `directChildren` without asking) -> `cases.expandWhere`, see above.
 - **Compiler hangs / OOM / "diverging implicit" while deriving** -> plain `summonImplicit` found your own `derived` (or the parent library's auto-derivation) -> `summonExprIgnoring(ignored*)`.
 - **Runtime `NullPointerException` or StackOverflowError from `implicit val x: TC[A] = TC.derived[A]`** -> self type not skipped in the use-implicit rule.
-- **`Macro 'X' timed out after 2000ms`** -> default timeout; raise it via `runToExprOrFail(timeout = ...)` and make it configurable. To verify your setting is read, set it to `1ms` once.
+- **`Macro 'X' timed out after 10000ms`** (`2000ms` before 0.4.8) -> default timeout; raise it via `runToExprOrFail(timeout = ...)` and make it configurable. To verify your setting is read, set it to `1ms` once.
 - **`HearthAssertionError: ... MIO timeout is already set`** -> your expansion starts a second `runToExprOrFail` while its own is active -> stay in one `MIO` program. (A nested `mio.unsafe.runSync` does not throw, but starts from empty state and loses logs and `MLocal`s - avoid it too.)
 - **`HearthRequirementError: Expr.summonImplicitIgnoring ... available since Scala 2.13.17`** (or `3.7.0`) -> users compile with an older Scala -> see the version note in the use-implicit section.
 - **Only the first error is reported** -> sequential `for`/`flatMap` over fields/subtypes/methods -> `parTraverse`/`parTuple`. (Exception: branches that must see each other's `MLocal` state created with fork/join semantics.)
@@ -241,7 +259,7 @@ imports there, or make the derived instance safe to pick up once more.
 - **Type parameter inferred as `Nothing` (Scala 2) / `Any` (Scala 3)** for a phantom `A` -> guard and abort with a hint.
 - **Calling your macro from a generic helper `def f[A](a: A) = Show.show(a)`** -> the macro sees an abstract `A` -> derive with concrete types or require an implicit `Show[A]` in the helper.
 - **Info logs missing** -> only the first `reportInfo` per position is shown; render the whole `MIO` log once (as `runToExprOrFail` does). A second `Environment.loadStandardExtensions()` in the same expansion emits `Extension ... was already loaded in this macro expansion, skipping re-initialization` infos that take that slot - load once.
-- **Your `-Xmacro-settings` ignored** -> `Environment.typedSettings` is `Left` because some settings (maybe another library's) conflict -> report the `Left`.
+- **Your `-Xmacro-settings` ignored** -> you read them with `Environment.typedSettings`, which is `Left` when any library's settings conflict -> read them with `Environment.typedSettingsFor("myLib")` (since 0.4.8) and report its `Left` (a conflict in your own settings).
 - **Unexpected exceptions swallowed** -> in `renderFailure`, print unknown `Throwable`s with their stack trace.
 
 ## Reference
