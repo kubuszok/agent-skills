@@ -39,7 +39,7 @@ SAM type classes (one abstract method, no constructor parameters, no fields) nee
 
 Users who derive at every call site (an `inline`/implicit entry point with automatic derivation, `x.toJson`) expand the macro again at each call: it derives the whole graph again and, with anonymous classes, adds classes each time. Recommend defining instances once (`derives`, a `given`/`implicit val`) where it matters, or restricting where derivation happens.
 
-Hearth's own output follows this since 0.4.8: `isCollection.factory` refers to the collection's own `Factory` (also `Option`, `::`, `String`, `Iterator`) or, for Java collections, `hearth.runtime.StatefulFactory` with lambdas, and `TypeName.derived` creates `TypeName.Precomputed`. With 0.4.7 every splice of `factory` for those types adds an anonymous `Factory` + `Builder`, and every `TypeName.derived` expansion an anonymous `TypeName` - a macro cannot avoid them.
+Hearth's own output follows this since 0.4.8: `isCollection.factory` refers to the collection's own `Factory` (also `Option`, `::`, `String`, `Iterator`) or, for Java collections, `hearth.runtime.StatefulFactory` with lambdas, and `TypeName.derived` creates `TypeName.Precomputed` (through `TypeName.Precomputed.of`, a factory whose signature never changes, so already generated code keeps linking). With 0.4.7 every splice of `factory` for those types adds an anonymous `Factory` + `Builder`, and every `TypeName.derived` expansion an anonymous `TypeName` - a macro cannot avoid them.
 
 Polymorphic type classes (`Functor[F]`): factories over sealed witness types (`(F[W1], W1 => W2) => F[W2]`, cast inside the factory) - see `hearth-hkt-derivation` for the rules (`W1` only as a type argument, `Any` for raw values, `type AnyF[X] = Any`).
 
