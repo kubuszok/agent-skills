@@ -183,7 +183,7 @@ private[mylib] object ShowMacros {
 
 #### Generated adapters (`@MacroAdapters`, since 0.4.8)
 
-**Optional.** The hand-written adapters above remain the default, fully supported way and the only way for the shapes listed below; nothing in Hearth requires `@MacroAdapters`, and a macro module that does not use it needs no extra flag. Do not rewrite working hand-written adapters just to use it, and do not suggest it to users on Hearth 0.4.7 or older.
+**Optional.** The hand-written adapters above remain the default, fully supported way and the only way for the shapes listed below; nothing in Hearth requires `@MacroAdapters`, and a macro module that does not use it needs no extra flag. Do not rewrite working hand-written adapters just to use it, and do not suggest it to users on Hearth 0.4.7 or older. The user guide documents it on the Cross Quotes page (section "Generated adapters"), next to the other generator, `@GenerateCtor`.
 
 The `*Impl` forwarders (Scala 2) and the `object ShowMacros { def ...(using Quotes) }` (Scala 3) above are pure glue. Since Hearth 0.4.8 they can optionally be generated: keep the bundle classes and the entry-point signatures, annotate the holder with `@MacroAdapters` and write each body as `MacroAdapters.forward[Bundle]("sharedMethod")`:
 
