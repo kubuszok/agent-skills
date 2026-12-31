@@ -139,8 +139,10 @@ def shouldLog: Boolean = {
 
 ```scala
 object UseImplicit extends ShowRule("use implicit when available") {
-  private lazy val ignored: Seq[UntypedMethod] =
-    Type.of[Show.type].asUntyped.unsortedMethodsNamed("derived") // Hearth 0.4.8; untyped: no Method conversion of every member
+  private lazy val ignored: Seq[UntypedMethod] = { // Hearth 0.4.8; untyped: no Method conversion of every member
+    implicit val ShowModule: Type[Show.type] = Type.of[Show.type]
+    Method.select[Show.type].named("derived").toUntypedList
+  }
   def apply[A: Ctx]: MIO[Rule.Applicability[Expr[String]]] =
     if (ctx[A].derivedType.exists(_.Underlying =:= Type[A])) MIO.pure(Rule.yielded("type being derived"))
     else ShowOf[A].summonExprIgnoring(ignored*).toEither match {
