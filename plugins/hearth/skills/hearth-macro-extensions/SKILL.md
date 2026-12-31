@@ -9,7 +9,7 @@ description: >-
   expansion"), the ClassTag-of-intersection pitfall, StandardMacroExtension and loadStandardExtensions, compile
   classpath requirements (separate compilation unit, Provided scope, Scala.js / Native) and testing. Use when a macro
   should be extensible by jars on the classpath, when an extension is never picked up, or when "The outer reference
-  in this type test cannot be checked at run time" appears when matching ExtensionLoadingResult.
+  in this type test cannot be checked at run time" appears when matching ExtensionLoadingResult (before 0.4.8).
 license: Apache-2.0
 metadata:
   library: hearth
@@ -246,9 +246,9 @@ per extension point). Built-in providers use priority `0` (`IsValueTypeProviderF
   pitfalls.md section 19).
 - **`extend(ctx: MyMacro)` cannot call `Type`/`Expr`** -> `MyMacro` declares `MacroCommons` only as a self-type, which
   is invisible from outside. Make it extend `MacroCommons` (as above) or use the intersection-plus-match pattern.
-- **`The outer reference in this type test cannot be checked at run time` (Scala 2)** -> pattern matching
-  `ExtensionLoadingResult.AllLoaded(...)` etc., which are path-dependent. Use `fold` / `toEither`, or silence that
-  warning with `-Wconf`.
+- **`The outer reference in this type test cannot be checked at run time` (Scala 2, Hearth 0.4.7 and older)** ->
+  pattern matching `ExtensionLoadingResult.AllLoaded(...)` etc., which were `final` classes nested in the cake. Since
+  0.4.8 they are not `final` and matching does not warn; on older versions use `fold` / `toEither`.
 - **Stale types or state from another expansion** -> `Type`/`Expr` (or anything else per-expansion) cached in a
   field of the extension class, which is a singleton shared by all expansions. Create them inside `extend`.
 - **`was already loaded` info messages instead of the derivation log, slow compilation** -> extensions loaded in

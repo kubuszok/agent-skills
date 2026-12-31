@@ -83,7 +83,7 @@ only to type class derivation. This checklist extends Hearth's
 - **Check:**
   - The documentation tells users how to profile expansion: `-Xmacro-settings:hearth.mioBenchmarkScopes=true` and
     `hearth.mioBenchmarkFlameGraphDir=<dir>`, which produce `.speedscope.json` flame graphs.
-  - The `timeout` passed to `runToExprOrFail` (default 2 seconds) is configurable, e.g.
+  - The `timeout` passed to `runToExprOrFail` (default 10 seconds, 2 before 0.4.8) is configurable, e.g.
     `<lib>.timeoutSeconds=30` read with `.asInt` (`30s` would parse as a `String` you must parse yourself), with a
     sensible default. On loaded CI machines a too-tight default turns into flaky
     builds.
@@ -109,6 +109,8 @@ only to type class derivation. This checklist extends Hearth's
   - Final instances are built with a factory method or lambda, not one anonymous class per expansion (class count
     and metaspace).
   - Benchmarks include a wide type (dozens of fields) and the runtime-config path, not only small models.
+  - Generated loops or typed local `var`s did not replace runtime helpers taking a lambda without a benchmark showing
+    a gain (Kindlings measured both as slower).
 
 **U8. Actionable, aggregated errors.**
 - **Check:**
@@ -130,7 +132,7 @@ only to type class derivation. This checklist extends Hearth's
   any library this one replaces.
 
 **U11. Generated methods stay small and linear.**
-- **Check:** No generated method of a 100-field case class exceeds 8000 B (Scala 2.13 and 3, compile-time and runtime
+- **Check:** No generated method of a 100-field case class exceeds 4 KB (C1 gives up there; nothing compiles over 8000 B) (Scala 2.13 and 3, compile-time and runtime
   config); the code grows by a constant per field; statically known config is resolved in the macro.
 - **Verify:** A size guard test exists; `javap -c -p` the largest method; items 44-52 of
   [llm-mistakes.md](llm-mistakes.md).
@@ -197,7 +199,11 @@ only to type class derivation. This checklist extends Hearth's
   - (b) Implicit search excludes the macro's own auto-derivation methods, plus the parent library's auto-derivation
     when the type class extends it. Use `Type[TC[A]].summonExprIgnoring(...)`. Otherwise you get infinite
     expansion or a compiler OOM. `summonExprIgnoring` throws on Scala older than 2.13.17 / 3.7.0: the library's
-    minimum Scala versions must meet that, or older versions need a different design.
+    minimum Scala versions must meet that, or older versions need a different design. With Hearth 0.4.8+ a
+    derivation may build the ignore list once as an `Expr.SummoningConfig` and summon with
+    `Expr.summoning[TC[A]].using(config).resolve...`; every such builder ends with a terminal (`resolve`,
+    `resolveAsOption`, `resolveAsEither`), and the macro module enables `-Wnonunit-statement` + `-Wvalue-discard`,
+    which report a forgotten one.
   - (c) `implicit val tc: TC[A] = TC.derived[A]` does not resolve to itself, which compiles to `null` or a cycle.
   - (d) Recursion inside the derivation goes through the cache, not through implicit search.
   - (e) Summoned instances are cached as `lazy val`s.

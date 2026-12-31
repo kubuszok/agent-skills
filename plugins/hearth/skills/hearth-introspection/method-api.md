@@ -14,6 +14,7 @@ and compile-checked (Scala 3.3.7, 2.13.16). How to *call* a method (`fold`, `fol
 | `Method.methodsOf[A]` | `Type[A].methods` | `List[Method]` | declared, inherited, synthetic; stable order; sorting is expensive |
 | `Method.unsortedMethodsOf[A]` | `Type[A].unsortedMethods` | `List[Method]` | unspecified order |
 | `Method.unsortedMethodsNamed[A](n)` | `Type[A].unsortedMethodsNamed(n)` | `List[Method]` | only overloads named `n`; cheapest |
+| `Method.select[A]...toList` / `.toUntypedList` | | `List[Method { type Instance = A }]` / `List[UntypedMethod]` | 0.4.8: one builder; steps `.constructors`, `.named(n)`, `.implicitOnly`, `.sorted` in any order; unsorted unless `.sorted`; `named`/`implicitOnly` look up only those members |
 | `Method.sort(ms)` / `Method.sortBy(xs)(toMethod)` | | | `sort(xs.filter(p)) == sort(xs).filter(p)` |
 | | `Class[A].method(n)` | `List[Method]` | overloads named `n`, stable order |
 

@@ -47,7 +47,7 @@ Use `LambdaBuilder` only for a lambda handed to a runtime helper that **iterates
 | Body mentions a path-dependent type (`isValueType.Underlying`, a field's `Underlying`) - Scala 2 "not found: value ..." | a helper method with a regular type parameter that returns the quoted lambda: `def wrapFn[A: Type, In: Type](vt: IsValueTypeOf[A, In]): Expr[In => A] = Expr.quote { (in: In) => ... }` |
 | Several methods of one instance, Scala 3 `ScopeException` with sibling splices | cached defs via `ValDefsCache` (`hearth-def-caching`) |
 | A body that recursively derives against the lambda parameter | a cached `def` wrapped in a direct quoted lambda: `Expr.quote { (r: R) => Expr.splice(callDef(Expr.quote(r))) }` |
-| Hot collection loops | inline `while` loop calling cached defs, or `IsCollectionOf.foreach` (no `Function1` per element) |
+| Collection traversal | a direct quoted lambda passed to a runtime helper is a good default (monomorphic per call site, inlined by the JIT); `IsCollectionOf.foreach` when the code needs a loop anyway |
 
 `LambdaBuilder` is not a fix for sibling-splice isolation - pre-building lambdas only hides the problem and adds a `Function1.apply` per call.
 
@@ -56,7 +56,7 @@ Use `LambdaBuilder` only for a lambda handed to a runtime helper that **iterates
 - **Scala 3 "wrong staging level" / `ScopeException`** when a built lambda is spliced into another `Expr.quote` -> it was stored in a `val` and captured the outer `Quotes` -> use `def lambda = LambdaBuilder...build` (re-evaluated in the current scope), or keep it inside the `MIO` chain.
 - **Native Scala 3 quotes inside builder callbacks** (`'{...}`/`${...}`) -> `ScopeException ... different Quotes context` -> use `Expr.quote`/`Expr.splice`, or wrap with `withQuotes`/`passQuotes`.
 - **`DirectStyle[LambdaBuilder[From, *]]` not found** -> it needs `import LambdaBuilder.unsafe.*`, and `runSafe` must be called exactly once inside `scoped`.
-- **Runtime cost** -> every element pays a virtual `Function1.apply`; for performance-critical codecs generate a loop instead (`hearth-generated-code-performance`).
+- **Runtime cost** -> a `Function1.apply` per element is usually inlined (one lambda class per call site); Kindlings measured generated loops at 0.88-0.97x of such helpers, so do not swap them for loops without a benchmark (`hearth-generated-code-performance`).
 
 ## Reference
 

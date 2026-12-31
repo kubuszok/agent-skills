@@ -7,7 +7,7 @@ description: >-
   .check / .checkNot / .arePresent() for expected compilation errors), hearth.ScalaCheckSuite (property, ===,
   AssertEq), the fixture pattern of a macro returning Expr[Data] (Data.map, Data.list, Data(...), Expr(data)), Data
   accessors / fold / diff / render, Data.parseString / parseList and how -Xmacro-settings values are parsed
-  (Environment.typedSettings). Use when writing or debugging tests for a macro, reading a "<==> assertion failed (diff
+  (Environment.typedSettings, typedSettingsFor). Use when writing or debugging tests for a macro, reading a "<==> assertion failed (diff
   from expected)" or "Error message did not contain expected snippet" failure, or parsing macro settings into Data.
 license: Apache-2.0
 metadata:

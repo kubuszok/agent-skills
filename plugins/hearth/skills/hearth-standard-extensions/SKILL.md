@@ -56,7 +56,7 @@ Type[A] match {
 }
 ```
 
-Collections: read with `isColl.foreach(expr)(item => Expr[Unit])` (zero-closure `while` loop, providers may optimize) or `isColl.asIterable(expr)`; build with `isColl.factory` (`Factory[Item, CtorResult]`) then `isColl.build` (`CtorLikeOf[Builder[Item, CtorResult], A]`); `isColl.sizeHintForBuilder(expr)` may give a size (can be negative at runtime - guard with `>= 0`).
+Collections: read with `isColl.foreach(expr)(item => Expr[Unit])` (splices the body into a `while` loop, providers may iterate by index; not faster than a runtime helper taking a lambda by default - see `hearth-generated-code-performance`) or `isColl.asIterable(expr)`; build with `isColl.factory` (`Factory[Item, CtorResult]`) then `isColl.build` (`CtorLikeOf[Builder[Item, CtorResult], A]`); `isColl.sizeHintForBuilder(expr)` may give a size (can be negative at runtime - guard with `>= 0`).
 
 `CtorLikeOf` variants (from `wrap`/`build`): `PlainValue(ctor, method)` (always succeeds), `EitherStringOrValue`, `EitherIterableStringOrValue`, `EitherThrowableOrValue`, `EitherIterableThrowableOrValue` (validated - non-empty collections, refined types). Pattern-match and handle each; a decoder must turn `Left` into its own error type.
 

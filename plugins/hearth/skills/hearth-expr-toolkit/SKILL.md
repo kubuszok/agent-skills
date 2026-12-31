@@ -61,9 +61,14 @@ configExpr.semiEval match {                                      // Expr[Config]
 ```
 
 It replays the tree with JVM reflection: literals, operators, objects and companion members, constructor and method
-calls (varargs, overloads, named/default arguments), blocks of `val`s, lambdas without control flow, Scala 3 inline
-proxies. It refuses `var`s, `match`/`if`/loops inside lambdas, local `def`/class definitions, and **anything defined
-in the module where the macro expands** (no class files yet). Details: [semi-eval-and-codecs.md](semi-eval-and-codecs.md#semieval).
+calls (varargs, overloads, named/default arguments), blocks of `val`s, lambdas, Scala 3 inline proxies. Since Hearth
+0.4.8 also `s"..."`/`raw"..."` on Scala 3, `if` and `match` (literal, type, stable and alternative patterns, guards -
+not extractor patterns like `case Some(x)`) also inside lambdas, short-circuit `&&`/`||`, and local `val`s/`lazy val`s/`given`s
+defined outside the expression on both Scala versions (Scala 2 and lazy ones: new in 0.4.8). It refuses `var`s, loops inside lambdas, local `def`/class definitions, and **anything
+defined in the module where the macro expands** (no class files yet) - except, since 0.4.8, a `val`/`given`/default
+argument of an object whose tree the compiler keeps (Scala 3 with `-Yretain-trees`; Scala 2 when its file was
+type-checked earlier in the same run, or - same/later file - when its right-hand side was already typed in place: a
+literal, also of a `val` without a type ascription; an ascribed `val` not typed yet is refused). Details: [semi-eval-and-codecs.md](semi-eval-and-codecs.md#semieval).
 
 Overrides customise evaluation per (sub)type; the dispatcher must return a `none` existential for every type it does
 not handle:
@@ -130,7 +135,11 @@ args.toIterableOption match {
 }
 args.toList / toVector / toSeq / to(factory)                 // Scala 3: Nil for m(xs*); Scala 2: one Seq-typed element
 Expr.quote(List(Expr.splice(VarArgs.from(exprs.reverse))*))  // VarArgs(e1, e2) / VarArgs.from(it): Expr[Seq[A]]
+args.asSeqExpr                                               // since 0.4.8: Expr[Seq[A]] for m(a, b) AND m(xs*)
 ```
+
+To pass all the arguments on as one `Seq` (e.g. to a runtime method), use `args.asSeqExpr` (Hearth 0.4.8+), not
+`VarArgs.from(args.toList)`, which silently drops a splatted `m(xs*)` on Scala 3.
 
 **`List[Expr[A]]` -> `Expr[List[A]]`:** always `Expr.quote(List[A](Expr.splice(VarArgs.from[A](exprs))*))` (the same for
 `Vector`, `Set` or any variadic factory). Never fold with `::`, `+:` or `:+`
@@ -182,8 +191,8 @@ single macro expansion over the JVM's 64 KB per-method limit ("Method too large"
 |---|---|---|
 | `expr.upcast[B]` | `Expr[B]` | only widens; needs `Type[A]` and `Type[B]` |
 | `expr.suppressUnused` | `Expr[Unit]` | silences "unused value" in generated code |
-| `expr.annotated[Ann](args: UntypedExpr*)` | `Expr[A]` | `{ @Ann(args) val annotated = expr; annotated }`; works for Java annotations (`java.lang.SuppressWarnings`); needs `Type[Ann]` |
-| `Expr.singletonOf[A]` | `Option[Expr[A]]` | reference to an object / Scala 3 parameterless enum case / Java enum value |
+| `expr.annotated[Ann](args: UntypedExpr*)` | `Expr[A]` | `{ @Ann(args) val annotated: A = expr; annotated }`; works for Java annotations (`java.lang.SuppressWarnings`); needs `Type[Ann]`; keeps singleton/literal types (Scala 2 before 0.4.8 widened them: `1024` -> `Int`) |
+| `Expr.singletonOf[A]` | `Option[Expr[A]]` | reference to an object / Scala 3 parameterless enum case / Java enum value / `Enumeration` value / stable `val` (`x.type`), typed with `A` itself (Scala 2 before 0.4.8 typed an `Enumeration` value or a `val` with its declared type, e.g. `WeekDay.Value`); `None` for literal types |
 | `expr.tpe` / `Expr.typeOf(expr)` | `Type[A]` | the compiler's type of the tree - may be **narrower** than `A` |
 | `expr.position` / `expr.sourceCode` | `Option[Position]` / `Option[String]` | `sourceCode` is the user's text (`"local * 2"`); `None` for synthetic trees |
 | `expr.as_??`, `as_??<:[U]`, `as_??>:[L]`, `as_<:??<:[L, U]` | `Expr_??` & bounded variants | forget the type, keep `Type` evidence |
@@ -204,9 +213,10 @@ real type parameter (see `hearth-cross-quotes`).
 
 ## Gotchas
 
-- **`Cannot semi-evaluate apply: demo.LocalConf is compiled together with the code expanding the macro, so it cannot be loaded at compile time`** -> the type/object lives in the module (or test scope) that calls the macro. `semiEval`, `ExprCodec.derived(...).fromExpr` (silently `None`) and `Type.classOfType` all need classes the compiler can load: types from your macro module or another dependency. Tell users to put compile-time configuration types in a separate module. A constant in a `final val` without a type ascription is the exception (Scala 3 since 0.4.7, Scala 2 always): its value comes from its literal type, so users can keep e.g. regex patterns for literal-typed predicates next to the code.
+- **`Cannot semi-evaluate apply: demo.LocalConf is compiled together with the code expanding the macro, so it cannot be loaded at compile time`** -> the type/object lives in the module (or test scope) that calls the macro. `semiEval`, `ExprCodec.derived(...).fromExpr` (silently `None`) and `Type.classOfType` all need classes the compiler can load: types from your macro module or another dependency. Tell users to put compile-time configuration types in a separate module. A constant in a `final val` without a type ascription is the exception (Scala 3 since 0.4.7, Scala 2 always): its value comes from its literal type, so users can keep e.g. regex patterns for literal-typed predicates next to the code. Since Hearth 0.4.8 a `val`/`lazy val`/`given`/`implicit val` of an `object`, or a default argument (`Option[Int] = Some(3)`), is evaluated through its right-hand side when the tree is available - Scala 3: tell users to add `-Yretain-trees` (the message then ends with "...its right-hand side is used instead when the compiler keeps its tree, e.g. with -Yretain-trees"); Scala 2: only for a file type-checked earlier in the same run, so not reliable. Zinc does not track that right-hand side, so an `inline given`/`inline val` stays the safest choice when the value must follow edits.
 - **Scala 2, Hearth 0.4.5 and older: `Method 'apply' invocation failed: argument type mismatch`** for `List("a")`, `Vector(1)`, `Map("a" -> 1)` - a factory call with exactly **one** vararg element (two or more, and `Seq(x)`, work; Scala 3 is fine). `ExprCodec.derived(...).fromExpr` returns `None` for such fields. Fixed in 0.4.6; for users on older versions document `Seq(x)`/2+ elements, or catch it and report a clear error.
-- **`Cannot semi-evaluate mutable: it is a var, and its value at compile time is not its value at runtime`** / **`Cannot semi-evaluate a lambda whose body uses an if`** (`a match`, `a while loop`, `a local definition`, ...) -> by design; ask for a `val` or a simpler lambda, or supply an `EvalOverride`.
+- **`Cannot semi-evaluate mutable: it is a var, and its value at compile time is not its value at runtime`** / **`Cannot semi-evaluate a lambda whose body uses a while loop`** (`a match with an extractor pattern`, `a local definition`, ...; in 0.4.7 also `an if` / `a match`) -> by design; ask for a `val` or a simpler lambda, or supply an `EvalOverride`. Since 0.4.8 there is no need to forbid `if`/`match` in user lambdas.
+- **Hearth 0.4.7 and older: applying a function returned by `semiEval` throws `UndeclaredThrowableException` caused by `SemiEvalErrors` with a `null` message** when its body cannot be evaluated (e.g. it calls a same-module method). Since 0.4.8 it throws an unchecked exception whose `getMessage` lists the reasons - catch `NonFatal` and use the message, no need to dig the reasons out reflectively. Also fixed in 0.4.8 (Scala 3): `'{ $f($a) }.semiEval` reporting `Cannot invoke method 'apply' on jdk.proxy...$Proxy...` (the real reason was the body failing, e.g. on `s"..."`), and a `CyclicReference` thrown out of `semiEval` instead of a `Left`.
 - **`ExprCodec.derived[Foo].toExpr failed: Cannot semi-quote value of type Foo`** (compile error at the user's call site) -> `Foo` (or a field type) is a plain class. Quote it yourself in a `QuoteOverride` and call `Expr.semiQuote(value, overrides)` instead of `derived`. The messages contain ANSI colours - do not assert on them verbatim.
 - **Your own `implicit ExprCodec[X]` is ignored by `ExprCodec.derived`** -> it searches the user's call site; pass `EvalOverride`/`QuoteOverride`s explicitly.
 - **`Type.StringCodec cannot be used as an extractor in a pattern because it lacks an unapply or unapplySeq method`** (Scala 2: `method StringCodec is not a case class, nor does it have a valid unapply/unapplySeq member`) -> use `Type.StringCodec.fromType(tpe).map(_.value)` or `Type.unapply(tpe)` with a `Type[String]`-typed `tpe`.
@@ -215,6 +225,7 @@ real type parameter (see `hearth-cross-quotes`).
 - **`m(xs*)` handled as "no arguments"** (Scala 3) or as one `Seq`-typed `Expr[A]` (Scala 2) -> check `toIterableOption`.
 - **`NullPointerException` during expansion with overrides** -> the override dispatcher returned `null` for an unhandled type (it is called for every sub-tree's widened type); always return `Existential[EvalOverride, Any](EvalOverride.none[Any])` (`QuoteOverride.none` for `semiQuote`).
 - **`Upcasting can only be done to type proved to be super type!`** -> `upcast` only widens; narrow with `.asInstanceOf[B]` inside `Expr.quote`.
+- **Scala 2 `exception during macro expansion: java.lang.UnsupportedOperationException: Position.point on NoPosition`** (at `Reporting$PerRunReporting.suppressionExists`) when `expr.annotated[scala.annotation.nowarn]()` is typed inside the macro (`c.typecheck`, also `c.typecheck(c.untypecheck(...))`) more than once per file -> fixed in Hearth 0.4.8 (the annotation gets the macro call's position); with 0.4.7 and older set the position yourself: copy the annotated `ValDef`'s `Modifiers` with `atPos(c.enclosingPosition.focus)(annotation)`.
 - **Code depends on `expr.tpe` being `A`** -> it may be a subtype (e.g. `String` for an `Expr[Any]`); use the `Type[A]` you were given.
 
 ## Reference
